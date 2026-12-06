@@ -7,12 +7,12 @@ from concurrent.futures import ThreadPoolExecutor
 import pytest
 from conftest import gpx_bytes, track
 
-from not_strava.backup import backup_library, restore_library, verify_backup
-from not_strava.config import Settings
-from not_strava.diagnostics import inspect_library
-from not_strava.jobs import Queue, enqueue
-from not_strava.library import Library, SourceRevisionError
-from not_strava.worker import Worker
+from skrita.backup import backup_library, restore_library, verify_backup
+from skrita.config import Settings
+from skrita.diagnostics import inspect_library
+from skrita.jobs import Queue, enqueue
+from skrita.library import Library, SourceRevisionError
+from skrita.worker import Worker
 
 
 def test_backup_restore_rebuild_and_corruption(library, tmp_path):

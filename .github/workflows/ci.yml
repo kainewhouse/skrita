@@ -16,4 +16,4 @@ jobs:
       - run: python -m pytest -q
       - run: ruff check src tests scripts
       - run: ruff format --check src tests scripts
-      - run: node --check src/not_strava/static/app.js
+      - run: node --check src/skrita/static/app.js

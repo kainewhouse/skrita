@@ -3,8 +3,8 @@ from datetime import timedelta
 import pytest
 from conftest import track
 
-from not_strava.analysis import location
-from not_strava.matching import match_segment, route_geometry, same_route
+from skrita.analysis import location
+from skrita.matching import match_segment, route_geometry, same_route
 
 
 def test_repeated_route_and_reverse():

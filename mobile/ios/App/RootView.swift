@@ -1,6 +1,6 @@
 import SwiftUI
 import UniformTypeIdentifiers
-import NotStravaCore
+import SkritaCore
 
 struct RootView: View {
     @EnvironmentObject var model: LibraryModel

@@ -2,12 +2,12 @@
 import PackageDescription
 
 let package = Package(
-    name: "NotStravaCore",
+    name: "SkritaCore",
     platforms: [.iOS(.v17), .macOS(.v14)],
-    products: [.library(name: "NotStravaCore", targets: ["NotStravaCore"])],
+    products: [.library(name: "SkritaCore", targets: ["SkritaCore"])],
     targets: [
-        .target(name: "NotStravaCore", resources: [.process("Resources")]),
-        .testTarget(name: "NotStravaCoreTests", dependencies: ["NotStravaCore"])
+        .target(name: "SkritaCore", resources: [.process("Resources")]),
+        .testTarget(name: "SkritaCoreTests", dependencies: ["SkritaCore"])
     ],
     swiftLanguageModes: [.v5]
 )

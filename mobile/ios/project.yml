@@ -1,28 +1,28 @@
-name: NotStrava
+name: Skrita
 options:
-  bundleIdPrefix: local.notstrava
+  bundleIdPrefix: local.skrita
   deploymentTarget:
     iOS: "17.0"
 packages:
-  NotStravaCore:
+  SkritaCore:
     path: .
 settings:
   base:
     SWIFT_VERSION: "5.0"
     DEVELOPMENT_TEAM: ""
 targets:
-  NotStrava:
+  Skrita:
     type: application
     platform: iOS
     sources: [App]
     dependencies:
-      - package: NotStravaCore
+      - package: SkritaCore
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: local.notstrava.ios
+        PRODUCT_BUNDLE_IDENTIFIER: local.skrita.ios
         TARGETED_DEVICE_FAMILY: "1"
         GENERATE_INFOPLIST_FILE: YES
-        INFOPLIST_KEY_CFBundleDisplayName: Not Strava
+        INFOPLIST_KEY_CFBundleDisplayName: Skrita
         INFOPLIST_KEY_UILaunchScreen_Generation: YES
         INFOPLIST_KEY_NSLocalNetworkUsageDescription: Connect to your private activity library.
     info:
@@ -31,20 +31,20 @@ targets:
         NSAppTransportSecurity:
           NSAllowsLocalNetworking: true
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
-  NotStravaUITests:
+  SkritaUITests:
     type: bundle.ui-testing
     platform: iOS
     sources: [UITests]
     dependencies:
-      - target: NotStrava
+      - target: Skrita
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: local.notstrava.uitests
+        PRODUCT_BUNDLE_IDENTIFIER: local.skrita.uitests
         GENERATE_INFOPLIST_FILE: YES
 schemes:
-  NotStrava:
+  Skrita:
     build:
       targets:
-        NotStrava: all
+        Skrita: all
     test:
-      targets: [NotStravaUITests]
+      targets: [SkritaUITests]

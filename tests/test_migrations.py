@@ -3,10 +3,10 @@ from importlib.resources import files
 
 from conftest import gpx_bytes
 
-from not_strava.config import Settings
-from not_strava.library import Library, stable_id
-from not_strava.parsers import parse
-from not_strava.storage import Archive
+from skrita.config import Settings
+from skrita.library import Library, stable_id
+from skrita.parsers import parse
+from skrita.storage import Archive
 
 
 def test_existing_schema_three_upgrades_with_original_stream_history(tmp_path):
@@ -23,7 +23,7 @@ def test_existing_schema_three_upgrades_with_original_stream_history(tmp_path):
         for version, name in enumerate(
             ("001_initial.sql", "002_job_reruns.sql", "003_durable_reviews.sql"), 1
         ):
-            c.executescript(files("not_strava").joinpath("migrations", name).read_text())
+            c.executescript(files("skrita").joinpath("migrations", name).read_text())
             c.execute("INSERT INTO schema_migrations VALUES (?)", (version,))
         c.execute(
             "INSERT INTO imports VALUES (?,?,?,?,?,'ready',NULL)",

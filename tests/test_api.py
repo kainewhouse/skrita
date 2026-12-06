@@ -2,9 +2,9 @@ import pytest
 from conftest import gpx_bytes
 from fastapi.testclient import TestClient
 
-from not_strava.api import create_app
-from not_strava.config import Settings
-from not_strava.worker import Worker
+from skrita.api import create_app
+from skrita.config import Settings
+from skrita.worker import Worker
 
 
 @pytest.fixture
@@ -15,7 +15,7 @@ def client(tmp_path):
 
 
 def test_api_import_analyze_inspect_export_and_tombstone(client):
-    headers = {"X-Not-Strava-Client": "local"}
+    headers = {"X-Skrita-Client": "local"}
     response = client.post("/api/imports?filename=ride.gpx", content=gpx_bytes(), headers=headers)
     assert response.status_code == 202
     Worker(client.app.state.library).drain()
@@ -52,7 +52,7 @@ def test_local_boundary_and_input_validation(client):
     assert (
         client.post(
             "/api/rebuild",
-            headers={"Origin": "https://evil.example", "X-Not-Strava-Client": "local"},
+            headers={"Origin": "https://evil.example", "X-Skrita-Client": "local"},
         ).status_code
         == 403
     )
@@ -73,13 +73,13 @@ def test_bounded_stream_upload(tmp_path):
         response = client.post(
             "/api/imports?filename=large.gpx",
             content=b"x" * 17,
-            headers={"X-Not-Strava-Client": "local"},
+            headers={"X-Skrita-Client": "local"},
         )
         assert response.status_code == 413
 
 
 def test_metadata_and_reparse_api(client):
-    headers = {"X-Not-Strava-Client": "local"}
+    headers = {"X-Skrita-Client": "local"}
     imported = client.post(
         "/api/imports?filename=ride.gpx", content=gpx_bytes(), headers=headers
     ).json()

@@ -3,9 +3,9 @@ from math import cos, radians
 
 import pytest
 
-from not_strava.config import Settings
-from not_strava.library import Library
-from not_strava.models import Activity, Sample
+from skrita.config import Settings
+from skrita.library import Library
+from skrita.models import Activity, Sample
 
 
 @pytest.fixture

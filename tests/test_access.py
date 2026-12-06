@@ -3,10 +3,10 @@ import os
 import pytest
 from fastapi.testclient import TestClient
 
-from not_strava.access import create_access_token, read_access_token
-from not_strava.api import create_app
-from not_strava.cli import execute, parser
-from not_strava.config import Settings
+from skrita.access import create_access_token, read_access_token
+from skrita.api import create_app
+from skrita.cli import execute, parser
+from skrita.config import Settings
 
 
 def test_token_file_private_exclusive_and_not_in_settings_repr(tmp_path):
@@ -50,7 +50,7 @@ def test_authenticated_server_protects_api_exports_docs_and_writes(tmp_path):
         assert capabilities.json()["api_version"] == 1
         assert len(capabilities.json()["library_id"]) == 32
         assert client.post("/api/rebuild", headers=headers).status_code == 403
-        headers["X-Not-Strava-Client"] = "local"
+        headers["X-Skrita-Client"] = "local"
         assert client.post("/api/rebuild", headers=headers).status_code == 202
         assert (
             client.post(

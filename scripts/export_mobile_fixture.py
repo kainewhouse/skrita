@@ -6,13 +6,13 @@ from pathlib import Path
 
 from fastapi.testclient import TestClient
 
-from not_strava.api import create_app
-from not_strava.config import Settings
-from not_strava.demo import seed
+from skrita.api import create_app
+from skrita.config import Settings
+from skrita.demo import seed
 
 
 def main():
-    with tempfile.TemporaryDirectory(prefix="not-strava-mobile-fixture-") as temporary:
+    with tempfile.TemporaryDirectory(prefix="skrita-mobile-fixture-") as temporary:
         app = create_app(Settings(Path(temporary)))
         seed(app.state.library)
         with TestClient(app) as client:
@@ -24,7 +24,7 @@ def main():
         wire["segments"][0]["id"] = "8d7348de-23f6-5689-a5a1-300b87be7178"
         path = (
             Path(__file__).resolve().parents[1]
-            / "mobile/ios/Sources/NotStravaCore/Resources/demo-library.json"
+            / "mobile/ios/Sources/SkritaCore/Resources/demo-library.json"
         )
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(json.dumps(wire, indent=2, sort_keys=True) + "\n")

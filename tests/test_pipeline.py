@@ -1,6 +1,6 @@
 from conftest import gpx_bytes, track
 
-from not_strava.worker import Worker
+from skrita.worker import Worker
 
 
 def test_import_reimport_processing_routes_segments_records(library):

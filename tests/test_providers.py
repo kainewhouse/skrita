@@ -2,15 +2,15 @@ import httpx
 import pytest
 from conftest import gpx_bytes, track
 
-from not_strava.providers.base import Page, RemoteActivity, sync_page
-from not_strava.providers.garmin import (
+from skrita.providers.base import Page, RemoteActivity, sync_page
+from skrita.providers.garmin import (
     GarminAuthError,
     GarminNotConfigured,
     GarminProvider,
     GarminRetryableError,
     PersonalTokenClient,
 )
-from not_strava.worker import Worker
+from skrita.worker import Worker
 
 
 def test_sync_failure_replay_and_checkpoint(library):

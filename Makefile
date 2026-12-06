@@ -10,8 +10,8 @@ test:
 check:
 	.venv/bin/ruff check src tests scripts
 	.venv/bin/ruff format --check src tests scripts
-	node --check src/not_strava/static/app.js
+	node --check src/skrita/static/app.js
 demo:
-	.venv/bin/not-strava --data-dir data/demo demo
+	.venv/bin/skrita --data-dir data/demo demo
 serve:
-	.venv/bin/not-strava --data-dir data/demo serve
+	.venv/bin/skrita --data-dir data/demo serve

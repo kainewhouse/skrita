@@ -7,9 +7,9 @@ import time
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
-from not_strava.config import Settings
-from not_strava.library import Library
-from not_strava.worker import Worker
+from skrita.config import Settings
+from skrita.library import Library
+from skrita.worker import Worker
 
 
 def recording(day: int) -> bytes:
@@ -30,7 +30,7 @@ def main():
         "samples_per_activity": 7201,
         "data": "synthetic",
     }
-    with tempfile.TemporaryDirectory(prefix="not-strava-benchmark-") as temporary:
+    with tempfile.TemporaryDirectory(prefix="skrita-benchmark-") as temporary:
         library = Library(Settings(Path(temporary)))
         worker = Worker(library)
         started = time.perf_counter()

@@ -3,7 +3,7 @@ requires = ["setuptools>=75"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "not-strava"
+name = "skrita"
 version = "0.1.0"
 description = "A private, reproducible activity analysis pipeline"
 requires-python = ">=3.12,<3.15"
@@ -20,13 +20,13 @@ dependencies = [
 dev = ["pytest>=8,<10", "ruff>=0.9,<1"]
 
 [project.scripts]
-not-strava = "not_strava.cli:main"
+skrita = "skrita.cli:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]
 
 [tool.setuptools.package-data]
-not_strava = ["migrations/*.sql", "static/*"]
+skrita = ["migrations/*.sql", "static/*"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

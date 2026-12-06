@@ -4,13 +4,13 @@ from datetime import timedelta
 import pytest
 from conftest import fit_bytes, gpx_bytes, track
 
-import not_strava.library as library_module
-from not_strava.backup import backup_library, restore_library, verify_backup
-from not_strava.config import Settings
-from not_strava.diagnostics import inspect_library
-from not_strava.library import Library
-from not_strava.metadata import ConflictError, MetadataPatch
-from not_strava.worker import Worker
+import skrita.library as library_module
+from skrita.backup import backup_library, restore_library, verify_backup
+from skrita.config import Settings
+from skrita.diagnostics import inspect_library
+from skrita.library import Library
+from skrita.metadata import ConflictError, MetadataPatch
+from skrita.worker import Worker
 
 
 def ingest(library, activity=None):
@@ -186,7 +186,7 @@ def test_reparse_rejects_ambiguous_multisession_identity(library, monkeypatch, c
 def test_failed_reparse_keeps_current_results_and_unknown_import_rejected(library, monkeypatch):
     hash_, id_ = ingest(library)
     before = library.records()
-    from not_strava.parsers import ParseError
+    from skrita.parsers import ParseError
 
     def fail(*args):
         raise ParseError("New parser could not decode recording")

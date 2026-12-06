@@ -1,0 +1,453 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		055C0CDBE33A08ADDCEA5F85 /* SkritaApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = A175F43D048C87F7B3251AA5 /* SkritaApp.swift */; };
+		0F7528264AEA9263132978DB /* SkritaCore in Frameworks */ = {isa = PBXBuildFile; productRef = 014DBA084257617D564F5DDB /* SkritaCore */; };
+		2EDB55988D007F3032D1A08C /* RootView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C2E847D0345771F8FD49DC5F /* RootView.swift */; };
+		389396DAD2F6F3150037A90E /* LibraryModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = B4680C62B87FF0CC5785AFC6 /* LibraryModel.swift */; };
+		A2E45725183969D732DE4816 /* KeychainStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = A59EF37EAE5D6BDD9316E93E /* KeychainStore.swift */; };
+		ABB369E76F557AA6A41B2B7C /* SkritaUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9871460BDE151679C7E5772D /* SkritaUITests.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		2D73055E64E80AE7DD89C571 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 0014ED76A825A3F591E225F1 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 5795847986D77B744DF14B02;
+			remoteInfo = Skrita;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXFileReference section */
+		046698207DB8B711F58A71C3 /* Skrita.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = Skrita.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		7E344CEF60C471828A31D795 /* SkritaUITests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = SkritaUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		9871460BDE151679C7E5772D /* SkritaUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SkritaUITests.swift; sourceTree = "<group>"; };
+		A175F43D048C87F7B3251AA5 /* SkritaApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SkritaApp.swift; sourceTree = "<group>"; };
+		A59EF37EAE5D6BDD9316E93E /* KeychainStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeychainStore.swift; sourceTree = "<group>"; };
+		B4680C62B87FF0CC5785AFC6 /* LibraryModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LibraryModel.swift; sourceTree = "<group>"; };
+		C2E847D0345771F8FD49DC5F /* RootView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RootView.swift; sourceTree = "<group>"; };
+		ED845856D96DAFE8828EC425 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		FDB8A9E34CF864BB670F13E7 /* ios */ = {isa = PBXFileReference; lastKnownFileType = folder; name = ios; path = .; sourceTree = SOURCE_ROOT; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		93D23943E62016F5F7FFA495 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				0F7528264AEA9263132978DB /* SkritaCore in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		0E5D5C69778BD8D32A0A53D8 /* Packages */ = {
+			isa = PBXGroup;
+			children = (
+				FDB8A9E34CF864BB670F13E7 /* ios */,
+			);
+			name = Packages;
+			sourceTree = "<group>";
+		};
+		1048CDEAF99C62E7AECD6C8E /* UITests */ = {
+			isa = PBXGroup;
+			children = (
+				9871460BDE151679C7E5772D /* SkritaUITests.swift */,
+			);
+			path = UITests;
+			sourceTree = "<group>";
+		};
+		3B5F90E472C7564B2DE263E0 = {
+			isa = PBXGroup;
+			children = (
+				7762C7359AF82DEF80DDCCA8 /* App */,
+				0E5D5C69778BD8D32A0A53D8 /* Packages */,
+				1048CDEAF99C62E7AECD6C8E /* UITests */,
+				E90FA34923780E862AB575E6 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		7762C7359AF82DEF80DDCCA8 /* App */ = {
+			isa = PBXGroup;
+			children = (
+				ED845856D96DAFE8828EC425 /* Info.plist */,
+				A59EF37EAE5D6BDD9316E93E /* KeychainStore.swift */,
+				B4680C62B87FF0CC5785AFC6 /* LibraryModel.swift */,
+				C2E847D0345771F8FD49DC5F /* RootView.swift */,
+				A175F43D048C87F7B3251AA5 /* SkritaApp.swift */,
+			);
+			path = App;
+			sourceTree = "<group>";
+		};
+		E90FA34923780E862AB575E6 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				046698207DB8B711F58A71C3 /* Skrita.app */,
+				7E344CEF60C471828A31D795 /* SkritaUITests.xctest */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		5795847986D77B744DF14B02 /* Skrita */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 8ACD78FC0B3918AF89D3669C /* Build configuration list for PBXNativeTarget "Skrita" */;
+			buildPhases = (
+				3EBDEF56C13B2FDC470533EA /* Sources */,
+				93D23943E62016F5F7FFA495 /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = Skrita;
+			packageProductDependencies = (
+				014DBA084257617D564F5DDB /* SkritaCore */,
+			);
+			productName = Skrita;
+			productReference = 046698207DB8B711F58A71C3 /* Skrita.app */;
+			productType = "com.apple.product-type.application";
+		};
+		9DBA2B81EA38D866F1F94BCE /* SkritaUITests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = D97209263F90235FA800E0D3 /* Build configuration list for PBXNativeTarget "SkritaUITests" */;
+			buildPhases = (
+				06BED804CBD25D31E3BAD246 /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				7C77FE9B8C27127455BA726A /* PBXTargetDependency */,
+			);
+			name = SkritaUITests;
+			packageProductDependencies = (
+			);
+			productName = SkritaUITests;
+			productReference = 7E344CEF60C471828A31D795 /* SkritaUITests.xctest */;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		0014ED76A825A3F591E225F1 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 1600;
+				TargetAttributes = {
+					5795847986D77B744DF14B02 = {
+						DevelopmentTeam = "";
+					};
+					9DBA2B81EA38D866F1F94BCE = {
+						DevelopmentTeam = "";
+						TestTargetID = 5795847986D77B744DF14B02;
+					};
+				};
+			};
+			buildConfigurationList = E1029157D24E485D9DD8B439 /* Build configuration list for PBXProject "Skrita" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				en,
+			);
+			mainGroup = 3B5F90E472C7564B2DE263E0;
+			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				95D1A5267A63D2773CEEB20F /* XCLocalSwiftPackageReference "." */,
+			);
+			preferredProjectObjectVersion = 77;
+			productRefGroup = E90FA34923780E862AB575E6 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				5795847986D77B744DF14B02 /* Skrita */,
+				9DBA2B81EA38D866F1F94BCE /* SkritaUITests */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXSourcesBuildPhase section */
+		06BED804CBD25D31E3BAD246 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				ABB369E76F557AA6A41B2B7C /* SkritaUITests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		3EBDEF56C13B2FDC470533EA /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				A2E45725183969D732DE4816 /* KeychainStore.swift in Sources */,
+				389396DAD2F6F3150037A90E /* LibraryModel.swift in Sources */,
+				2EDB55988D007F3032D1A08C /* RootView.swift in Sources */,
+				055C0CDBE33A08ADDCEA5F85 /* SkritaApp.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		7C77FE9B8C27127455BA726A /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 5795847986D77B744DF14B02 /* Skrita */;
+			targetProxy = 2D73055E64E80AE7DD89C571 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		30E4DA6A35065EC7790A85E0 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				DEVELOPMENT_TEAM = "";
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"DEBUG=1",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+		5BB2AFF8AFDF659863A568F8 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = App/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = Skrita;
+				INFOPLIST_KEY_NSLocalNetworkUsageDescription = "Connect to your private activity library.";
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = local.skrita.ios;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Release;
+		};
+		721C6079D0EF5996FEC4DB6B /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = App/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = Skrita;
+				INFOPLIST_KEY_NSLocalNetworkUsageDescription = "Connect to your private activity library.";
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = local.skrita.ios;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+		A160118F7C126322BA069A14 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = local.skrita.uitests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = Skrita;
+			};
+			name = Debug;
+		};
+		F50598AC15967523AA93D001 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				DEVELOPMENT_TEAM = "";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Release;
+		};
+		FFC97054CA744D696C788083 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = local.skrita.uitests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = Skrita;
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		8ACD78FC0B3918AF89D3669C /* Build configuration list for PBXNativeTarget "Skrita" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				721C6079D0EF5996FEC4DB6B /* Debug */,
+				5BB2AFF8AFDF659863A568F8 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		D97209263F90235FA800E0D3 /* Build configuration list for PBXNativeTarget "SkritaUITests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				A160118F7C126322BA069A14 /* Debug */,
+				FFC97054CA744D696C788083 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		E1029157D24E485D9DD8B439 /* Build configuration list for PBXProject "Skrita" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				30E4DA6A35065EC7790A85E0 /* Debug */,
+				F50598AC15967523AA93D001 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+
+/* Begin XCLocalSwiftPackageReference section */
+		95D1A5267A63D2773CEEB20F /* XCLocalSwiftPackageReference "." */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = .;
+		};
+/* End XCLocalSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		014DBA084257617D564F5DDB /* SkritaCore */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = SkritaCore;
+		};
+/* End XCSwiftPackageProductDependency section */
+	};
+	rootObject = 0014ED76A825A3F591E225F1 /* Project object */;
+}

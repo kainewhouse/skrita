@@ -1,7 +1,7 @@
 import pytest
 from conftest import fit_bytes, gpx_bytes
 
-from not_strava.parsers import ParseError, parse
+from skrita.parsers import ParseError, parse
 
 
 def test_gpx_sensor_extensions_and_utc():

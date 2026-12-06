@@ -1,6 +1,6 @@
 import Foundation
 import Combine
-import NotStravaCore
+import SkritaCore
 
 @MainActor
 final class LibraryModel: ObservableObject {
@@ -18,7 +18,7 @@ final class LibraryModel: ObservableObject {
 
     init() {
         let root = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
-        cache = SnapshotStore(file: root.appendingPathComponent("NotStrava/library-cache.json"))
+        cache = SnapshotStore(file: root.appendingPathComponent("Skrita/library-cache.json"))
     }
 
     private func makeClient(_ url: String, token: String) throws -> APIClient {

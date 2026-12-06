@@ -3,8 +3,8 @@ from datetime import timedelta
 import pytest
 from conftest import track
 
-from not_strava.analysis import analyze
-from not_strava.models import TimerInterval
+from skrita.analysis import analyze
+from skrita.models import TimerInterval
 
 
 def test_weighted_averages_include_zero_and_exclude_missing():

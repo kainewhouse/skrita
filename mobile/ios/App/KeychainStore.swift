@@ -4,7 +4,7 @@ import Security
 enum KeychainStore {
     private static var query: [String: Any] {
         [kSecClass as String: kSecClassGenericPassword,
-         kSecAttrService as String: "local.notstrava.ios",
+         kSecAttrService as String: "local.skrita.ios",
          kSecAttrAccount as String: "library-access-token"]
     }
 
