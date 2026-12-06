@@ -1,0 +1,74 @@
+import pytest
+from conftest import fit_bytes, gpx_bytes
+
+from not_strava.parsers import ParseError, parse
+
+
+def test_gpx_sensor_extensions_and_utc():
+    (activity,) = parse(gpx_bytes(), "ride.gpx")
+    assert len(activity.samples) == 301
+    assert activity.samples[0].heart_rate_bpm == 140
+    assert activity.samples[0].power_w == 200
+    assert activity.start.utcoffset().total_seconds() == 0
+    assert activity.sport == "cycling"
+
+
+def test_geometry_only_and_track_breaks():
+    raw = b'<gpx><trk><trkseg><trkpt lat="40" lon="-105"/></trkseg><trkseg><trkpt lat="40.1" lon="-105"/></trkseg></trk></gpx>'
+    (activity,) = parse(raw, "route.gpx")
+    assert activity.start is None
+    assert activity.samples[1].part == 1
+    assert "geometry_only" in activity.warnings
+
+
+@pytest.mark.parametrize(
+    "raw",
+    [
+        b"not XML",
+        b'<!DOCTYPE x [<!ENTITY bomb "oops">]><gpx>&bomb;</gpx>',
+        b'<gpx><trk><trkseg><trkpt lat="nan" lon="0"/></trkseg></trk></gpx>',
+    ],
+)
+def test_invalid_xml_fails_closed(raw):
+    with pytest.raises(ParseError):
+        parse(raw, "bad.gpx")
+
+
+def test_naive_timestamp_rejected():
+    with pytest.raises(ParseError):
+        parse(
+            b'<gpx><trk><trkseg><trkpt lat="0" lon="0"><time>2026-01-01T12:00:00</time></trkpt></trkseg></trk></gpx>',
+            "bad.gpx",
+        )
+
+
+def test_real_binary_fit_and_multisession():
+    activities = parse(fit_bytes(2), "triathlon.fit")
+    assert len(activities) == 2
+    assert all(len(a.samples) == 61 for a in activities)
+    assert all(a.source_summary["distance_m"] == 300 for a in activities)
+    assert activities[0].samples[0].latitude == pytest.approx(40, abs=0.000001)
+    assert activities[0].samples[-1].power_w == 0
+    assert len(activities[1].laps) == 1
+    assert len(activities[0].timer_intervals) == 1
+    assert activities[1].session_index == 1
+
+
+def test_corrupt_fit_crc_rejected():
+    data = bytearray(fit_bytes())
+    data[-1] ^= 255
+    with pytest.raises(ParseError):
+        parse(bytes(data), "bad.fit")
+
+
+def test_tcx_laps_without_gps():
+    raw = b"""<TrainingCenterDatabase xmlns="http://www.garmin.com/xmlschemas/TrainingCenterDatabase/v2"><Activities><Activity Sport="Biking">
+    <Id>2026-01-01T12:00:00Z</Id><Lap StartTime="2026-01-01T12:00:00Z"><TotalTimeSeconds>60</TotalTimeSeconds><DistanceMeters>300</DistanceMeters>
+    <Track><Trackpoint><Time>2026-01-01T12:00:00Z</Time><DistanceMeters>0</DistanceMeters><HeartRateBpm><Value>120</Value></HeartRateBpm><Extensions><TPX><Watts>0</Watts></TPX></Extensions></Trackpoint>
+    <Trackpoint><Time>2026-01-01T12:01:00Z</Time><DistanceMeters>300</DistanceMeters></Trackpoint></Track></Lap></Activity></Activities></TrainingCenterDatabase>"""
+    (activity,) = parse(raw, "indoor.tcx")
+    assert activity.sport == "cycling"
+    assert activity.samples[0].latitude is None
+    assert activity.samples[0].power_w == 0
+    assert activity.source_summary["timer_s"] == 60
+    assert len(activity.laps) == 1

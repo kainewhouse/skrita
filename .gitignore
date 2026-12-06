@@ -1,0 +1,16 @@
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.coverage
+data/
+backups/
+.env
+*.sqlite*
+.DS_Store
+*.token
+mobile/ios/.build/
+mobile/ios/DerivedData/
+**/xcuserdata/

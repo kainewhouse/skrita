@@ -1,0 +1,66 @@
+# Calculation and matching methods
+
+The method strings and versions are part of stored results. All quantities use SI units. These methods are independently specified; numerical equality with Strava is not a target.
+
+## Parsing and canonical data
+
+Sample order is retained. UTC timestamps must include an offset; naive timestamps fail instead of assuming a timezone. Original device-local timezone is not yet extracted from FIT; reporting uses an explicit IANA timezone. Non-monotonic samples flag the activity, prevent automatic records, and remain in the archive for diagnosis.
+
+GPX track segments are separate continuity parts. Separate GPX tracks/routes become separate activities. GPX routes with no time remain geometry only. TCX activities become canonical sessions; laps are preserved, additional tracks within a lap break continuity, while consecutive lap boundaries can connect if timestamps permit. FIT sessions use timestamp bounds; a shared endpoint can bound both sessions without counting the adjacent interval twice. Unknown/developer FIT fields remain recoverable from the original but are not all normalized.
+
+The FIT SDK supplies scaled units and enum strings, and the adapter converts latitude/longitude semicircles to degrees. Enhanced altitude/speed take precedence when present; zero is retained. Timer starts/stops become intervals. CRC or decode errors fail the file; partial FIT recovery is not implemented.
+
+## Timing, distance, and sensors
+
+| Output | Current method |
+| --- | --- |
+| Elapsed | Canonical end minus start, including pauses. Device totals retained separately. |
+| Timer | Union of FIT timer intervals when present, otherwise a valid device timer total; unknown stays null. |
+| Derived distance | Monotonic recorded distance stream preferred; otherwise haversine GPS lengths. Only valid continuous intervals count. Device total retained separately. |
+| Average speed | Derived distance divided by timer when known, otherwise elapsed. Method explicitly names the basis. Partial distance coverage is exposed. |
+| HR, cadence, power averages | Duration-weighted left-hold sample values across valid intervals, clipped to known running-timer intervals. |
+| Work | Integral of measured watts over those valid intervals, in joules; partial coverage is retained. |
+| Ascent/descent | Device totals only. No unfiltered altitude sum is promoted as corrected elevation. |
+
+A valid interval has both timestamps, increasing time, matching continuity part, and duration at most 30 seconds. Longer gaps are never interpolated. The last sample has no assumed duration. Missing values are not zero; real zero power/cadence counts, while zero heart rate is treated as absent for averaging.
+
+Distance resets fall back to GPS with a warning, and distance efforts become ineligible. Implausible interval speeds split distance continuity and also invalidate distance records. Current broad anomaly ceilings are 15 m/s running, 12 m/s walking/hiking, 45 m/s cycling (including assisted/indoor), and 100 m/s for other profiles. These are provisional quality gates, not sport performance models or calibrated device corrections.
+
+Distance coverage is accepted interval seconds / elapsed seconds, bounded to one. Sensor coverage uses valid exposure / timer or elapsed. If timer total exists but pause positions do not, samples cannot be placed precisely inside that timer; coverage is bounded and the method label indicates available inputs. This remains a validation point for TCX/FIT devices that omit timer events.
+
+Geometry-only tracks do not produce timed distances or best efforts. Track geometry is still retained and can define a segment. Summary-only activities can use source distance totals. If only part of a timed track is valid, its derived distance is partial and clearly flagged, not silently replaced by a different number.
+
+## Best efforts and records
+
+Distance targets currently include 400 m, 1 km, one mile, 5 km, 10 km, half marathon, and marathon. Search each continuous distance/time block separately. Piecewise-linear distance interpolation yields candidate windows at both start knots and shifted finish knots. Stops inside a window count in elapsed time; a start at a stationary distance uses departure and a finish uses arrival. Tie order is deterministic.
+
+Power durations are 5, 30, 60, 300, and 1,200 seconds. Piecewise-constant power is integrated into cumulative work. Candidate starts include sample boundaries and boundaries shifted backward by the target duration, which catches optima between sample timestamps. Missing power, a gap, or an explicitly paused timer breaks the window. A measured zero does not break it.
+
+Only complete valid windows yield efforts. An activity may have a valid effort outside an unrelated gap, while a window spanning that gap is rejected. Sport categories are separate, including recognized indoor/assisted categories. Unclassified (`other` or numeric GPX type) sports produce review-only efforts. Reversible sport overrides are available through the API/CLI; they preserve decoded source values and trigger reanalysis with the effective category.
+
+Personal records use the minimum eligible distance time or maximum eligible power for each sport/kind/target. Ties use earliest effort timestamp then stable ID. Exclusions and activity tombstones are applied at query time. Annual rankings are not yet exposed, but timestamps and individual effort rows support them.
+
+## Whole routes
+
+Route grouping requires continuous timed GPS, no parser warnings, at least three points, and at least 100 m. Candidate routes share sport, similar distance, and start/finish proximity. Length must agree within 8%; endpoints within 35 m. Uniformly resampled paths use monotonic discrete Fréchet reachability at 35 m tolerance to preserve order and direction.
+
+Routes are not invariant to changing the starting point of a loop. Reverse routes are separate. There is no elevation or map-network inference. Nearby parallel paths inside GPS tolerance may be indistinguishable. Uniform resampling is capped at 400 points; long or complicated tracks need denser/spatially adaptive validation before claiming accurate grouping.
+
+## Personal segments
+
+Definitions use inclusive indices along an activity and retain full geometry, direction, sport, source activity, length, and definition version. Minimum length is 50 m. Reference geometry must contain coordinates in a single continuity part. Definition creation from timed data must not bridge unusable gaps; untimed geometry is valid for defining a path.
+
+1. Use the R-tree bounds as a broad candidate shortlist.
+2. Establish perpendicular gates from the reference start/end tangent directions. A recorded edge must cross each gate forward; simply beginning a few metres inside the segment is insufficient.
+3. Require a crossing within 15 m of each endpoint. Interpolate crossing time along the recorded edge.
+4. Try finishes chronologically. Require continuous, plausible GPS and path length within max(20 m, 10%) of reference.
+5. Validate full ordered path alignment at 25 m tolerance, using samples spaced about 10 m apart, capped at 500 points.
+6. Accept the first valid finish, then consume that traversal. This supports multiple laps and does not choose the fastest possible pairing.
+
+Elapsed time includes stops. Boundary timing uncertainty is conservatively reported as the sum of both bracketing intervals; it does not quantify positional GPS error. Boundary intervals over ten seconds produce review-only efforts. Unclassified sports also remain review-only. Metadata identifies algorithm version, tolerance, source sample indices, boundary separation, and synthetic-only validation status.
+
+The matcher rejects synthetic reverse traversals, shortcuts, long gaps, incomplete boundary coverage, and well-separated parallel routes. This is **not** proof of the specification's real-data no-false-PR/95%-recall gate. Switchbacks, interwoven paths, near-parallel trails, noisy stationary starts, antimeridian/polar geometry, and very long segments need labeled recordings and stronger diagnostics. Current numerical tolerances are provisional.
+
+## Not implemented
+
+Estimated moving time, derived splits, corrected elevation, zone history, zone load, fitness/fatigue, GAP, population comparisons, race predictions, maps/tiles, and live device timing. Canonical samples, laps, timer intervals, result provenance, and versioned jobs provide extension points for these features when priorities are known.

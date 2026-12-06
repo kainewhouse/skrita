@@ -1,0 +1,453 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		2799DD287C4046B4FEFB191B /* NotStravaCore in Frameworks */ = {isa = PBXBuildFile; productRef = E3BED8B30079395D9E50966F /* NotStravaCore */; };
+		39B2A85963BAB980690CAF09 /* KeychainStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = E56B7E031B80C5AEFEA8AADF /* KeychainStore.swift */; };
+		830F59240DC4FA6C0CC84622 /* NotStravaApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5EF10BE8C5D12274E11F95D1 /* NotStravaApp.swift */; };
+		83B95A125837411B3DCFA360 /* NotStravaUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7F64D137529C4AF5E552B32B /* NotStravaUITests.swift */; };
+		85B75B0F61ADF53ED13EF4FF /* LibraryModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 66A310D6A4D8BBF1BB2F3A1C /* LibraryModel.swift */; };
+		BC560C6CC1AB0AC2E0C49068 /* RootView.swift in Sources */ = {isa = PBXBuildFile; fileRef = FDE31F5A7BD8704BF8F69FD8 /* RootView.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		3CFD56DF7A5F28CCFE264BE4 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = BC5D44E3A27AEFF3CAC4978C /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 75AA305FFA54025555AA7A01;
+			remoteInfo = NotStrava;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXFileReference section */
+		527301415CD8996488B22ADD /* NotStrava.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = NotStrava.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		5EF10BE8C5D12274E11F95D1 /* NotStravaApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotStravaApp.swift; sourceTree = "<group>"; };
+		66A310D6A4D8BBF1BB2F3A1C /* LibraryModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LibraryModel.swift; sourceTree = "<group>"; };
+		7F64D137529C4AF5E552B32B /* NotStravaUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotStravaUITests.swift; sourceTree = "<group>"; };
+		BFEE022CC94D6C8833CCDDF3 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		C7F0D8B5CCF6CE9492DED95A /* NotStravaUITests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = NotStravaUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		C97D66C513C4989506F8B1D5 /* ios */ = {isa = PBXFileReference; lastKnownFileType = folder; name = ios; path = .; sourceTree = SOURCE_ROOT; };
+		E56B7E031B80C5AEFEA8AADF /* KeychainStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeychainStore.swift; sourceTree = "<group>"; };
+		FDE31F5A7BD8704BF8F69FD8 /* RootView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RootView.swift; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		6C200C37D6F0DABCA1E0B61E /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				2799DD287C4046B4FEFB191B /* NotStravaCore in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		211ACB0E51728920AF35F5DE /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				527301415CD8996488B22ADD /* NotStrava.app */,
+				C7F0D8B5CCF6CE9492DED95A /* NotStravaUITests.xctest */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		7EE54ACDD3E44E182926F7B4 /* Packages */ = {
+			isa = PBXGroup;
+			children = (
+				C97D66C513C4989506F8B1D5 /* ios */,
+			);
+			name = Packages;
+			sourceTree = "<group>";
+		};
+		AD158F2070845C494FA335C7 /* App */ = {
+			isa = PBXGroup;
+			children = (
+				BFEE022CC94D6C8833CCDDF3 /* Info.plist */,
+				E56B7E031B80C5AEFEA8AADF /* KeychainStore.swift */,
+				66A310D6A4D8BBF1BB2F3A1C /* LibraryModel.swift */,
+				5EF10BE8C5D12274E11F95D1 /* NotStravaApp.swift */,
+				FDE31F5A7BD8704BF8F69FD8 /* RootView.swift */,
+			);
+			path = App;
+			sourceTree = "<group>";
+		};
+		C0FD1A85455CCBF20FD9ACB1 /* UITests */ = {
+			isa = PBXGroup;
+			children = (
+				7F64D137529C4AF5E552B32B /* NotStravaUITests.swift */,
+			);
+			path = UITests;
+			sourceTree = "<group>";
+		};
+		C238EA7A5A982C2848293AE9 = {
+			isa = PBXGroup;
+			children = (
+				AD158F2070845C494FA335C7 /* App */,
+				7EE54ACDD3E44E182926F7B4 /* Packages */,
+				C0FD1A85455CCBF20FD9ACB1 /* UITests */,
+				211ACB0E51728920AF35F5DE /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		0E9B57914C1B300695B06EF8 /* NotStravaUITests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = BEDA9F025653876579B3F0EA /* Build configuration list for PBXNativeTarget "NotStravaUITests" */;
+			buildPhases = (
+				8C23C69D8E49BA32074D383D /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				BA62747B05DE584A839437BE /* PBXTargetDependency */,
+			);
+			name = NotStravaUITests;
+			packageProductDependencies = (
+			);
+			productName = NotStravaUITests;
+			productReference = C7F0D8B5CCF6CE9492DED95A /* NotStravaUITests.xctest */;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
+		75AA305FFA54025555AA7A01 /* NotStrava */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = DB6F4E67B6535446243AE6C2 /* Build configuration list for PBXNativeTarget "NotStrava" */;
+			buildPhases = (
+				3922B14EA5245F917351C83C /* Sources */,
+				6C200C37D6F0DABCA1E0B61E /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = NotStrava;
+			packageProductDependencies = (
+				E3BED8B30079395D9E50966F /* NotStravaCore */,
+			);
+			productName = NotStrava;
+			productReference = 527301415CD8996488B22ADD /* NotStrava.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		BC5D44E3A27AEFF3CAC4978C /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 1600;
+				TargetAttributes = {
+					0E9B57914C1B300695B06EF8 = {
+						DevelopmentTeam = "";
+						TestTargetID = 75AA305FFA54025555AA7A01;
+					};
+					75AA305FFA54025555AA7A01 = {
+						DevelopmentTeam = "";
+					};
+				};
+			};
+			buildConfigurationList = 76A6A274ABD11AD12971B002 /* Build configuration list for PBXProject "NotStrava" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				en,
+			);
+			mainGroup = C238EA7A5A982C2848293AE9;
+			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				971532CA57037156FD95F3B1 /* XCLocalSwiftPackageReference "." */,
+			);
+			preferredProjectObjectVersion = 77;
+			productRefGroup = 211ACB0E51728920AF35F5DE /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				75AA305FFA54025555AA7A01 /* NotStrava */,
+				0E9B57914C1B300695B06EF8 /* NotStravaUITests */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXSourcesBuildPhase section */
+		3922B14EA5245F917351C83C /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				39B2A85963BAB980690CAF09 /* KeychainStore.swift in Sources */,
+				85B75B0F61ADF53ED13EF4FF /* LibraryModel.swift in Sources */,
+				830F59240DC4FA6C0CC84622 /* NotStravaApp.swift in Sources */,
+				BC560C6CC1AB0AC2E0C49068 /* RootView.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		8C23C69D8E49BA32074D383D /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				83B95A125837411B3DCFA360 /* NotStravaUITests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		BA62747B05DE584A839437BE /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 75AA305FFA54025555AA7A01 /* NotStrava */;
+			targetProxy = 3CFD56DF7A5F28CCFE264BE4 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		4C2A0FACD4DDA452B9BF110C /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = local.notstrava.uitests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = NotStrava;
+			};
+			name = Debug;
+		};
+		52EBE7D541A30714F0D64221 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = local.notstrava.uitests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = NotStrava;
+			};
+			name = Release;
+		};
+		5A4D99429DC98A56DB6FDDD2 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				DEVELOPMENT_TEAM = "";
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"DEBUG=1",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+		65ED684B198AA06DC4B2A573 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = App/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = "Not Strava";
+				INFOPLIST_KEY_NSLocalNetworkUsageDescription = "Connect to your private activity library.";
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = local.notstrava.ios;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Release;
+		};
+		9DFC2F85348DFF12815BF228 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = App/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = "Not Strava";
+				INFOPLIST_KEY_NSLocalNetworkUsageDescription = "Connect to your private activity library.";
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = local.notstrava.ios;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+		E4347F34A11C06F351C56A92 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				DEVELOPMENT_TEAM = "";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		76A6A274ABD11AD12971B002 /* Build configuration list for PBXProject "NotStrava" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				5A4D99429DC98A56DB6FDDD2 /* Debug */,
+				E4347F34A11C06F351C56A92 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		BEDA9F025653876579B3F0EA /* Build configuration list for PBXNativeTarget "NotStravaUITests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				4C2A0FACD4DDA452B9BF110C /* Debug */,
+				52EBE7D541A30714F0D64221 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		DB6F4E67B6535446243AE6C2 /* Build configuration list for PBXNativeTarget "NotStrava" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				9DFC2F85348DFF12815BF228 /* Debug */,
+				65ED684B198AA06DC4B2A573 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+
+/* Begin XCLocalSwiftPackageReference section */
+		971532CA57037156FD95F3B1 /* XCLocalSwiftPackageReference "." */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = .;
+		};
+/* End XCLocalSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		E3BED8B30079395D9E50966F /* NotStravaCore */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = NotStravaCore;
+		};
+/* End XCSwiftPackageProductDependency section */
+	};
+	rootObject = BC5D44E3A27AEFF3CAC4978C /* Project object */;
+}

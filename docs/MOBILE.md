@@ -1,0 +1,71 @@
+# iPhone architecture and connection plan
+
+The user selected iPhone first on December 6, 2026. `mobile/ios/` contains a native SwiftUI app and a separately testable Foundation package. Its screens are a replaceable inspection interface; the current priority is the data and connection foundation.
+
+```mermaid
+flowchart LR
+  Garmin[Future official Garmin adapter] --> Ingest[Original archive and jobs]
+  Files[FIT / GPX / TCX files] --> Ingest
+  Ingest --> Core[Python parsing and analysis]
+  Core --> DB[SQLite and immutable streams]
+  DB --> API[Versioned API]
+  API -->|HTTPS and bearer token| Native[Swift repository]
+  Native --> Cache[Private offline snapshot]
+  Native --> UI[SwiftUI iPhone app]
+  Keys[iOS Keychain] --> Native
+```
+
+The backend owns original recordings, calculations, route/segment definitions, records, and provider ingestion. The phone displays those results. It does not duplicate algorithms or pretend its cache is the canonical library. Running the server remains necessary for new processing. Garmin sync is not connected yet, and the phone has no independent Garmin connection.
+
+## Contracts and lifecycle
+
+`GET /api/capabilities` returns API version 1, stable library identity, available capabilities, authentication mode, supported file formats, and the truthful Garmin sync flag. Library identity persists in SQLite and backups. Incompatible API versions fail before the client accepts a snapshot.
+
+The client fetches paged activities (up to 5,000), records, segment definitions, and processing status. A refresh updates the snapshot only after every requested resource succeeds. Pagination is bounded and deduplicates IDs, but does not freeze the whole server database across HTTP requests; concurrent library edits can require another refresh for a fully current view. A truncated history is labeled. Delta synchronization and large-history cursors are future work.
+
+The snapshot includes activity summaries/metrics, records, segments, and last observed server status. It does not cache original recordings, GPS streams, or segment effort histories. A failed refresh preserves the last complete snapshot with its saved timestamp and an error state. Corrupt/unsupported caches can be discarded and refetched. Cache generation tickets and UI connection generations prevent old in-flight requests from repopulating a cleared connection or replacing a newer view.
+
+Connection settings persist the server URL in app preferences and the access token in Keychain using `WhenUnlockedThisDeviceOnly`. The token is not included in cache, URLs, source code, exports, or error messages. Cache files use iOS file protection, atomic writes, and exclusion from device backups. Disconnect removes credentials and the cached snapshot without deleting backend originals.
+
+Refresh, segment history, and Files uploads are foreground operations. No background task entitlement or always-running phone sync is claimed. Foreground upload feeds the existing content-deduplicated backend import queue; a successful HTTP 202 means archived/queued, not analyzed. Upload retries can safely repeat identical content, but the current app has no durable pending-upload queue.
+
+## Network access
+
+Default backend behavior remains loopback-only, with no token needed for the local inspection UI. Simulator builds may use `http://127.0.0.1:8765`; physical-phone builds reject HTTP. Physical phones require HTTPS, a library token, and the server advertising authentication. URL credentials, query strings, non-root paths, and redirects are rejected. TLS verification uses the system trust store with no certificate bypass.
+
+The server's optional token is separate from any future Garmin credential. Generate it in a private location after creating the library:
+
+```sh
+.venv/bin/not-strava --data-dir data/personal init
+.venv/bin/not-strava create-access-token data/personal/server-access.token
+
+# Authenticated loopback service, suitable behind a separately configured HTTPS proxy.
+.venv/bin/not-strava --data-dir data/personal serve \
+  --access-token-file data/personal/server-access.token \
+  --allow-host library.example
+```
+
+The generator uses a cryptographically random token, creates a new file with mode 0600, and never prints its contents. Existing files are not overwritten. The server refuses permissive token-file permissions. Enter the token locally into the phone's secure connection field; do not put it in chat or a URL. Token files are ignored by the project and excluded from library snapshots.
+
+Direct network binding requires all of: a token file, TLS certificate/key, and an exact allowed HTTP hostname:
+
+```sh
+.venv/bin/not-strava --data-dir data/personal serve \
+  --host 0.0.0.0 --allow-host library.example \
+  --access-token-file data/personal/server-access.token \
+  --tls-cert /path/to/trusted-certificate.pem --tls-key /path/to/private-key.pem
+```
+
+These are configuration examples, not a deployment performed by this agent. No domain, tunnel, trusted certificate, LAN exposure, remote service, or physical phone has been configured. Use a phone-reachable address and certificate trusted by iOS. The next integration milestone is selecting the private connectivity/deployment approach and validating it on the user's iPhone.
+
+When token mode is enabled, API reads/writes/downloads and API documentation require `Authorization: Bearer …`. Write requests also retain the existing local-client header and same-origin browser checks. Token comparison is constant-time. The native client sends the required headers. The provisional desktop HTML interface has no token-login UI yet, so use the native client/CLI with token-protected libraries.
+
+This is a personal, single-credential deployment model. It is not multi-user authorization, device-specific revocation, or a public hosting service. Rotate the file and restart the service to revoke the old token; reconnect clients afterward. Authentication tests are local/mocked; real HTTPS and physical-device validation remain open.
+
+## Native boundaries and validation
+
+The Foundation package owns DTO decoding, transport, endpoint validation, capability checks, snapshot persistence, and repository operations. SwiftUI owns presentation and foreground lifecycle; Keychain access stays in the application layer. The synthetic fixture is generated through FastAPI by `scripts/export_mobile_fixture.py`, and native tests decode it to catch backend/client drift.
+
+The transport currently checks a 20 MiB response limit after buffering the response. Foreground uploads cap selected files at 100 MiB and use mapped file reads. Streaming response limits, background file uploads, task cancellation UX, large-library performance, localization, and accessibility audits remain follow-up work. No medical, location-recording, or HealthKit permission is requested.
+
+Reference APIs used: [Apple's SwiftUI model-data guidance](https://developer.apple.com/documentation/swiftui/managing-model-data-in-your-app), [Keychain services](https://developer.apple.com/documentation/security/keychain-services), and [App Transport Security configuration](https://developer.apple.com/documentation/bundleresources/information-property-list/nsapptransportsecurity). These inform implementation boundaries; observed project test results are in [VALIDATION.md](VALIDATION.md).
