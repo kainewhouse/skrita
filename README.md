@@ -1,4 +1,4 @@
-# Not Strava
+# Skrita
 
 A private activity library with a working ingestion and analysis foundation. The application runs locally, retains original recordings, and calculates reproducible statistics without Strava.
 
@@ -6,7 +6,7 @@ A private activity library with a working ingestion and analysis foundation. The
 
 The **native iPhone app** is in [mobile/ios](mobile/ios/README.md), with typed API access, a fictional demo, offline snapshots, Keychain credentials, and provisional activity/record/segment views. See [docs/MOBILE.md](docs/MOBILE.md) for architecture and physical-phone connection requirements. A simulator build is available; a user's phone, signing account, and remote HTTPS endpoint have not been configured.
 
-For the next agent, start with [PROGRESS.md](PROGRESS.md). Product intent is in [SPEC.md](SPEC.md); implemented behavior is documented here and in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) and [docs/ALGORITHMS.md](docs/ALGORITHMS.md).
+For the next agent, start with [PROGRESS.md](PROGRESS.md), then [docs/ROADMAP.md](docs/ROADMAP.md). Product intent is in [SPEC.md](SPEC.md); implemented behavior is documented here and in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) and [docs/ALGORITHMS.md](docs/ALGORITHMS.md).
 
 ## Run the existing installation
 
@@ -14,7 +14,7 @@ From the repository root:
 
 ```sh
 # Existing fictional demo: three rides on the same route and one segment.
-.venv/bin/not-strava --data-dir data/demo serve
+.venv/bin/skrita --data-dir data/demo serve
 ```
 
 Open **http://127.0.0.1:8765**. This command includes a background worker; keep it running for imports to process. Stop with Ctrl+C. Closing the browser does not stop the worker. A sleeping Mac cannot process files until it wakes.
@@ -22,7 +22,7 @@ Open **http://127.0.0.1:8765**. This command includes a background worker; keep 
 For a separate, empty personal library:
 
 ```sh
-.venv/bin/not-strava --data-dir data/personal serve
+.venv/bin/skrita --data-dir data/personal serve
 ```
 
 Use **Import activities** to select FIT, GPX, or TCX files. The original is archived before a worker decodes it. Alternatively, copy completed files into `data/personal/inbox/`; the worker checks every 30 seconds. Write incoming files with a `.part` extension and rename only when complete. ZIP/FIT.gz archives must be unpacked separately.
@@ -35,47 +35,47 @@ Python 3.12–3.14 is supported by the package configuration; this installation 
 python3.13 -m venv .venv
 .venv/bin/python -m pip install -r requirements.lock
 .venv/bin/python -m pip install -e '.[dev]'
-.venv/bin/not-strava --data-dir data/personal init
+.venv/bin/skrita --data-dir data/personal init
 ```
 
 `requirements.lock` pins the dependency versions used for this implementation, including test tools. It is a pip-compatible version lock, not a hash-verified artifact lock. `pyproject.toml` declares compatible ranges. Runtime dependencies include FastAPI, Pydantic, the official Garmin FIT SDK, defusedxml, HTTPX, and Uvicorn.
 
 ## Command line
 
-The `--data-dir` option precedes the command. Its default is `$NOT_STRAVA_DATA_DIR` or `./data`, relative to the current working directory. Always use an explicit directory when switching between the demo and personal library.
+The `--data-dir` option precedes the command. Its default is `$SKRITA_DATA_DIR` or `./data`, relative to the current working directory. Always use an explicit directory when switching between the demo and personal library.
 
 ```sh
 # Batch import; directories are scanned recursively. Decodes and analyzes by default.
-.venv/bin/not-strava --data-dir data/personal import /path/to/exports
+.venv/bin/skrita --data-dir data/personal import /path/to/exports
 
 # Queue only, then process in a separate worker.
-.venv/bin/not-strava --data-dir data/personal import /path/to/activity.fit --no-process
-.venv/bin/not-strava --data-dir data/personal worker --once
-.venv/bin/not-strava --data-dir data/personal worker
+.venv/bin/skrita --data-dir data/personal import /path/to/activity.fit --no-process
+.venv/bin/skrita --data-dir data/personal worker --once
+.venv/bin/skrita --data-dir data/personal worker
 
 # Use this server mode when a separate worker is already running.
-.venv/bin/not-strava --data-dir data/personal serve --no-worker
+.venv/bin/skrita --data-dir data/personal serve --no-worker
 
-.venv/bin/not-strava --data-dir data/personal status
-.venv/bin/not-strava --data-dir data/personal doctor
-.venv/bin/not-strava --data-dir data/personal rebuild
-.venv/bin/not-strava --data-dir data/personal reparse --all
-.venv/bin/not-strava --data-dir data/personal reparse --import-hash HASH --no-process
-.venv/bin/not-strava --data-dir data/personal metadata ACTIVITY_ID
-.venv/bin/not-strava --data-dir data/personal metadata ACTIVITY_ID --expected-revision 0 --sport running
-.venv/bin/not-strava --data-dir data/personal metadata ACTIVITY_ID --expected-revision 1 --clear-sport
-.venv/bin/not-strava --data-dir data/personal history ACTIVITY_ID
-.venv/bin/not-strava --data-dir data/personal export activities.ndjson
+.venv/bin/skrita --data-dir data/personal status
+.venv/bin/skrita --data-dir data/personal doctor
+.venv/bin/skrita --data-dir data/personal rebuild
+.venv/bin/skrita --data-dir data/personal reparse --all
+.venv/bin/skrita --data-dir data/personal reparse --import-hash HASH --no-process
+.venv/bin/skrita --data-dir data/personal metadata ACTIVITY_ID
+.venv/bin/skrita --data-dir data/personal metadata ACTIVITY_ID --expected-revision 0 --sport running
+.venv/bin/skrita --data-dir data/personal metadata ACTIVITY_ID --expected-revision 1 --clear-sport
+.venv/bin/skrita --data-dir data/personal history ACTIVITY_ID
+.venv/bin/skrita --data-dir data/personal export activities.ndjson
 
 # Backup destination must be new and outside the library directory.
-.venv/bin/not-strava --data-dir data/personal backup backups/first-snapshot
-.venv/bin/not-strava verify-backup backups/first-snapshot
+.venv/bin/skrita --data-dir data/personal backup backups/first-snapshot
+.venv/bin/skrita verify-backup backups/first-snapshot
 
 # Restore destination must NOT already exist. Never overwrite a working library.
-.venv/bin/not-strava --data-dir data/restored restore backups/first-snapshot
+.venv/bin/skrita --data-dir data/restored restore backups/first-snapshot
 
 # Generate demo data only in a new/empty library.
-.venv/bin/not-strava --data-dir data/new-demo demo
+.venv/bin/skrita --data-dir data/new-demo demo
 ```
 
 Originals, current and historically referenced canonical streams, and library metadata are included in snapshots, including soft-deleted activities and failed imports. The inbox, unreferenced temporary/orphan files, and credentials are not included. Export produces one source canonical activity plus effective metadata, overrides, current analysis and input provenance per NDJSON line; it is an interchange format, not a complete backup.
@@ -98,13 +98,13 @@ Originals, current and historically referenced canonical streams, and library me
 
 Open `/docs` for generated OpenAPI documentation. API requests never need a third-party map service. The minimal UI uses a local SVG track outline.
 
-All writes require `X-Not-Strava-Client: local`, and browser writes must originate from the same host/port. The default server binds to loopback. Optional private token-file authentication protects API reads/writes/downloads and documentation; non-loopback CLI binding additionally requires TLS and an explicit allowed hostname. The native client supports token authentication; the provisional browser UI has no token-login interface. No remote endpoint was deployed. See [docs/MOBILE.md](docs/MOBILE.md) before configuring phone access.
+All writes require `X-Skrita-Client: local`, and browser writes must originate from the same host/port. The default server binds to loopback. Optional private token-file authentication protects API reads/writes/downloads and documentation; non-loopback CLI binding additionally requires TLS and an explicit allowed hostname. The native client supports token authentication; the provisional browser UI has no token-login interface. No remote endpoint was deployed. See [docs/MOBILE.md](docs/MOBILE.md) before configuring phone access.
 
 Example file import:
 
 ```sh
 curl -X POST 'http://127.0.0.1:8765/api/imports?filename=activity.fit' \
-  -H 'X-Not-Strava-Client: local' \
+  -H 'X-Skrita-Client: local' \
   -H 'Content-Type: application/octet-stream' \
   --data-binary @activity.fit
 ```
@@ -121,7 +121,7 @@ Creating a segment uses a name, activity ID, and zero-based inclusive start/end 
 .venv/bin/pytest -q
 .venv/bin/ruff check src tests scripts
 .venv/bin/ruff format --check src tests scripts
-node --check src/not_strava/static/app.js
+node --check src/skrita/static/app.js
 .venv/bin/python scripts/benchmark.py
 ```
 
@@ -129,10 +129,6 @@ Tests generate fictional recordings, including actual FIT binary files using Gar
 
 ## Next milestones
 
-1. Verify Garmin Personal API access, official discovery/download/pagination schemas, and account-specific limits; implement the adapter and OS credential storage. See [docs/GARMIN.md](docs/GARMIN.md).
-2. Import representative recordings supplied by the user; compare device values and label repeated routes/segments. Measure false matches before relying on segment PRs.
-3. Validate the iPhone app against an authenticated HTTPS endpoint and a physical device; add background upload/cache lifecycle tests and improve connection setup.
-4. Add source-revision review, explicit parser session mapping, fuzzy duplicate review, and better sparse-GPS diagnostics.
-5. Add requested statistics, zones, moving-time policy, splits, elevation filtering, graphs, and UI after sports/devices and preferences are known.
+See [docs/ROADMAP.md](docs/ROADMAP.md) for the ordered plan and [docs/PARITY.md](docs/PARITY.md) for status against Strava's statistics.
 
 No Strava subscription should be canceled based solely on this prototype. The live automatic-import and real-recording validation gates in the specification remain open.

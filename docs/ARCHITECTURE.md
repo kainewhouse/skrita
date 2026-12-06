@@ -32,7 +32,7 @@ Files / future Garmin provider
 | Provisional UI | `static/` |
 | Optional personal-server authentication | `access.py`, `api.py`, `cli.py` |
 
-All module paths above are under `src/not_strava/`.
+All module paths above are under `src/skrita/`.
 
 The native iPhone client is separately owned by `mobile/ios/`; see [MOBILE.md](MOBILE.md). It consumes the API and caches derived results, keeping all parsing/calculation logic in this package.
 

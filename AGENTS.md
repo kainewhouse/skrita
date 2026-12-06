@@ -1,6 +1,6 @@
 # Project handoff
 
-Read `PROGRESS.md` first, then `README.md` and the relevant architecture/algorithm document before making changes. The user's current priority is foundation and data pipelines; detailed UI and feature preferences are pending.
+Read `PROGRESS.md` first, then `docs/ROADMAP.md` (what to do next), `README.md`, and the relevant architecture/algorithm document before making changes. The user's current priority is foundation and data pipelines; detailed UI and feature preferences are pending.
 
 - Work locally in this repository. Preserve originals and never silently alter personal records to imitate Strava.
 - The default/demo data roots are ignored. Do not commit credentials, personal recordings, exported libraries, or backups.
@@ -9,5 +9,7 @@ Read `PROGRESS.md` first, then `README.md` and the relevant architecture/algorit
 - Keep parsing, calculations, persistence, provider networking, and presentation separate.
 - Increment parser/calculation/matching versions for semantic changes. Add migrations; do not edit already-applied SQL migrations.
 - Use `.venv/bin/python` (Python 3.13 here). Run relevant pytest cases and Ruff after code changes. Keep synthetic fixtures deterministic and independent of user accounts.
+- Keep `docs/ROADMAP.md` as the only ordered to-do list and `docs/PARITY.md` current when a Strava-comparable statistic changes status.
+- The project is a public GitHub repository (`kainewhouse/skrita`). Assume everything committed is public.
 - Record meaningful decisions, exact verification outcomes, remaining work, and running-process details in `PROGRESS.md` before yielding. Do not store secrets in progress logs.
 - The user's standing delegation/model policy still applies; this file adds no model-routing authorization or exceptions.

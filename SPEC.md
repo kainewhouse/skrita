@@ -1,4 +1,4 @@
-# Not Strava initial specification
+# Skrita initial specification
 
 Status: Product target v0.1 · December 5, 2026. Foundation implementation began December 6; see [PROGRESS.md](PROGRESS.md) and [README.md](README.md) for actual behavior and remaining gates.
 

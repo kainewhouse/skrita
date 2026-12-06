@@ -1,4 +1,4 @@
-# Not Strava for iPhone
+# Skrita for iPhone
 
 Native iPhone foundation, selected by the user on December 6, 2026. SwiftUI screens are deliberately provisional. Shared activity processing remains in the Python backend; the phone does not implement a second set of statistics or matchers.
 
@@ -17,24 +17,24 @@ Not implemented: GPS recording, Apple Watch companion, HealthKit, background upl
 
 ## Open and build
 
-Open `NotStrava.xcodeproj` in Xcode, select the **NotStrava** scheme, and choose an iPhone simulator. The project is supplied; `project.yml` is its source of truth if regeneration is needed:
+Open `Skrita.xcodeproj` in Xcode, select the **Skrita** scheme, and choose an iPhone simulator. The project is supplied; `project.yml` is its source of truth if regeneration is needed:
 
 ```sh
 # From mobile/ios
 xcodegen generate
-xcodebuild -project NotStrava.xcodeproj -scheme NotStrava \
+xcodebuild -project Skrita.xcodeproj -scheme Skrita \
   -destination 'generic/platform=iOS Simulator' \
   -derivedDataPath DerivedData CODE_SIGNING_ALLOWED=NO build
 ```
 
-Deployment target is iOS 17. The local build uses Xcode 26.6 / Swift 6.3.3 and Swift language mode 5. No third-party Swift dependencies are needed. `NotStravaCore` is a local Swift package. A physical-device build requires selecting the user's development team/signing identity in Xcode; none has been selected here.
+Deployment target is iOS 17. The local build uses Xcode 26.6 / Swift 6.3.3 and Swift language mode 5. No third-party Swift dependencies are needed. `SkritaCore` is a local Swift package. A physical-device build requires selecting the user's development team/signing identity in Xcode; none has been selected here.
 
 ## Simulator backend
 
 From the repository root, run the existing synthetic library:
 
 ```sh
-.venv/bin/not-strava --data-dir data/demo serve --port 8765
+.venv/bin/skrita --data-dir data/demo serve --port 8765
 ```
 
 In simulator Settings, connect to `http://127.0.0.1:8765` with a blank token. A simulator's localhost reaches the development Mac; a physical iPhone's localhost does not.
@@ -54,11 +54,11 @@ The backend now supports a private access token and either direct TLS with expli
 swift test
 
 # Include the live Python-to-Swift contract test (requires synthetic server above)
-NOT_STRAVA_TEST_URL=http://127.0.0.1:8765 swift test
+SKRITA_TEST_URL=http://127.0.0.1:8765 swift test
 
 # UI navigation, simulator API connection, and app relaunch
 # Replace the destination UUID if using another dedicated simulator.
-xcodebuild -project NotStrava.xcodeproj -scheme NotStrava \
+xcodebuild -project Skrita.xcodeproj -scheme Skrita \
   -destination 'platform=iOS Simulator,id=AFDE2B10-E5E9-46EA-92BF-3768CD89A96E' \
   -derivedDataPath DerivedData CODE_SIGNING_ALLOWED=NO test
 ```
@@ -75,12 +75,12 @@ Do not replace the fixture with personal recordings or production API output. Te
 
 ## Ownership map
 
-- `Sources/NotStravaCore/Models.swift`: wire DTOs, cache envelope, date parsing, demo loader.
-- `Sources/NotStravaCore/APIClient.swift`: endpoint/transport/authentication/version policies and API calls.
-- `Sources/NotStravaCore/SnapshotStore.swift`: actor-isolated cache, connection fencing, repository.
+- `Sources/SkritaCore/Models.swift`: wire DTOs, cache envelope, date parsing, demo loader.
+- `Sources/SkritaCore/APIClient.swift`: endpoint/transport/authentication/version policies and API calls.
+- `Sources/SkritaCore/SnapshotStore.swift`: actor-isolated cache, connection fencing, repository.
 - `App/KeychainStore.swift`: credential persistence.
 - `App/LibraryModel.swift`: foreground app state and connection lifecycle.
 - `App/RootView.swift`: replaceable SwiftUI inspection screens.
-- `Tests/NotStravaCoreTests/`: deterministic native tests and optional live contract test.
+- `Tests/SkritaCoreTests/`: deterministic native tests and optional live contract test.
 - `UITests/`: simulator UI/integration tests.
 - `project.yml`: XcodeGen source; generated `.xcodeproj` is checked-in-ready.

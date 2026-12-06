@@ -19,6 +19,26 @@ Public documentation checked December 6, 2026:
 
 The token client's conventional `access_token` / `expires_in` JSON fields are an explicitly unverified response contract. A different response fails with a descriptive error instead of guessing. Discovery URL/method, filters, pagination, FIT download path, content type, history coverage, rate limits, account availability, terms, and cost have not been established for this account. No unauthenticated endpoint guessing or unofficial Connect scraping was added.
 
+## Bulk history import
+
+Historical activities can be loaded now from Garmin's personal data export, without the Personal API. This is a one-time backfill; it does not satisfy the automatic-sync gate.
+
+1. The user requests the export from their Garmin account's data management page (**Export Your Data**). Garmin emails a download link when it is ready, which can take days.
+2. Download and unpack it outside the repository. Expect nested ZIP archives. The importer does not unpack ZIP or `.fit.gz` files, so unpack every nested archive first.
+3. Inspect the unpacked structure before importing, and record in this section which folders hold original activity FIT files. This has not been verified against a real export yet.
+4. Import into the personal library, never the demo library:
+
+   ```sh
+   .venv/bin/skrita --data-dir data/personal init
+   .venv/bin/skrita --data-dir data/personal import /path/to/unpacked/activity/files
+   .venv/bin/skrita --data-dir data/personal status
+   ```
+
+5. Check failed imports with `status` and the Imports view. Content hashing makes re-running the same import safe.
+6. Take a backup once the import succeeds.
+
+Never commit the export, the personal library, or fixtures derived from it.
+
 ## Next implementation sequence
 
 1. Obtain the actual official OpenAPI specification or inspect the authenticated documentation with the user. Record endpoint schemas and applicable account terms without storing secrets in the repository.

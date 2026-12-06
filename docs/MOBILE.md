@@ -36,11 +36,11 @@ Default backend behavior remains loopback-only, with no token needed for the loc
 The server's optional token is separate from any future Garmin credential. Generate it in a private location after creating the library:
 
 ```sh
-.venv/bin/not-strava --data-dir data/personal init
-.venv/bin/not-strava create-access-token data/personal/server-access.token
+.venv/bin/skrita --data-dir data/personal init
+.venv/bin/skrita create-access-token data/personal/server-access.token
 
 # Authenticated loopback service, suitable behind a separately configured HTTPS proxy.
-.venv/bin/not-strava --data-dir data/personal serve \
+.venv/bin/skrita --data-dir data/personal serve \
   --access-token-file data/personal/server-access.token \
   --allow-host library.example
 ```
@@ -50,7 +50,7 @@ The generator uses a cryptographically random token, creates a new file with mod
 Direct network binding requires all of: a token file, TLS certificate/key, and an exact allowed HTTP hostname:
 
 ```sh
-.venv/bin/not-strava --data-dir data/personal serve \
+.venv/bin/skrita --data-dir data/personal serve \
   --host 0.0.0.0 --allow-host library.example \
   --access-token-file data/personal/server-access.token \
   --tls-cert /path/to/trusted-certificate.pem --tls-key /path/to/private-key.pem

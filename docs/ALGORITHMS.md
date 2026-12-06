@@ -61,6 +61,30 @@ Elapsed time includes stops. Boundary timing uncertainty is conservatively repor
 
 The matcher rejects synthetic reverse traversals, shortcuts, long gaps, incomplete boundary coverage, and well-separated parallel routes. This is **not** proof of the specification's real-data no-false-PR/95%-recall gate. Switchbacks, interwoven paths, near-parallel trails, noisy stationary starts, antimeridian/polar geometry, and very long segments need labeled recordings and stronger diagnostics. Current numerical tolerances are provisional.
 
+## Training load and fitness (proposed)
+
+**Status: proposed, not implemented.** SPEC.md requires these choices to be documented before building. Items marked *open* need the user's confirmation; the rest follow the spec. Nothing here should be labelled Strava "Relative Effort" or "Fitness".
+
+**Heart-rate settings.** Store dated history of maximum and resting heart rate, plus optional lactate-threshold heart rate. An activity uses the settings in effect on its local date. Changing settings recalculates load for affected dates, like any other input revision. *Open:* zone model. The proposed default is five zones by heart-rate reserve (50–60, 60–70, 70–80, 80–90, 90–100%). Threshold-based zones are the alternative.
+
+**Time in zones.** Integrate valid heart-rate exposure (the same valid, timer-clipped intervals used for the heart-rate average) into non-overlapping zones. Time below zone 1 is recorded but carries no load. Coverage is zone seconds divided by timer time.
+
+**Per-activity heart-rate load** (`hr_zone_load`, version 1.0.0). Sum of minutes in each zone multiplied by a zone weight. *Open:* weights; the proposed default is 1, 2, 3, 4, 5 for zones 1–5. Activities with heart-rate coverage below 50% produce no load and an `insufficient_hr_coverage` warning; they are never treated as zero.
+
+**Optional power load** (rides with power). A separate series using weighted power and dated FTP history, never mixed into the heart-rate series. *Open:* whether this is needed ([roadmap item 10](ROADMAP.md)).
+
+**Daily series.** One value per local calendar day in the reporting timezone: the sum of that day's activity loads. A day with no activities is a known rest day only after the first imported activity. A day containing an activity without usable load is marked `incomplete`, not zero.
+
+**Fitness, fatigue, form.** Exponentially weighted averages of the daily series:
+
+- `fitness_t = fitness_(t-1) + (load_t − fitness_(t-1)) / 42`
+- `fatigue_t = fatigue_(t-1) + (load_t − fatigue_(t-1)) / 7`
+- `form_t = fitness_(t-1) − fatigue_(t-1)` (yesterday's values, so today's workout does not change today's form)
+
+*Open:* the 42- and 7-day constants are the conventional choice in other training tools; Strava does not publish its constants. Both series start at zero on the first imported day, and the first 42 days are flagged `warm_up`. Incomplete days carry the previous values forward with a flag rather than counting as rest.
+
+These values describe training trends. They do not establish medical readiness.
+
 ## Not implemented
 
-Estimated moving time, derived splits, corrected elevation, zone history, zone load, fitness/fatigue, GAP, population comparisons, race predictions, maps/tiles, and live device timing. Canonical samples, laps, timer intervals, result provenance, and versioned jobs provide extension points for these features when priorities are known.
+Estimated moving time, derived splits, corrected elevation, zone history, zone load and fitness/fatigue (method proposed above), GAP, population comparisons, race predictions, maps/tiles, and live device timing. Canonical samples, laps, timer intervals, result provenance, and versioned jobs provide extension points for these features when priorities are known.
