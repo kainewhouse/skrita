@@ -64,7 +64,7 @@ def test_local_boundary_and_input_validation(client):
     assert "frame-ancestors 'none'" in client.get("/").headers["content-security-policy"]
     assert client.get("/static/app.js").status_code == 200
     assert client.get("/static/secrets.env").status_code == 404
-    assert client.get("/api/status").json()["garmin"]["state"] == "not_configured"
+    assert client.get("/api/status").json()["garmin"]["state"] == "not_connected"
 
 
 def test_bounded_stream_upload(tmp_path):

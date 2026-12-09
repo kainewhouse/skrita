@@ -123,10 +123,8 @@ class GarminSync:
             page = provider.discover(None if full else state["cursor"])
             for activity in page.activities:
                 try:
-                    data = provider.download(activity)
-                    self.library.submit(
-                        data, activity.filename, PROVIDER, ACCOUNT, activity.external_id
-                    )
+                    filename, data = provider.download_file(activity)
+                    self.library.submit(data, filename, PROVIDER, ACCOUNT, activity.external_id)
                 except (GarminAuthError, GarminNotConfigured, GarminRetryableError):
                     raise  # whole-run problems: stop without advancing the cursor
                 except Exception as exc:  # one bad activity must not block the rest

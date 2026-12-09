@@ -248,7 +248,9 @@ struct ConnectionView: View {
                     LabeledContent("Awaiting analysis", value: String(status.pendingAnalysis))
                     LabeledContent("Failed jobs", value: String(status.jobs["failed"] ?? 0))
                     Text("Garmin sync: \(status.garmin.state.replacingOccurrences(of: "_", with: " "))")
-                    Text(status.garmin.reason).font(.caption).foregroundStyle(.secondary)
+                    if let detail = status.garmin.lastError ?? status.garmin.lastSuccess.map({ "Last successful check: \($0)" }) ?? status.garmin.reason {
+                        Text(detail).font(.caption).foregroundStyle(.secondary)
+                    }
                     Button("Refresh library") { Task { await model.refresh() } }.disabled(model.isDemo || model.isRefreshing)
                 }
             }

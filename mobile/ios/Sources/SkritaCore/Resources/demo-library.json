@@ -543,7 +543,7 @@
       "hr_zone_load",
       "training_trends"
     ],
-    "garmin_sync": false,
+    "garmin_sync": true,
     "library_id": "synthetic-demo",
     "supported_formats": [
       "fit",
@@ -667,7 +667,7 @@
   ],
   "segments": [
     {
-      "created_at": "2026-12-07T05:42:59.401337+00:00",
+      "created_at": "2026-12-09T03:07:25.449901+00:00",
       "current_version": 1,
       "distance_m": 1039.9799072474723,
       "id": "8d7348de-23f6-5689-a5a1-300b87be7178",
@@ -679,8 +679,7 @@
   "status": {
     "activities": 3,
     "garmin": {
-      "reason": "Official discovery/download endpoints and account access require verification",
-      "state": "not_configured"
+      "state": "not_connected"
     },
     "jobs": {
       "succeeded": 9

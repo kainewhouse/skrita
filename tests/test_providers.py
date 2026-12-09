@@ -122,6 +122,7 @@ class FakeGarmin:
             for i in range(count)
         ]
         self.broken: set[int] = set()
+        self.tcx: dict[int, bytes] = {}
         self.token_status = 200
         self.downloads: list[int] = []
         self.list_calls = 0
@@ -143,6 +144,10 @@ class FakeGarmin:
         self.downloads.append(activity_id)
         if activity_id in self.broken:
             return httpx.Response(200, content=_zip("readme.txt", b"no fit here"))
+        if activity_id in self.tcx:
+            return httpx.Response(
+                200, content=_zip(f"{activity_id}_UNKNOWN.tcx", self.tcx[activity_id])
+            )
         return httpx.Response(200, content=_zip(f"{activity_id}_ACTIVITY.fit", fit_bytes()))
 
     def sync(self, library, **kwargs):
@@ -237,3 +242,19 @@ def test_garmin_rejected_key_keeps_cursor_and_backs_off(library):
     assert sync.maybe_run() is None  # still backing off
     now[0] += 7 * 3600
     assert sync.maybe_run() is not None
+
+
+TCX = b"""<TrainingCenterDatabase xmlns="http://www.garmin.com/xmlschemas/TrainingCenterDatabase/v2"><Activities><Activity Sport="Running">
+<Id>2014-01-21T12:00:00Z</Id><Lap StartTime="2014-01-21T12:00:00Z"><TotalTimeSeconds>60</TotalTimeSeconds><DistanceMeters>300</DistanceMeters>
+<Track><Trackpoint><Time>2014-01-21T12:00:00Z</Time><DistanceMeters>0</DistanceMeters></Trackpoint>
+<Trackpoint><Time>2014-01-21T12:01:00Z</Time><DistanceMeters>300</DistanceMeters></Trackpoint></Track></Lap></Activity></Activities></TrainingCenterDatabase>"""
+
+
+def test_garmin_old_activity_arrives_as_tcx(library):
+    fake = FakeGarmin(count=1)
+    fake.tcx = {1000: TCX}
+    sync = fake.sync(library)
+    sync.connect()
+    assert sync.run()["imported"] == 1
+    with library.db.connect() as c:
+        assert c.execute("SELECT format FROM imports").fetchone()[0] == "tcx"

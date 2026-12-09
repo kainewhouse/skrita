@@ -65,7 +65,9 @@ public struct SegmentEffort: Codable, Identifiable, Sendable {
 public struct ServerStatus: Codable, Sendable {
     public struct Garmin: Codable, Sendable {
         public let state: String
-        public let reason: String
+        public let reason: String?
+        public let lastSuccess: String?
+        public let lastError: String?
     }
     public let activities: Int
     public let pendingAnalysis: Int

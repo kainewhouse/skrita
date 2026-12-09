@@ -112,12 +112,21 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             "activities": total,
             "pending_analysis": pending,
             "jobs": jobs,
-            "garmin": {
-                "state": "not_configured",
-                "reason": "Official discovery/download endpoints and account access require verification",
-            },
+            "garmin": garmin_state(sync),
             "sync": sync,
             "worker": "Run skrita worker separately",
+        }
+
+    def garmin_state(sync: list[dict]) -> dict:
+        row = next((r for r in sync if r["provider"] == "garmin"), None)
+        if not row or not row.get("enabled"):
+            return {"state": "not_connected"}
+        return {
+            "state": "error" if row.get("last_error") else "connected",
+            "newest_activity_start": row.get("cursor"),
+            "last_attempt": row.get("last_attempt"),
+            "last_success": row.get("last_success"),
+            "last_error": row.get("last_error"),
         }
 
     @app.get("/api/capabilities")
@@ -140,7 +149,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
                 "training_trends",
             ],
             "supported_formats": ["fit", "gpx", "tcx"],
-            "garmin_sync": False,
+            "garmin_sync": True,
         }
 
     @app.post("/api/imports", status_code=202)

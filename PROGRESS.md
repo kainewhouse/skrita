@@ -96,3 +96,12 @@ Use docs/ROADMAP.md for priority. Real-history import/accuracy, Garmin live sync
 - Public-repository hygiene: keep personal files/settings, keys, caches, exports and backups ignored. Synthetic fixture regeneration: `.venv/bin/python scripts/export_mobile_fixture.py`; never use real library output.
 
 - FIT fix: real Garmin trail-run file had session/lap `timestamp` equal to `start_time`, giving end==start, elapsed 0 and `invalid_timer_total`. Parser now widens session end to `max(timestamp, start + total_elapsed_time)` (PARSER_VERSION 1.0.1); regression test uses `fit_bytes(stale_session_timestamp=True)`.
+
+### Checkpoint — automatic Garmin sync (2026-12-08)
+
+- **Garmin sync works against the user's live account** via the Personal API. Key stored only in the macOS Keychain (`skrita.garmin.personal-api-key`); `src/skrita/secrets.py` reads it. Observed API contract and behavior: docs/GARMIN.md.
+- New: `src/skrita/sync.py` (`GarminSync`: per-library opt-in, backfill then incremental, 15-minute wall-clock polling thread, backoff, per-activity failure tracking), migration 008 (`sync_state.enabled/last_attempt`, `provider_failures`), CLI `skrita garmin connect|sync|status|disconnect`, `serve/worker --no-garmin`. `/api/status` reports real Garmin state; `garmin_sync` capability is true; iOS status model tolerates the new fields.
+- Real-data fixes: FIT session end now uses `start_time + total_elapsed_time` when the device writes `timestamp == start_time` (parser 1.0.1); old Garmin uploads arrive as TCX/GPX inside the ZIP and are accepted.
+- Personal library: `data/personal` (ignored). Server for it: `.venv/bin/skrita --data-dir data/personal serve --port 8766` (8765 is used by the training demo). The first backfill of about 2,024 activities (2014–2026) was started 2026-12-08 and resumed once after a restart, which skipped already-imported activities as designed.
+- Verification: **90 Python tests passed** (1 known Starlette warning), Ruff clean, JS syntax OK; Swift core 6 tests (1 live test skipped), simulator build succeeded.
+- Not yet: run at login, key-expiry warning, measured watch-to-Skrita latency, Garmin edit/deletion reconciliation, comparison with Garmin summary values.

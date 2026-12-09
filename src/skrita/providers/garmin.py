@@ -8,8 +8,9 @@ by polling.
   JWT (content type text/plain) valid for about 24 hours.
 - List: GET LIST_PATH?start=<offset>&limit=<n>, newest first, JSON array.
   Offsets of 10,000 or more are rejected with HTTP 400.
-- Download: GET DOWNLOAD_PATH/<activityId> returns a ZIP containing
-  ``<activityId>_ACTIVITY.fit``.
+- Download: GET DOWNLOAD_PATH/<activityId> returns a ZIP containing one file:
+  ``<activityId>_ACTIVITY.fit`` for recent activities, or for old uploads a
+  TCX/GPX such as ``<activityId>_UNKNOWN.tcx``.
 """
 
 import base64
@@ -28,6 +29,7 @@ HOST = "https://personal.connectapi.garmin.com"
 TOKEN_URL = HOST + "/personalapitoken-service/personal-api/personal-api-key/token"
 LIST_PATH = "/activitylist-service/activities/search/activities"
 DOWNLOAD_PATH = "/download-service/files/activity"
+SUPPORTED_SUFFIXES = (".fit", ".tcx", ".gpx")
 MAX_OFFSET = 10_000
 PAGE_SIZE = 100
 # New activities can appear out of start-time order (late watch sync, edits), so
@@ -226,15 +228,26 @@ class GarminProvider:
         return Page(tuple(found), next_cursor)
 
     def download(self, activity: RemoteActivity) -> bytes:
+        return self.download_file(activity)[1]
+
+    def download_file(self, activity: RemoteActivity) -> tuple[str, bytes]:
+        """Return (filename, bytes). Recent activities arrive as FIT; older uploads
+        (for example from 2014) arrive as TCX or GPX inside the same ZIP wrapper."""
         if self.download_pause_s:
             time.sleep(self.download_pause_s)
         data = self._get(f"{DOWNLOAD_PATH}/{activity.external_id}").content
         if data[:2] != b"PK":
-            return data  # a bare file; format validation happens at decode
+            return activity.filename, data  # a bare file; format checked at decode
         with zipfile.ZipFile(io.BytesIO(data)) as archive:
-            fits = [i for i in archive.infolist() if i.filename.lower().endswith(".fit")]
-            if len(fits) != 1:
-                raise ValueError(f"Expected one FIT file in Garmin download, found {len(fits)}")
-            if fits[0].file_size > self.max_file_bytes:
+            files = [
+                i
+                for i in archive.infolist()
+                if i.filename.lower().endswith(SUPPORTED_SUFFIXES) and "/" not in i.filename
+            ]
+            if len(files) != 1:
+                raise ValueError(
+                    f"Expected one FIT/TCX/GPX file in Garmin download, found {len(files)}"
+                )
+            if files[0].file_size > self.max_file_bytes:
                 raise ValueError("Garmin download exceeds the configured size limit")
-            return archive.read(fits[0])
+            return files[0].filename, archive.read(files[0])

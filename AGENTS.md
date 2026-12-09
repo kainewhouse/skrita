@@ -4,7 +4,7 @@ Read `PROGRESS.md` first, then `docs/ROADMAP.md` (what to do next), `README.md`,
 
 - Work locally in this repository. Preserve originals and never silently alter personal records to imitate Strava.
 - The default/demo data roots are ignored. Do not commit credentials, personal recordings, exported libraries, or backups.
-- Do not claim live Garmin sync works: the current adapter explicitly awaits official endpoint and account validation. See `docs/GARMIN.md`.
+- Garmin sync uses the Personal API; the observed contract and open items are in `docs/GARMIN.md`. The key lives only in the macOS Keychain (`skrita.garmin.personal-api-key`); never read it into logs, files, fixtures, or chat.
 - Treat the specification as a target. Document implemented behavior and limitations in the handoff.
 - Keep parsing, calculations, persistence, provider networking, and presentation separate.
 - Increment parser/calculation/matching versions for semantic changes. Add migrations; do not edit already-applied SQL migrations.

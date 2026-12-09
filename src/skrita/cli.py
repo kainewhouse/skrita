@@ -258,7 +258,7 @@ def execute(args) -> dict | None:
                     dict(r)
                     for r in c.execute("SELECT id,kind,error FROM jobs WHERE status='failed'")
                 ],
-                "garmin": "not configured; endpoint/account verification required",
+                "garmin": "see `skrita garmin status`",
             }
     elif args.command == "demo":
         from skrita.demo import seed

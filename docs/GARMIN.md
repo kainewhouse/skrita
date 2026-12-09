@@ -1,68 +1,62 @@
-# Garmin integration handoff
+# Garmin Connect sync
 
-## What works now
+Skrita imports activities automatically from Garmin Connect through Garmin's **Personal API**: watch → Garmin Connect → Skrita, with no manual file handling. It runs alongside any existing Garmin → Strava upload.
 
-The provider-neutral synchronization contract is implemented and tested in `providers/base.py`. A source page supplies stable remote IDs and original file names; downloads go through exactly the same archive/queue/parse pipeline as manual imports. A failed download does not advance the cursor; replay produces no duplicates. Invalid recordings remain archived with visible failed jobs.
+## Setup (once per library)
 
-`providers/garmin.py` includes a token exchange scaffold with in-memory caching, expiry margin, authorization/reconnect errors, transient error classification, numeric Retry-After handling, and redacted errors. Mock HTTP tests exercise these behaviors. This client is not enabled by the UI or worker and has never called the user's account.
-
-**Garmin activity discovery/download is deliberately unimplemented and raises `GarminNotConfigured`.** The settings screen reports this honestly. Folder watching is functional but is not Garmin Connect automatic synchronization.
-
-## Verified public facts and unresolved contracts
-
-Public documentation checked December 6, 2026:
-
-- [Personal API page](https://developer.garmin.com/gc-developer-program/personal/personal-api/) documents creation of a personal key and a POST to `https://personal.connectapi.garmin.com/personalapitoken-service/personal-api/personal-api-key/token` with `Authorization: ApiKey …`.
-- [Program overview](https://developer.garmin.com/gc-developer-program/overview/) advertises personal JSON/FIT activity data with pull delivery.
-- [Personal FAQ](https://developer.garmin.com/gc-developer-program/personal/personal-faq/) describes token/key lifetime behavior.
-- [Swagger documentation](https://developer.garmin.com/gc-developer-program/personal/swagger-docs) is dynamically rendered; endpoint-level content was not available from the public text retrieval used in research.
-
-The token client's conventional `access_token` / `expires_in` JSON fields are an explicitly unverified response contract. A different response fails with a descriptive error instead of guessing. Discovery URL/method, filters, pagination, FIT download path, content type, history coverage, rate limits, account availability, terms, and cost have not been established for this account. No unauthenticated endpoint guessing or unofficial Connect scraping was added.
-
-## Bulk history import
-
-Historical activities can be loaded now from Garmin's personal data export, without the Personal API. This is a one-time backfill; it does not satisfy the automatic-sync gate.
-
-1. The user requests the export from their Garmin account's data management page (**Export Your Data**). Garmin emails a download link when it is ready, which can take days.
-2. Download and unpack it outside the repository. Expect nested ZIP archives. The importer does not unpack ZIP or `.fit.gz` files, so unpack every nested archive first.
-3. Inspect the unpacked structure before importing, and record in this section which folders hold original activity FIT files. This has not been verified against a real export yet.
-4. Import into the personal library, never the demo library:
+1. Create a Personal API key in Garmin Connect's web settings (Personal API Key page; you accept Garmin's terms and choose an expiry of up to 365 days). Never paste the key into chat, a config file, or the repository.
+2. Store it in the macOS Keychain. Copy the key to the clipboard, then:
 
    ```sh
-   .venv/bin/skrita --data-dir data/personal init
-   .venv/bin/skrita --data-dir data/personal import /path/to/unpacked/activity/files
-   .venv/bin/skrita --data-dir data/personal status
+   security add-generic-password -a "$USER" -s skrita.garmin.personal-api-key -U -w "$(pbpaste)"
+   pbcopy < /dev/null
    ```
 
-5. Check failed imports with `status` and the Imports view. Content hashing makes re-running the same import safe.
-6. Take a backup once the import succeeds.
+3. Connect the library. This verifies the key and enables polling for this library only, so the demo library never pulls personal data:
 
-Never commit the export, the personal library, or fixtures derived from it.
+   ```sh
+   .venv/bin/skrita --data-dir data/personal garmin connect
+   ```
 
-## Next implementation sequence
+4. Run the server (`serve`) or worker (`worker`) for that library. It checks Garmin every 15 minutes. The first check backfills the full history; later checks fetch only new activities.
 
-1. Obtain the actual official OpenAPI specification or inspect the authenticated documentation with the user. Record endpoint schemas and applicable account terms without storing secrets in the repository.
-2. Add an OS secret-store adapter (macOS Keychain/keyring or equivalent). The token client already takes a key callback; do not put a key into `Settings`, a URL, a frontend bundle, an activity export, or job payload.
-3. Have the user create/enter a key locally. Any required account agreement/credential creation is a user step. Do not ask them to paste a key into chat.
-4. Confirm token fields and expiry, then implement `GarminProvider.discover` and `download` using verified endpoints and stable account/activity identity. Download with a streaming byte limit, no credential-bearing redirects to other origins, and validated content type/format.
-5. Add one serialized poller per account. Persist next-poll time, reconnect state, last success, retry/backoff, and cursor. Honor both numeric and HTTP-date Retry-After. Handle 401 refresh once, expired/revoked keys, 429, 5xx, timeouts, partial responses, pagination, and cursor replay. Do not retry authorization errors indefinitely.
-6. Determine how to run initial history import and overlapping incremental discovery. Keep a separate reconciliation policy for provider edits/deletions. Current changed-content IDs require review; provider deletions must never automatically remove originals.
-7. Test against approved account data: a recent FIT download, a normal new device-to-Connect sync while browser is closed, application restart, offline period, and host sleep/wake. Measure latency and backfill completeness.
-8. Update `PROGRESS.md`, `RESEARCH.md`, and the UI status only with observed results. Gate 1 passes only when an actual newly synced activity arrives automatically.
+Other commands: `garmin sync [--full] [--retry-failed] [--no-process]` runs one pass now, `garmin status` shows the last check, errors and counts, `garmin disconnect` stops polling. `serve --no-garmin` and `worker --no-garmin` disable polling for one run.
 
-## Acceptance test matrix to extend
+When the key expires or is deleted, status shows "Garmin key rejected or expired; create a new key" and polling backs off for six hours. Repeat steps 1–2 (the `-U` flag replaces the stored key).
 
-| Case | Existing coverage | Needed for real connector |
-| --- | --- | --- |
-| Page failure and replay | Fake provider test | Real pagination semantics |
-| Duplicate identity/content | End-to-end database tests | Actual Garmin ID stability |
-| Key exchange/cache/errors | HTTP mock tests | Actual token JSON/lifetime |
-| Credentials | Callback interface only | Keychain storage and reconnect UX |
-| New activity downloads | Manual/inbox FIT path | Real list/download and scheduled polling |
-| Rate limits | Numeric auth Retry-After | Activity endpoints + HTTP-date + scheduler persistence |
-| Modified recording | Explicit conflict | Revision review/activation and recalculation |
-| Deletion | Local tombstones | Confirm remote deletion policy and reconciliation |
-| Historical coverage | Batch file imports | Account API history and export structure |
-| Sleep/offline | Durable file/job recovery | Live provider catch-up and latency measurement |
+## Behavior
 
-Fixtures for live Garmin contracts should be sanitized before committing. Never include actual tokens, user identifiers, precise personal tracks, or medical/fitness records without an explicit approved fixture policy.
+- **Polling.** The Personal API is pull-only (no webhooks). A background thread checks every 15 minutes using wall-clock time, so a check runs as soon as the Mac wakes. A sleeping or powered-off Mac cannot check; an always-on host would remove that gap.
+- **Discovery.** The activity list is read newest first. Incremental checks stop three days before the newest start time already seen (the overlap catches activities that sync late). Activities already imported are skipped by Garmin activity ID. Manual (no-file) activities are skipped.
+- **Download.** Each original file is stored unchanged and processed like any other import. Recent activities are FIT; old uploads (for example 2014) arrive as TCX or GPX.
+- **Failures.** Rejected keys, rate limits, and network errors stop the pass without advancing the checkpoint; the next pass resumes. A single activity that cannot be downloaded is recorded in `provider_failures` and retried on later passes, up to three attempts, then skipped until `garmin sync --retry-failed`.
+- **Edits and deletions in Garmin** are not reconciled. Already-imported activities are never re-downloaded, and a Garmin deletion never removes the local original.
+
+## Observed API contract (live account, 2026-12-08)
+
+Host `https://personal.connectapi.garmin.com`. Code: `src/skrita/providers/garmin.py`, scheduler `src/skrita/sync.py`, Keychain access `src/skrita/secrets.py`.
+
+| Call | Observed behavior |
+| --- | --- |
+| `POST /personalapitoken-service/personal-api/personal-api-key/token` with `Authorization: ApiKey <key>` | 200, `text/plain` JWT (about 24 h). A wrong key gives 401 with an empty body. A missing header gives 400. |
+| `GET /activitylist-service/activities/search/activities?start=<offset>&limit=<n>` with `Authorization: Bearer <token>` | JSON array, newest first, with Garmin's summary fields (`activityId`, `beginTimestamp`, distance, duration, HR zones, training load, and more). Offsets of 10,000 or more return 400. |
+| `GET /download-service/files/activity/<activityId>` | `application/x-zip-compressed` containing one file: `<id>_ACTIVITY.fit`, or for old uploads `<id>_UNKNOWN.tcx`. |
+
+The test account had about 2,024 activities, back to January 2014. No rate limit was hit at four requests per second; none is documented.
+
+Public references: [Garmin program overview](https://developer.garmin.com/gc-developer-program/overview/), [Personal API](https://developer.garmin.com/gc-developer-program/personal/personal-api/), [Personal FAQ](https://developer.garmin.com/gc-developer-program/personal/personal-faq/).
+
+## Open items
+
+- Measure end-to-end latency for a newly recorded activity (watch sync to Skrita) and confirm Gate 1 in SPEC.md.
+- Compare Garmin's list summaries with Skrita's results (roadmap item 3). Garmin's summaries are a ready-made reference.
+- Check whether personal-key FIT files include fields Garmin strips from partner files (for example VO2 max, recovery time).
+- Run the server at login (launchd) so sync does not depend on an open terminal.
+- Warn before the key expires. Garmin does not report the expiry through the API; record the chosen expiry date when storing the key.
+- Reconcile activities edited or deleted in Garmin after import.
+
+## Fallbacks
+
+If the Personal API becomes unavailable: Intervals.icu (an official Garmin partner) receives activities automatically and offers original-file downloads with a personal key. Unofficial Garmin Connect login libraries are not used; they are deprecated and broke in March 2026.
+
+Never commit keys, tokens, account identifiers, or personal recordings. Sanitize any live response before using it as a fixture.

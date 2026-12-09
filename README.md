@@ -2,7 +2,7 @@
 
 A private activity library with a working ingestion and analysis foundation. The application runs locally, retains original recordings, and calculates reproducible statistics without Strava.
 
-**Current status:** FIT/GPX/TCX import, background processing, route grouping, personal segment matching, records, API, minimal browser interface, and backup/restore work. **Automatic Garmin Connect synchronization is not connected yet.** No user credentials or recordings have been used. Route and segment algorithms have synthetic coverage but still need validation with representative real recordings.
+**Current status:** FIT/GPX/TCX import, background processing, route grouping, personal segment matching, records, API, minimal browser interface, and backup/restore work. **Automatic Garmin Connect sync works** through Garmin's Personal API (see [docs/GARMIN.md](docs/GARMIN.md)). Route and segment algorithms have synthetic coverage but still need validation with representative real recordings.
 
 The **native iPhone app** is in [mobile/ios](mobile/ios/README.md), with typed API access, a fictional demo, offline snapshots, Keychain credentials, and provisional activity/record/segment views. See [docs/MOBILE.md](docs/MOBILE.md) for architecture and physical-phone connection requirements. A simulator build is available; a user's phone, signing account, and remote HTTPS endpoint have not been configured.
 
@@ -45,6 +45,11 @@ python3.13 -m venv .venv
 The `--data-dir` option precedes the command. Its default is `$SKRITA_DATA_DIR` or `./data`, relative to the current working directory. Always use an explicit directory when switching between the demo and personal library.
 
 ```sh
+# Automatic Garmin sync (key in macOS Keychain; see docs/GARMIN.md).
+.venv/bin/skrita --data-dir data/personal garmin connect
+.venv/bin/skrita --data-dir data/personal garmin status
+.venv/bin/skrita --data-dir data/personal garmin sync
+
 # Batch import; directories are scanned recursively. Decodes and analyzes by default.
 .venv/bin/skrita --data-dir data/personal import /path/to/exports
 

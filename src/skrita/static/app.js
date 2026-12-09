@@ -17,6 +17,8 @@ async function refresh() {
   const outstanding = (status.jobs.queued || 0) + (status.jobs.running || 0);
   $("#connection").textContent = outstanding ? `${outstanding} jobs pending` : `${status.activities} activities in your library`;
   state.signature = JSON.stringify(status.jobs);
+  const g = status.garmin || {}; const when = (v) => v ? new Date(v).toLocaleString() : "never";
+  $("#garmin-status").textContent = g.state === "not_connected" ? "Not connected." : `${g.state === "error" ? "Needs attention: " + g.last_error + ". " : "Connected. "}Last successful check: ${when(g.last_success)}. Newest activity: ${when(g.newest_activity_start)}.`;
   const totals = [[number(summary.activity_count, 0), "Activities"], [number(summary.days.reduce((s,d) => s+d.distance_m,0)/1000)+" km", "Known distance"], [duration(summary.days.reduce((s,d) => s+d.elapsed_s,0)), "Known elapsed time"], [String(segments.length), "Personal segments"]];
   $("#totals").replaceChildren(...totals.map(([value,label]) => {const card = el("div", null,"card");card.append(el("strong",value),el("span",label));return card;}));
   $("#records").replaceChildren(records.length ? table(["Sport", "Effort", "Best"], records.map(r => [r.sport, r.kind === "distance" ? `${number(r.target/1000,3)} km` : `${duration(r.target)} power`, r.kind === "distance" ? duration(r.value) : `${number(r.value)} W`])) : el("p", "Import a timed activity to start your record history.", "empty"));
