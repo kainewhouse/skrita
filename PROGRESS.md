@@ -136,3 +136,16 @@ Use docs/ROADMAP.md for priority. Real-history import/accuracy, Garmin live sync
 - New [docs/UI_SPEC.md](docs/UI_SPEC.md): screen-by-screen spec for Home stat cards, Activities list, Activity detail (map/photo carousel header, ⋯ menu with Export track in GPX/TCX/original/KML/GeoJSON/CSV), Training log/calendar, stats summary. PARITY.md “Used” column filled. ROADMAP reordered (items 5–11 are the UI path; item 6 moving time/splits/GAP is the prerequisite).
 - Owner context learned: sports mainly trail running, cycling (with power), backcountry skiing; Garmin fēnix 7x; Strava holds about 16% more activities than Garmin Connect (open question in ROADMAP).
 - Skrita installed on the owner's iPhone (see ROADMAP item 16).
+
+### Checkpoint — roadmap item 6 started (2026-12-08)
+
+- Design only, marked **planned** in docs/ALGORITHMS.md § Moving time, elevation, splits, GAP and chart streams. Covers moving-time thresholds and the 5 s minimum stop, median/average/dead-band elevation smoothing, the Minetti 2002 GAP polynomial, km/mile splits and an endpoint for charts of at most 2,000 points. No code changed. ANALYSIS_VERSION is still 1.2.0.
+- A restored copy of the personal library for real-data tuning exists at `/private/tmp/claude-501/s/233568956787/scratchpad/item6-copy` (backup in `.../item6-backup`). It has not been rebuilt and no worker is running on it. Garmin summaries in that copy include `movingDuration`, `elevationGain`, `elevationLoss` and `avgGradeAdjustedSpeed`.
+- Remaining: implement (suggested new module `src/skrita/activity_stats.py`, called from `analyze`, splits stored in the analysis JSON and stripped from `list_activities`); synthetic tests; tune thresholds on the copy and extend `compare_garmin` (moving_time_s → movingDuration, filtered and device gain → elevationGain); then update PARITY.md and VALIDATION.md.
+
+### Checkpoint — end of session state (2026-12-08)
+
+- Done and pushed: track export (`src/skrita/export.py`, `GET /api/activities/{id}/export/{fmt}`, capability `export_formats`, web Export selector); iPhone activity screen with MapKit track header and ⋯ → Export track via the share sheet (`df439cf`, `056031f`).
+- Item 6 (moving time, elevation, splits, GAP, chart endpoint): design only, in ALGORITHMS.md (planned). Next agent: implement per that section; note trail runs arrive as sport `running` (sub-sport trail). A restored copy of the personal library for tuning may exist at the scratchpad path in the checkpoint above (temporary; recreate with backup/restore if gone).
+- Next after item 6: fill the activity screen body (headline grid, splits, charts, laps, zones) against the item-6 fields, then items 8–11.
+- The login service was reinstalled on the export-capable code (same flags as in the operations checkpoint).
