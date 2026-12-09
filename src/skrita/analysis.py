@@ -6,7 +6,7 @@ from datetime import datetime, timedelta
 from skrita.geo import haversine
 from skrita.models import Activity, Analysis, BestEffort, Metric, Sample
 
-ANALYSIS_VERSION = "1.2.0"
+ANALYSIS_VERSION = "1.3.0"
 MAX_GAP_S = 30
 DISTANCE_TARGETS = (400.0, 1000.0, 1609.344, 5000.0, 10000.0, 21097.5, 42195.0)
 POWER_TARGETS = (5.0, 30.0, 60.0, 300.0, 1200.0)
@@ -49,16 +49,8 @@ def active_seconds(activity: Activity, start: datetime, end: datetime) -> float:
     return total
 
 
-def distance_blocks(
-    activity: Activity,
-) -> tuple[list[list[tuple[float, float]]], str, list[str], list[tuple[float, float]]]:
-    """Continuous (epoch seconds, cumulative metres) blocks for distance records,
-    plus (seconds, metres) of recorded-distance intervals across longer gaps.
-
-    A monotonic device distance stream is an odometer: its increase across a gap
-    (smart recording, GPS loss, auto-pause) was measured, so it counts toward the
-    total. The gap still splits blocks, so no best effort spans it. GPS chords
-    across gaps are never counted because the path between them is unknown."""
+def distance_intervals(activity: Activity):
+    """Shared accepted odometer/GPS edges: (sample index, seconds, metres, gap)."""
     samples = activity.samples
     recorded = [p.distance_m for p in samples if p.distance_m is not None]
     use_recorded = len(recorded) >= 2 and all(
@@ -67,35 +59,48 @@ def distance_blocks(
     warnings = []
     if len(recorded) >= 2 and not use_recorded:
         warnings.append("distance_stream_reset_using_gps")
-    method = "recorded_distance" if use_recorded else "gps_haversine"
+    edges = []
     ceiling = speed_ceiling(activity.sport)
-    blocks, block, bridged = [], [], []
-    for a, b in zip(samples, samples[1:], strict=False):
-        dt = valid_dt(a, b)
+    for i, (a, b) in enumerate(zip(samples, samples[1:], strict=False)):
+        if a.time is None or b.time is None or a.part != b.part:
+            continue
+        dt = (b.time - a.time).total_seconds()
+        if dt <= 0:
+            continue
         delta = None
         if use_recorded and a.distance_m is not None and b.distance_m is not None:
             delta = b.distance_m - a.distance_m
         elif not use_recorded and location(a) and location(b):
             delta = haversine(location(a), location(b))
-        if dt is None and use_recorded and delta is not None and a.part == b.part:
-            gap = (b.time - a.time).total_seconds() if a.time and b.time else 0
-            if gap > MAX_GAP_S and delta / gap <= ceiling:
-                bridged.append((gap, delta))
-            elif gap > MAX_GAP_S:
-                warnings.append("implausible_distance_jump")
-        if dt is None or delta is None or delta / dt > ceiling:
+        if delta is None or (dt > MAX_GAP_S and not use_recorded):
+            continue
+        if delta / dt > ceiling:
+            warnings.append("implausible_distance_jump")
+            continue
+        edges.append((i, dt, delta, dt > MAX_GAP_S))
+    return edges, "recorded_distance" if use_recorded else "gps_haversine", sorted(set(warnings))
+
+
+def distance_blocks(activity: Activity):
+    """Continuous distance/time blocks, plus measured odometer distance over gaps."""
+    edges, method, warnings = distance_intervals(activity)
+    blocks, block, bridged = [], [], []
+    previous = -2
+    for i, dt, delta, gap in edges:
+        if gap or i != previous + 1:
             if block:
                 blocks.append(block)
                 block = []
-            if dt and delta is not None and delta / dt > ceiling:
-                warnings.append("implausible_distance_jump")
-            continue
-        if not block:
-            block = [(a.time.timestamp(), 0.0)]
-        block.append((b.time.timestamp(), block[-1][1] + delta))
+        if gap:
+            bridged.append((dt, delta))
+        else:
+            if not block:
+                block = [(activity.samples[i].time.timestamp(), 0.0)]
+            block.append((activity.samples[i + 1].time.timestamp(), block[-1][1] + delta))
+        previous = i if not gap else -2
     if block:
         blocks.append(block)
-    return blocks, method, sorted(set(warnings)), bridged
+    return blocks, method, warnings, bridged
 
 
 def _time_at_distance(
@@ -294,6 +299,15 @@ def analyze(activity: Activity) -> Analysis:
         warnings.append("unclassified_sport_records_require_review")
         for effort in efforts:
             effort.eligible = False
+    from skrita.activity_stats import activity_stats
+
+    derived = activity_stats(activity, metrics)
+    metrics.update(derived.metrics)
+    warnings.extend(derived.warnings)
     return Analysis(
-        version=ANALYSIS_VERSION, metrics=metrics, efforts=efforts, warnings=sorted(set(warnings))
+        version=ANALYSIS_VERSION,
+        metrics=metrics,
+        efforts=efforts,
+        warnings=sorted(set(warnings)),
+        splits=derived.splits,
     )

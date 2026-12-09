@@ -20,6 +20,16 @@ def main():
                 key: client.get(f"/api/{key}").json()
                 for key in ("capabilities", "activities", "records", "segments", "status")
             }
+            details = {
+                activity["id"]: {
+                    "detail": client.get(f"/api/activities/{activity['id']}").json(),
+                    "charts": client.get(
+                        f"/api/activities/{activity['id']}/charts?max_points=120"
+                    ).json(),
+                    "training": client.get(f"/api/activities/{activity['id']}/training").json(),
+                }
+                for activity in wire["activities"]
+            }
             wire["training"] = client.get(
                 "/api/training/series?start=2026-01-01&end=2026-02-15"
             ).json()
@@ -31,7 +41,23 @@ def main():
         )
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(json.dumps(wire, indent=2, sort_keys=True) + "\n")
-        print(f"Wrote synthetic mobile fixture: {path}")
+        # Only fields consumed by the native contract. Drop nondeterministic
+        # library/stream provenance and unused detail metadata from this demo.
+        for bundle in details.values():
+            bundle["detail"] = {
+                k: bundle["detail"][k]
+                for k in ("id", "analysis", "laps", "source_format", "source_summary")
+            }
+            bundle["charts"] = {
+                k: v
+                for k, v in bundle["charts"].items()
+                if k not in {"stream_hash", "metadata_revision"}
+            }
+            bundle["training"].pop("input", None)
+        path.with_name("demo-details.json").write_text(
+            json.dumps(details, indent=2, sort_keys=True) + "\n"
+        )
+        print(f"Wrote synthetic mobile fixtures: {path.parent}")
 
 
 if __name__ == "__main__":

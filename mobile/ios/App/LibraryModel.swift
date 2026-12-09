@@ -131,6 +131,18 @@ final class LibraryModel: ObservableObject {
 
     var exportFormats: [String] { isDemo ? [] : snapshot?.library.capabilities.exportFormats ?? [] }
 
+    func activityBundle(_ activity: ActivitySummary) async throws -> ActivityBundle {
+        let current = generation
+        if isDemo { return try APIJSON.demoActivity(activity.id) }
+        guard let client else { throw APIError.unauthorized }
+        let detail = try await client.activityDetail(activity.id)
+        let features = snapshot?.library.capabilities.features ?? []
+        let charts = features.contains("activity_charts") ? try await client.activityCharts(activity.id) : nil
+        let training = features.contains("hr_zone_load") ? try await client.activityTraining(activity.id) : nil
+        guard generation == current else { throw APIError.cancelled }
+        return ActivityBundle(detail: detail, charts: charts, training: training)
+    }
+
     func track(_ activity: ActivitySummary) async throws -> [TrackCoordinate] {
         guard let client else { return [] }
         return try await client.track(activity.id)

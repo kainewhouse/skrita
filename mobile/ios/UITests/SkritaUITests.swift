@@ -8,6 +8,20 @@ final class SkritaUITests: XCTestCase {
         app.launch()
         XCTAssertTrue(app.staticTexts["Fictional demo"].waitForExistence(timeout: 10))
         XCTAssertTrue(app.staticTexts["3 activities"].exists)
+        app.staticTexts["Demo ride 5 — synthetic"].tap()
+        XCTAssertTrue(app.descendants(matching: .any)["activityHeadline"].waitForExistence(timeout: 10))
+        for _ in 0..<6 {
+            if app.segmentedControls["splitUnits"].exists { break }
+            app.swipeUp()
+        }
+        XCTAssertTrue(app.segmentedControls["splitUnits"].exists)
+        app.segmentedControls["splitUnits"].buttons["Miles"].tap()
+        for _ in 0..<6 {
+            if app.descendants(matching: .any)["activityChart_altitude"].exists { break }
+            app.swipeUp()
+        }
+        XCTAssertTrue(app.descendants(matching: .any)["activityChart_altitude"].exists)
+        app.navigationBars.buttons.element(boundBy: 0).tap()
         app.tabBars.buttons["Records"].tap()
         XCTAssertTrue(app.navigationBars["Records"].exists)
         app.tabBars.buttons["Training"].tap()
@@ -29,7 +43,7 @@ final class SkritaUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["Connected"].waitForExistence(timeout: 30))
         XCTAssertTrue(app.staticTexts["3 activities"].exists)
         app.tabBars.buttons["Settings"].tap()
-        XCTAssertTrue(app.staticTexts["Garmin sync: not configured"].exists)
+        XCTAssertTrue(app.staticTexts["Garmin sync: not connected"].exists)
         app.terminate()
         // A new process restores connection credentials/configuration and cached data.
         app.launchArguments = []

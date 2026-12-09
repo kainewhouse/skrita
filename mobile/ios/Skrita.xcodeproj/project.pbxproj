@@ -14,6 +14,7 @@
 		3C7CAB9788BE5102FDCD3E08 /* KeychainTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4DF406C0F98D8CC03AF610EC /* KeychainTests.swift */; };
 		A2E45725183969D732DE4816 /* KeychainStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = A59EF37EAE5D6BDD9316E93E /* KeychainStore.swift */; };
 		ABB369E76F557AA6A41B2B7C /* SkritaUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9871460BDE151679C7E5772D /* SkritaUITests.swift */; };
+		EA2A1D4C0ED1E7D615465897 /* ActivityStatsBody.swift in Sources */ = {isa = PBXBuildFile; fileRef = 54D49D243619993CF57328D6 /* ActivityStatsBody.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -36,6 +37,7 @@
 /* Begin PBXFileReference section */
 		046698207DB8B711F58A71C3 /* Skrita.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = Skrita.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		4DF406C0F98D8CC03AF610EC /* KeychainTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeychainTests.swift; sourceTree = "<group>"; };
+		54D49D243619993CF57328D6 /* ActivityStatsBody.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ActivityStatsBody.swift; sourceTree = "<group>"; };
 		7E344CEF60C471828A31D795 /* SkritaUITests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = SkritaUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		9871460BDE151679C7E5772D /* SkritaUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SkritaUITests.swift; sourceTree = "<group>"; };
 		A175F43D048C87F7B3251AA5 /* SkritaApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SkritaApp.swift; sourceTree = "<group>"; };
@@ -89,6 +91,7 @@
 		7762C7359AF82DEF80DDCCA8 /* App */ = {
 			isa = PBXGroup;
 			children = (
+				54D49D243619993CF57328D6 /* ActivityStatsBody.swift */,
 				ED845856D96DAFE8828EC425 /* Info.plist */,
 				A59EF37EAE5D6BDD9316E93E /* KeychainStore.swift */,
 				B4680C62B87FF0CC5785AFC6 /* LibraryModel.swift */,
@@ -232,6 +235,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				EA2A1D4C0ED1E7D615465897 /* ActivityStatsBody.swift in Sources */,
 				A2E45725183969D732DE4816 /* KeychainStore.swift in Sources */,
 				389396DAD2F6F3150037A90E /* LibraryModel.swift in Sources */,
 				2EDB55988D007F3032D1A08C /* RootView.swift in Sources */,

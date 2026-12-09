@@ -13,6 +13,9 @@ COMPARISONS = (
     ("distance_m", "distance", "distance_m", 1.0, 0.01),
     ("elapsed_s", "elapsedDuration", "elapsed_s", 2.0, 0.0),
     ("timer_s", "duration", "timer_s", 2.0, 0.0),
+    ("moving_time_s", "movingDuration", "moving_time_s", 5.0, 0.05),
+    ("filtered_gain_m", "elevationGain", "elevation_gain_m", 5.0, 0.10),
+    ("filtered_loss_m", "elevationLoss", "elevation_loss_m", 5.0, 0.10),
     ("ascent_m", "elevationGain", "device_ascent_m", 1.0, 0.05),
     ("average_heart_rate_bpm", "averageHR", "average_heart_rate_bpm", 1.0, 0.0),
 )

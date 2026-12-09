@@ -97,11 +97,31 @@ class BestEffort(Model):
     _utc_times = field_validator("start", "end")(utc)
 
 
+class DistanceSplit(Model):
+    ordinal: int
+    block: int
+    start_distance_m: float
+    end_distance_m: float
+    distance_m: float
+    elapsed_s: float
+    moving_time_s: float
+    moving_pace_s_per_km: float | None
+    gap_pace_s_per_km: float | None
+    gap_coverage: float | None
+    elevation_change_m: float | None
+    average_heart_rate_bpm: float | None
+    heart_rate_coverage: float
+    average_cadence_rpm: float | None
+    cadence_coverage: float
+    partial: bool
+
+
 class Analysis(Model):
     version: str
     metrics: dict[str, Metric]
     efforts: list[BestEffort]
     warnings: list[str]
+    splits: dict[str, list[DistanceSplit]] = Field(default_factory=dict)
 
 
 def canonical_sport(value: str | None, sub_sport: str | None = None) -> str:

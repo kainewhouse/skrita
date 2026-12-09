@@ -12,10 +12,11 @@ from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 from skrita import __version__
 from skrita import export as track_export
+from skrita.activity_stats import chart_stream
 from skrita.config import Settings
 from skrita.jobs import Queue
 from skrita.library import Library
-from skrita.metadata import SPORTS, ConflictError, MetadataPatch
+from skrita.metadata import SPORTS, ConflictError, MetadataPatch, effective_activity
 from skrita.training import TrainingSettingsInput
 
 
@@ -154,6 +155,8 @@ def create_app(settings: Settings | None = None, garmin_sync=None) -> FastAPI:
                 "hr_zone_load",
                 "training_trends",
                 "activity_export",
+                "activity_stats",
+                "activity_charts",
                 *(["garmin_sync_now"] if garmin_sync is not None else []),
             ],
             "supported_formats": ["fit", "gpx", "tcx"],
@@ -258,6 +261,20 @@ def create_app(settings: Settings | None = None, garmin_sync=None) -> FastAPI:
             "offset": offset,
             "total": len(canonical.samples),
             "samples": canonical.samples[offset : offset + limit],
+        }
+
+    @app.get("/api/activities/{id_}/charts")
+    def charts(
+        id_: str,
+        axis: str = Query("distance", pattern="^(distance|time)$"),
+        max_points: int = Query(2000, ge=2, le=2000),
+    ):
+        row, canonical = library.activity(id_)
+        result = chart_stream(effective_activity(canonical, row), axis, max_points)
+        return {
+            **result,
+            "stream_hash": row["stream_hash"],
+            "metadata_revision": row["metadata_revision"],
         }
 
     def original_file(id_: str, named: bool = False):

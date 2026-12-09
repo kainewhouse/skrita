@@ -620,6 +620,8 @@ class Library:
         for row in rows:
             item = dict(row)
             item["analysis"] = json.loads(item.pop("analysis_json") or "null")
+            if item["analysis"] is not None:
+                item["analysis"].pop("splits", None)
             result.append(item)
         return result
 

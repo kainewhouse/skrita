@@ -117,3 +117,10 @@ The CLI defaults to loopback. Trusted hosts, a custom write header, same-host br
 Canonical streams are loaded in memory. File/sample limits are 100 MiB and 500,000 samples; the XML/SDK decoder must parse before the sample-count limit can be checked. Single-file CPU/memory work is not yet isolated in a subprocess. API metadata endpoints can read canonical streams to obtain details; add cached summaries and downsampled streams for large histories.
 
 Route matching caps sampled geometry at 400 points; segments at 500. R-tree segment bounds provide a broad shortlist. Matching is currently inside a write transaction to make definition changes and derived updates consistent; large histories/segment catalogs will need snapshot computation and a shorter guarded commit. These are initial personal-scale choices, not proven production capacity.
+
+
+## Activity statistics and chart presentation
+
+Analysis 1.3.0 shares accepted distance edges with `activity_stats.py`; that module computes moving time, filtered elevation, Minetti GAP and typed km/mile split rows without persistence or network access. `Analysis.splits` has an empty default so older stored analysis JSON still decodes. The existing analysis JSON/provenance transaction stores the new fields; no SQL migration is required. Activity lists remove splits to keep library snapshots small. Original streams, device summary values, record identities and matching methods retain their existing contracts.
+
+`/api/activities/{id}/charts` computes aligned display rows on demand using effective sport metadata and returns stream hash, metadata revision and calculation version. It limits the response to 2–2,000 actual source-sample rows; full-resolution calculations remain independent of thinning. Client line continuity uses block IDs plus nullable values. The raw paginated stream endpoint is unchanged. Chart generation still reads the full canonical recording into memory under the existing archive caps; bounded response size is not a streaming-memory guarantee.

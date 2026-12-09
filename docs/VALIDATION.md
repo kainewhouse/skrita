@@ -1,13 +1,14 @@
 # Foundation validation record
 
-All fixtures and the demo are synthetic. No real Garmin account/device connection or personal activity accuracy claim is implied.
+All automated fixtures and the demo are synthetic. The explicitly labelled restored-library comparisons below use private real recordings; only aggregate results are published. Garmin is a reference, not ground truth.
 
 ## Test coverage
 
-The latest local suite has **102 passing tests** on macOS / Python 3.13.5 (December 8, 2026). The test files are organized by behavior:
+The latest local suite has **135 passing tests** on macOS / Python 3.13.5 (December 8, 2026). The test files are organized by behavior:
 
 - `test_parsers.py`: GPX sensors, untimed geometry, track boundaries, unsafe/invalid XML, naive timestamps, actual SDK-encoded multi-session FIT, late/corrupt FIT session timestamps, records outside the device elapsed total, corrupt FIT CRC, TCX laps and indoor data.
 - `test_analysis.py`: time weighting, measured zeros, missing values, timer pauses, known-speed records, power integrals, gap exclusion, recorded distance across gaps, distance resets, unknown sports, and implausible running GPS jumps.
+- `test_activity_stats.py`: exact split boundaries and partials, moving thresholds and short stops, GPS jitter, timer clipping/overlap, odometer gaps, elevation spike filtering and hysteresis, missing elevation/HR, Minetti slopes/clamping, chart bounds/alignment/line breaks, authentication, and list/detail payload separation.
 - `test_matching.py`: directed routes, separated parallel paths, interpolated segment gates, stops, shortcuts, two laps, reverse traversal, gaps, sparse review-only timing, incomplete start/finish coverage, and offset sample interpolation.
 - `test_pipeline.py`: complete import/analysis/matching path, content deduplication, backfill/rebuild, corrupt-original retention, and tombstones.
 - `test_operations.py`: backup/restore, manifest path validation, queue ownership/concurrency/recovery, bounded retries, running-job rerun races, stable inbox watching, definition versioning, changed-source conflicts, persistent review decisions, stale-match cleanup, and corruption diagnostics.
@@ -80,3 +81,26 @@ Remote CI results were not inspected in this continuation; the checks reported h
 - Ruff lint/format (40 Python files) and JavaScript syntax checks passed. One known upstream Starlette HTTPX deprecation warning remains. Xcode emits nonfunctional AppIntents metadata and simulator accessibility/measurement diagnostics; tests completed successfully.
 
 Physical-device signing/networking, real HTTPS trust, Files-provider uploads, accessibility, background operation, real device HR/pause comparisons and sport-specific profiles are not validated by these simulator/synthetic checks.
+
+
+## Activity statistics 1.3.0 — December 8, 2026
+
+Validation used a new backup/restore copy, never threshold experiments on the active personal library. Its queued snapshot work was drained first: **1,965 activities**, all analyzed at 1.3.0, **zero failed or pending jobs** after the final rebuild. **1,957** single-session, provider-linked activities were eligible for comparison; per-metric counts differ when inputs are missing. `compare_garmin` now includes moving time and filtered elevation, while keeping the device ascent comparison. Public results contain no recordings, coordinates or identifiers.
+
+| Metric | Compared | Tolerance | Within tolerance | Median Skrita − Garmin | Median absolute difference | p95 absolute difference |
+| --- | ---: | --- | ---: | ---: | ---: | ---: |
+| Moving time, proposed thresholds | 1,928 | max(5 s, 5%) | 66.03% | −70.000 s | 137.419 s | 1,966 s |
+| Moving time, final thresholds | 1,928 | max(5 s, 5%) | 86.46% | +2.006 s | 68.000 s | 926 s |
+| Filtered gain | 1,921 | max(5 m, 10%) | 95.11% | −1.480 m | 6.320 m | 60.180 m |
+| Filtered loss | 1,920 | max(5 m, 10%) | 96.25% | −2.423 m | 6.485 m | 74.300 m |
+| Device ascent (unchanged) | 1,906 | max(1 m, 5%) | 100.00% | 0.000 m | 0.000 m | 0.900 m |
+| Distance (unchanged) | 1,957 | max(1 m, 1%) | 98.26% | −0.001 m | 0.001 m | 15.383 m |
+| Elapsed (unchanged) | 1,930 | 2 s | 97.15% | +0.001 s | 0.001 s | 1.061 s |
+| Timer (unchanged) | 1,950 | 2 s | 97.33% | −0.030 s | 0.361 s | 1.259 s |
+| Average HR (unchanged) | 1,926 | 1 bpm | 99.84% | −0.002 bpm | 0.250 bpm | 0.496 bpm |
+
+The first proposal used 1.0 m/s for cycling and 0.5 m/s for skiing. A deterministic sample of 20 activities from each of six sports compared alternate thresholds, without modifying the live library. Cycling median absolute moving-time error fell from 175.0 s at 1.0 m/s to 41.9 s at 0.5. Alpine skiing fell from 714.5 s at 0.5 to 288.5 s at 0.3; cross-country skiing from 497.5 to 50.5 s. Foot/other thresholds stayed 0.5. The final full-copy rebuild uses 0.3 for alpine/cross-country skiing and 0.5 for other sports. These are versioned defaults. This exercise tunes agreement with Garmin, **not independently labelled movement truth**, and is not a held-out accuracy study.
+
+Important limits: moving-time p95 discrepancy remains over 15 minutes. Pause reconstruction, long smart-recording gaps, very slow terrain and Garmin's own moving-time policy can differ. Elevation filtering does not establish sensor type, correct barometric drift or use a terrain model. GAP is an independent running-cost estimate with grade/coverage flags, not proprietary Strava or Garmin GAP. Walking/hiking use the requested running polynomial approximation. More smoothing is not automatically more accurate, so the 3 m elevation hysteresis was retained rather than fitted to every device total.
+
+Verification: **135 Python tests**, Ruff lint/format (**48 files**), JS syntax and diff whitespace checks passed. **8 Swift tests with zero skips** passed against the live synthetic backend. **1 hosted Keychain test + 2 simulator UI tests** passed, covering activity headlines, split units, charts, demo navigation and connected relaunch. Physical-device build succeeded; installation/runtime status is recorded in the latest PROGRESS checkpoint. One known Starlette test-client deprecation warning remains. Synthetic benchmark: 7,201 samples, first import 0.346 s, segment backfill 0.299 s, repeated import/matching 0.450 s, zero failed jobs.

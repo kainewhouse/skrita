@@ -34,6 +34,7 @@ public struct Analysis: Codable, Sendable {
     public let version: String
     public let metrics: [String: Metric]
     public let warnings: [String]
+    public let splits: [String: [DistanceSplit]]?
 }
 
 public struct ActivitySummary: Codable, Identifiable, Sendable {
@@ -169,11 +170,100 @@ public enum APIJSON {
         return formatter.date(from: text)
     }
 
+    public static func demoActivity(_ id: String) throws -> ActivityBundle {
+        guard let url = Bundle.module.url(forResource: "demo-details", withExtension: "json") else { throw APIError.invalidResponse }
+        let details = try decoder().decode([String: ActivityBundle].self, from: Data(contentsOf: url))
+        guard let detail = details[id] else { throw APIError.invalidResponse }
+        return detail
+    }
+
     public static func demo() throws -> LibrarySnapshot {
         guard let url = Bundle.module.url(forResource: "demo-library", withExtension: "json") else {
             throw APIError.invalidResponse
         }
         let wire = try decoder().decode(WireLibrary.self, from: Data(contentsOf: url))
         return LibrarySnapshot(endpoint: "demo", library: wire)
+    }
+}
+
+public struct DistanceSplit: Codable, Identifiable, Sendable {
+    public var id: Int { ordinal }
+    public let ordinal: Int
+    public let block: Int
+    public let distanceM: Double
+    public let elapsedS: Double
+    public let movingTimeS: Double
+    public let movingPaceSPerKm: Double?
+    public let gapPaceSPerKm: Double?
+    public let gapCoverage: Double?
+    public let elevationChangeM: Double?
+    public let averageHeartRateBpm: Double?
+    public let averageCadenceRpm: Double?
+    public let partial: Bool
+}
+
+public struct DeviceLap: Codable, Sendable {
+    public let start: String?
+    public let end: String?
+    public let distanceM: Double?
+    public let elapsedS: Double?
+    public let timerS: Double?
+}
+
+public struct DeviceSummary: Codable, Sendable {
+    public let caloriesKcal: Double?
+}
+
+public struct ActivityDetail: Codable, Sendable {
+    public let id: String
+    public let analysis: Analysis?
+    public let laps: [DeviceLap]
+    public let sourceFormat: String
+    public let sourceSummary: DeviceSummary?
+}
+
+public struct ActivityChartPoint: Codable, Identifiable, Sendable {
+    public var id: Int { sampleIndex }
+    public let sampleIndex: Int
+    public let block: Int
+    public let elapsedS: Double?
+    public let distanceM: Double?
+    public let altitudeM: Double?
+    public let paceSPerKm: Double?
+    public let gapPaceSPerKm: Double?
+    public let heartRateBpm: Double?
+    public let cadenceRpm: Double?
+    public let powerW: Double?
+    public let latitude: Double?
+    public let longitude: Double?
+}
+
+public struct ActivityCharts: Codable, Sendable {
+    public let analysisVersion: String
+    public let axis: String
+    public let totalSamples: Int
+    public let points: [ActivityChartPoint]
+    public let warnings: [String]
+}
+
+public struct ActivityTraining: Codable, Sendable {
+    public struct Load: Codable, Sendable {
+        public let load: Double?
+        public let zoneSeconds: [Double]
+        public let belowZoneSeconds: Double
+        public let coverage: Double?
+        public let warnings: [String]
+    }
+    public let state: String
+    public let result: Load?
+}
+
+public struct ActivityBundle: Codable, Sendable {
+    public let detail: ActivityDetail
+    public let charts: ActivityCharts?
+    public let training: ActivityTraining?
+
+    public init(detail: ActivityDetail, charts: ActivityCharts?, training: ActivityTraining?) {
+        self.detail = detail; self.charts = charts; self.training = training
     }
 }

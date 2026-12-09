@@ -4,7 +4,7 @@ A private activity library with a working ingestion and analysis foundation. The
 
 **Current status:** FIT/GPX/TCX import, background processing, route grouping, personal segment matching, records, API, minimal browser interface, and backup/restore work. **Automatic Garmin Connect sync works** through Garmin's Personal API (see [docs/GARMIN.md](docs/GARMIN.md)). Route and segment algorithms have synthetic coverage but still need validation with representative real recordings.
 
-The **native iPhone app** is in [mobile/ios](mobile/ios/README.md), with typed API access, a fictional demo, offline snapshots, Keychain credentials, and provisional activity/record/segment views. See [docs/MOBILE.md](docs/MOBILE.md) for architecture and physical-phone connection requirements. A simulator build is available; a user's phone, signing account, and remote HTTPS endpoint have not been configured.
+The **native iPhone app** is in [mobile/ios](mobile/ios/README.md), with typed API access, a fictional demo, offline snapshots, Keychain credentials, and provisional activity/record/segment views. See [docs/MOBILE.md](docs/MOBILE.md) for architecture and physical-phone connection requirements. It is installed on the owner’s iPhone; the private server is available through authenticated tailnet HTTPS. New activity-screen changes are validated on the simulator before device installation.
 
 For the next agent, start with [PROGRESS.md](PROGRESS.md), then [docs/ROADMAP.md](docs/ROADMAP.md). Product intent is in [SPEC.md](SPEC.md); implemented behavior is documented here and in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) and [docs/ALGORITHMS.md](docs/ALGORITHMS.md).
 
@@ -93,7 +93,7 @@ Originals, current and historically referenced canonical streams, and library me
 
 - Content hashes and stable IDs prevent identical files from creating duplicate activities, including files arriving through different sources.
 - FIT decoding verifies CRC and splits multiple sessions. GPX/TCX preserve available location, time, sensor values, laps, and track breaks. FIT timer events and device totals are retained.
-- Statistics distinguish elapsed/timer time, source/derived distance, missing/zero sensors, and duration-weighted averages. Coverage, method names, and calculation versions accompany results.
+- Statistics distinguish elapsed/timer/moving time, source/derived distance, filtered/device elevation, missing/zero sensors, and duration-weighted averages. Km/mile splits and independent Minetti GAP feed bounded aligned chart streams and the iPhone activity detail. Coverage, method names, and calculation versions accompany results.
 - Distance best efforts and measured-power duration efforts feed personal records separated by sport. Exclusions and deletion tombstones affect rankings without altering originals.
 - Audited name/sport overrides are separate from decoded recordings. Revision checks prevent lost edits and stale worker results; clearing an override restores the current source value.
 - Dated heart-rate profiles feed independent, versioned time-in-zone/load calculations and daily fitness/fatigue/form trends. Missing data remains unknown; settings changes queue recalculation without changing originals or route results. The iPhone app caches and charts the same series.
@@ -106,7 +106,7 @@ Originals, current and historically referenced canonical streams, and library me
 
 Open `/docs` for generated OpenAPI documentation. API requests never need a third-party map service. The minimal UI uses a local SVG track outline.
 
-All writes require `X-Skrita-Client: local`, and browser writes must originate from the same host/port. The default server binds to loopback. Optional private token-file authentication protects API reads/writes/downloads and documentation; non-loopback CLI binding additionally requires TLS and an explicit allowed hostname. The native client supports token authentication; the provisional browser UI has no token-login interface. No remote endpoint was deployed. See [docs/MOBILE.md](docs/MOBILE.md) before configuring phone access.
+All writes require `X-Skrita-Client: local`, and browser writes must originate from the same host/port. The default server binds to loopback. Optional private token-file authentication protects API reads/writes/downloads and documentation; non-loopback CLI binding additionally requires TLS and an explicit allowed hostname. The native client supports token authentication; the browser prompts for its token. The private remote endpoint is tailnet-only. See [docs/MOBILE.md](docs/MOBILE.md) before configuring phone access.
 
 Example file import:
 
@@ -120,6 +120,8 @@ curl -X POST 'http://127.0.0.1:8765/api/imports?filename=activity.fit' \
 Useful reads: `/api/status`, `/api/activities`, `/api/activities/{id}`, `/api/activities/{id}/stream`, `/api/records`, `/api/routes`, `/api/segments`, `/api/segments/{id}/efforts`, `/api/summary?timezone=America/Denver`, `/api/jobs`, `/api/imports`.
 
 Track export: `GET /api/activities/{id}/export/{gpx|tcx|kml|geojson|csv|original}` returns a download with a sanitized `Content-Disposition` filename (`original` is the archived file byte-for-byte; GPX/KML/GeoJSON return 409 for an activity without GPS). Supported formats are listed as `export_formats` in capabilities (feature `activity_export`); `GET /api/activities/{id}/export` remains the canonical JSON.
+
+Activity charts: `GET /api/activities/{id}/charts?axis=distance&max_points=2000` (also `axis=time`, 2–2,000 points). Rows share sample indices, block IDs and distance/time axes; clients must break lines between blocks and at null values. Calculation version and source provenance accompany the response. Full detail contains `analysis.splits.km` and `.mile`; list responses omit splits.
 
 Client capabilities and library identity: `/api/capabilities`. Metadata: `GET/PATCH /api/activities/{id}/metadata` (PATCH requires `expected_revision`; absent fields stay unchanged, null clears). History: `/api/activities/{id}/history`. Reparse one original: `POST /api/imports/{hash}/reparse`. Available override categories: `/api/sports`.
 

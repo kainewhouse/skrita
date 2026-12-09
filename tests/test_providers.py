@@ -265,7 +265,15 @@ def test_garmin_summaries_and_comparison(library):
 
     fake = FakeGarmin(count=2)
     for item in fake.items:
-        item.update({"distance": 300.0, "elapsedDuration": 60.0, "duration": 60.0})
+        item.update(
+            {
+                "distance": 300.0,
+                "elapsedDuration": 60.0,
+                "duration": 60.0,
+                "movingDuration": 60.0,
+                "elevationGain": 0.0,
+            }
+        )
     sync = fake.sync(library)
     sync.connect()
     sync.run()
@@ -275,6 +283,9 @@ def test_garmin_summaries_and_comparison(library):
     report = compare_garmin(library)
     assert report["metrics"]["elapsed_s"]["compared"] >= 1
     assert report["metrics"]["elapsed_s"]["within_tolerance"] == 1.0
+    assert report["metrics"]["moving_time_s"]["within_tolerance"] == 1.0
+    assert "filtered_gain_m" in report["metrics"]
+    assert "ascent_m" in report["metrics"]
 
 
 def test_garmin_key_expiry_warning(library):

@@ -45,6 +45,21 @@ final class CoreTests: XCTestCase {
         XCTAssertNotNil(APIJSON.date("2026-01-01T12:00:00Z"))
     }
 
+    func testActivityDetailFixtureAndAlignedCharts() throws {
+        let snapshot = try APIJSON.demo()
+        let summary = try XCTUnwrap(snapshot.library.activities.first)
+        XCTAssertNil(summary.analysis?.splits)
+        let bundle = try APIJSON.demoActivity(summary.id)
+        XCTAssertEqual(bundle.detail.analysis?.version, "1.3.0")
+        XCTAssertGreaterThan(try XCTUnwrap(bundle.detail.analysis?.splits?["km"]?.count), 1)
+        let charts = try XCTUnwrap(bundle.charts)
+        XCTAssertLessThanOrEqual(charts.points.count, 2000)
+        XCTAssertEqual(charts.points.first?.sampleIndex, 0)
+        XCTAssertEqual(charts.points.last?.sampleIndex, charts.totalSamples - 1)
+        XCTAssertGreaterThan(try XCTUnwrap(bundle.training?.result?.load), 0)
+        XCTAssertEqual(bundle.training?.result?.zoneSeconds.count, 5)
+    }
+
     func testTrackThinningAndExportFilename() {
         let thinned = APIClient.thin(Array(0..<10_001), to: 2000)
         XCTAssertEqual(thinned.count, 2000)
@@ -132,6 +147,14 @@ final class CoreTests: XCTestCase {
         XCTAssertEqual(snapshot.library.activities.count, 3)
         XCTAssertTrue(snapshot.library.capabilities.garminSync)
         XCTAssertNotNil(snapshot.library.training)
+        let activity = try XCTUnwrap(snapshot.library.activities.first)
+        let detail = try await client.activityDetail(activity.id)
+        XCTAssertNotNil(detail.analysis?.splits?["km"])
+        let charts = try await client.activityCharts(activity.id, maxPoints: 50)
+        XCTAssertLessThanOrEqual(charts.points.count, 50)
+        XCTAssertEqual(charts.analysisVersion, "1.3.0")
+        let training = try await client.activityTraining(activity.id)
+        XCTAssertNotNil(training.result)
         let segment = try XCTUnwrap(snapshot.library.segments.first)
         let efforts = try await client.segmentEfforts(segment.id)
         XCTAssertEqual(efforts.count, 3)

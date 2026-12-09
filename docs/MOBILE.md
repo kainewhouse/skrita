@@ -81,3 +81,12 @@ The transport currently checks a 20 MiB response limit after buffering the respo
 Reference APIs used: [Apple's SwiftUI model-data guidance](https://developer.apple.com/documentation/swiftui/managing-model-data-in-your-app), [Keychain services](https://developer.apple.com/documentation/security/keychain-services), and [App Transport Security configuration](https://developer.apple.com/documentation/bundleresources/information-property-list/nsapptransportsecurity). These inform implementation boundaries; observed project test results are in [VALIDATION.md](VALIDATION.md).
 
 Simulator runtime validation uses local ad-hoc signing rather than `CODE_SIGNING_ALLOWED=NO`, because unsigned apps cannot exercise Keychain correctly. The hosted Keychain round-trip and two UI tests passed; details are recorded in [VALIDATION.md](VALIDATION.md). The native Training tab uses the server method and keeps missing-data/warm-up indicators; no independent phone calculation is performed.
+
+
+## Activity statistics and charts — December 8, 2026
+
+The activity screen fetches detail, optional `activity_charts`, and optional `hr_zone_load` after the capability handshake. Summary snapshots remain compact because list responses exclude splits. Full activity details/charts are foreground reads, not yet persisted for offline use; an unavailable server leaves the cached summary visible with a retry action. Generation checks prevent results from a previous connection being displayed.
+
+The body presents moving-time/pace (or speed), filtered elevation, separate device elevation, source calories when available, km/mile splits, linked distance charts with a selected map position, original device laps and HRR zone exposure/load. Missing values stay labelled unknown (pace uses a dash). Zones without usable HR/profile data remain unavailable, rather than five zero-duration zones. Charts share server block IDs and break at missing data; no native calculations duplicate the backend's algorithms. Minetti GAP is labelled as an independent estimate. Chart rows are display-thinned to at most 2,000 points.
+
+Still outside this activity-screen stretch: persisted detail cache, full-screen map, route/PR/segment cards, weather/device/place extraction, lap GAP and lap sensor summaries, pace/power zones, photos and edit actions. The main navigation redesign remains in ROADMAP. Synthetic `demo-details.json` is generated only by `scripts/export_mobile_fixture.py`, never from a personal server.

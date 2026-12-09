@@ -127,6 +127,19 @@ public struct APIClient: Sendable {
             truncated: truncated)
     }
 
+    public func activityDetail(_ id: String) async throws -> ActivityDetail {
+        try await request("api/activities/\(id)")
+    }
+
+    public func activityCharts(_ id: String, axis: String = "distance", maxPoints: Int = 2000) async throws -> ActivityCharts {
+        guard ["distance", "time"].contains(axis), (2...2000).contains(maxPoints) else { throw APIError.invalidResponse }
+        return try await request("api/activities/\(id)/charts", query: [URLQueryItem(name: "axis", value: axis), URLQueryItem(name: "max_points", value: String(maxPoints))])
+    }
+
+    public func activityTraining(_ id: String) async throws -> ActivityTraining {
+        try await request("api/activities/\(id)/training")
+    }
+
     public func trainingSeries(start: String, end: String) async throws -> TrainingSeries {
         try await request("api/training/series", query: [URLQueryItem(name: "start", value: start), URLQueryItem(name: "end", value: end)])
     }

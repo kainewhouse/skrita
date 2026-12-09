@@ -77,6 +77,19 @@
             "unit": "rpm",
             "value": 85.00000000000023
           },
+          "average_gap_pace_s_per_km": {
+            "coverage": 0.0,
+            "details": {
+              "equivalent_flat_distance_m": 0,
+              "grade_limit": 0.45,
+              "grade_window_m": 100.0,
+              "valid_moving_s": 0,
+              "walking_approximation": false
+            },
+            "method": "minetti_2002_running_cost",
+            "unit": "s/km",
+            "value": null
+          },
           "average_heart_rate_bpm": {
             "coverage": 0.9999999999999974,
             "details": {
@@ -85,6 +98,24 @@
             "method": "left_hold_valid_timer_intervals",
             "unit": "bpm",
             "value": 144.5000000000004
+          },
+          "average_moving_pace_s_per_km": {
+            "coverage": 1.0,
+            "details": {
+              "distance_coverage": 1.0
+            },
+            "method": "moving_over_distance",
+            "unit": "s/km",
+            "value": 183.14566727920675
+          },
+          "average_moving_speed_mps": {
+            "coverage": 1.0,
+            "details": {
+              "distance_coverage": 1.0
+            },
+            "method": "distance_over_moving",
+            "unit": "m/s",
+            "value": 5.460134628658693
           },
           "average_power_w": {
             "coverage": 0.9999999999999974,
@@ -139,7 +170,9 @@
           },
           "distance_m": {
             "coverage": 1.0,
-            "details": {},
+            "details": {
+              "gap_bridged_m": 0
+            },
             "method": "gps_haversine",
             "unit": "m",
             "value": 3112.276738335455
@@ -148,6 +181,42 @@
             "coverage": null,
             "details": {},
             "method": "wall_clock_bounds",
+            "unit": "s",
+            "value": 570.0
+          },
+          "elevation_gain_m": {
+            "coverage": 1.0,
+            "details": {
+              "altitude_source": "unknown",
+              "deadband_m": 3.0,
+              "valid_seconds": 570.0
+            },
+            "method": "median5_mean5_hysteresis",
+            "unit": "m",
+            "value": 59.700000000015734
+          },
+          "elevation_loss_m": {
+            "coverage": 1.0,
+            "details": {
+              "altitude_source": "unknown",
+              "deadband_m": 3.0,
+              "valid_seconds": 570.0
+            },
+            "method": "median5_mean5_hysteresis",
+            "unit": "m",
+            "value": 0.0
+          },
+          "moving_time_s": {
+            "coverage": 1.0,
+            "details": {
+              "bridged_moving_s": 0.0,
+              "distance_method": "gps_haversine",
+              "minimum_stop_s": 5,
+              "observed_active_s": 570.0,
+              "speed_window_s": 10,
+              "threshold_mps": 0.5
+            },
+            "method": "centred_10s_speed_5s_stop_timer_clipped",
             "unit": "s",
             "value": 570.0
           },
@@ -166,10 +235,10 @@
             "value": 110865.0
           }
         },
-        "version": "1.1.0",
+        "version": "1.3.0",
         "warnings": []
       },
-      "analysis_version": "1.1.0",
+      "analysis_version": "1.3.0",
       "end": "2026-01-05T15:09:30+00:00",
       "id": "13d1627a-5c5e-5ba0-aa10-1a7715817e08",
       "name": "Demo ride 5 \u2014 synthetic",
@@ -253,6 +322,19 @@
             "unit": "rpm",
             "value": 84.99999999999906
           },
+          "average_gap_pace_s_per_km": {
+            "coverage": 0.0,
+            "details": {
+              "equivalent_flat_distance_m": 0,
+              "grade_limit": 0.45,
+              "grade_window_m": 100.0,
+              "valid_moving_s": 0,
+              "walking_approximation": false
+            },
+            "method": "minetti_2002_running_cost",
+            "unit": "s/km",
+            "value": null
+          },
           "average_heart_rate_bpm": {
             "coverage": 1.0,
             "details": {
@@ -261,6 +343,24 @@
             "method": "left_hold_valid_timer_intervals",
             "unit": "bpm",
             "value": 144.49999999999838
+          },
+          "average_moving_pace_s_per_km": {
+            "coverage": 1.0,
+            "details": {
+              "distance_coverage": 1.0
+            },
+            "method": "moving_over_distance",
+            "unit": "s/km",
+            "value": 212.06340421802886
+          },
+          "average_moving_speed_mps": {
+            "coverage": 1.0,
+            "details": {
+              "distance_coverage": 1.0
+            },
+            "method": "distance_over_moving",
+            "unit": "m/s",
+            "value": 4.71557081565978
           },
           "average_power_w": {
             "coverage": 1.0,
@@ -315,7 +415,9 @@
           },
           "distance_m": {
             "coverage": 1.0,
-            "details": {},
+            "details": {
+              "gap_bridged_m": 0
+            },
             "method": "gps_haversine",
             "unit": "m",
             "value": 3112.276738335455
@@ -324,6 +426,42 @@
             "coverage": null,
             "details": {},
             "method": "wall_clock_bounds",
+            "unit": "s",
+            "value": 660.0
+          },
+          "elevation_gain_m": {
+            "coverage": 1.0,
+            "details": {
+              "altitude_source": "unknown",
+              "deadband_m": 3.0,
+              "valid_seconds": 660.0
+            },
+            "method": "median5_mean5_hysteresis",
+            "unit": "m",
+            "value": 59.700000000015734
+          },
+          "elevation_loss_m": {
+            "coverage": 1.0,
+            "details": {
+              "altitude_source": "unknown",
+              "deadband_m": 3.0,
+              "valid_seconds": 660.0
+            },
+            "method": "median5_mean5_hysteresis",
+            "unit": "m",
+            "value": 0.0
+          },
+          "moving_time_s": {
+            "coverage": 1.0,
+            "details": {
+              "bridged_moving_s": 0.0,
+              "distance_method": "gps_haversine",
+              "minimum_stop_s": 5,
+              "observed_active_s": 660.0,
+              "speed_window_s": 10,
+              "threshold_mps": 0.5
+            },
+            "method": "centred_10s_speed_5s_stop_timer_clipped",
             "unit": "s",
             "value": 660.0
           },
@@ -342,10 +480,10 @@
             "value": 128370.0
           }
         },
-        "version": "1.1.0",
+        "version": "1.3.0",
         "warnings": []
       },
-      "analysis_version": "1.1.0",
+      "analysis_version": "1.3.0",
       "end": "2026-01-03T15:11:00+00:00",
       "id": "1c775187-bfc0-5abd-b53a-ba9915d17400",
       "name": "Demo ride 3 \u2014 synthetic",
@@ -429,6 +567,19 @@
             "unit": "rpm",
             "value": 85.0
           },
+          "average_gap_pace_s_per_km": {
+            "coverage": 0.0,
+            "details": {
+              "equivalent_flat_distance_m": 0,
+              "grade_limit": 0.45,
+              "grade_window_m": 100.0,
+              "valid_moving_s": 0,
+              "walking_approximation": false
+            },
+            "method": "minetti_2002_running_cost",
+            "unit": "s/km",
+            "value": null
+          },
           "average_heart_rate_bpm": {
             "coverage": 1.0,
             "details": {
@@ -437,6 +588,24 @@
             "method": "left_hold_valid_timer_intervals",
             "unit": "bpm",
             "value": 144.5
+          },
+          "average_moving_pace_s_per_km": {
+            "coverage": 1.0,
+            "details": {
+              "distance_coverage": 1.0
+            },
+            "method": "moving_over_distance",
+            "unit": "s/km",
+            "value": 192.78491292548077
+          },
+          "average_moving_speed_mps": {
+            "coverage": 1.0,
+            "details": {
+              "distance_coverage": 1.0
+            },
+            "method": "distance_over_moving",
+            "unit": "m/s",
+            "value": 5.187127897225758
           },
           "average_power_w": {
             "coverage": 1.0,
@@ -491,7 +660,9 @@
           },
           "distance_m": {
             "coverage": 1.0,
-            "details": {},
+            "details": {
+              "gap_bridged_m": 0
+            },
             "method": "gps_haversine",
             "unit": "m",
             "value": 3112.276738335455
@@ -500,6 +671,42 @@
             "coverage": null,
             "details": {},
             "method": "wall_clock_bounds",
+            "unit": "s",
+            "value": 600.0
+          },
+          "elevation_gain_m": {
+            "coverage": 1.0,
+            "details": {
+              "altitude_source": "unknown",
+              "deadband_m": 3.0,
+              "valid_seconds": 600.0
+            },
+            "method": "median5_mean5_hysteresis",
+            "unit": "m",
+            "value": 59.700000000015734
+          },
+          "elevation_loss_m": {
+            "coverage": 1.0,
+            "details": {
+              "altitude_source": "unknown",
+              "deadband_m": 3.0,
+              "valid_seconds": 600.0
+            },
+            "method": "median5_mean5_hysteresis",
+            "unit": "m",
+            "value": 0.0
+          },
+          "moving_time_s": {
+            "coverage": 1.0,
+            "details": {
+              "bridged_moving_s": 0.0,
+              "distance_method": "gps_haversine",
+              "minimum_stop_s": 5,
+              "observed_active_s": 600.0,
+              "speed_window_s": 10,
+              "threshold_mps": 0.5
+            },
+            "method": "centred_10s_speed_5s_stop_timer_clipped",
             "unit": "s",
             "value": 600.0
           },
@@ -518,10 +725,10 @@
             "value": 116700.0
           }
         },
-        "version": "1.1.0",
+        "version": "1.3.0",
         "warnings": []
       },
-      "analysis_version": "1.1.0",
+      "analysis_version": "1.3.0",
       "end": "2026-01-01T15:10:00+00:00",
       "id": "4270b0cb-1611-5d19-bc80-b9b4461d6c7b",
       "name": "Demo ride 1 \u2014 synthetic",
@@ -533,6 +740,14 @@
     "api_version": 1,
     "app_version": "0.1.0",
     "authentication_required": false,
+    "export_formats": [
+      "gpx",
+      "tcx",
+      "kml",
+      "geojson",
+      "csv",
+      "original"
+    ],
     "features": [
       "activities",
       "records",
@@ -541,7 +756,10 @@
       "metadata_overrides",
       "decode_history",
       "hr_zone_load",
-      "training_trends"
+      "training_trends",
+      "activity_export",
+      "activity_stats",
+      "activity_charts"
     ],
     "garmin_sync": true,
     "library_id": "synthetic-demo",
@@ -554,7 +772,7 @@
   "records": [
     {
       "activity_id": "13d1627a-5c5e-5ba0-aa10-1a7715817e08",
-      "analysis_version": "1.1.0",
+      "analysis_version": "1.3.0",
       "eligible": 1,
       "end": "2026-01-05T15:08:03.550000+00:00",
       "excluded": 0,
@@ -570,7 +788,7 @@
     },
     {
       "activity_id": "13d1627a-5c5e-5ba0-aa10-1a7715817e08",
-      "analysis_version": "1.1.0",
+      "analysis_version": "1.3.0",
       "eligible": 1,
       "end": "2026-01-05T15:05:14.782785+00:00",
       "excluded": 0,
@@ -586,7 +804,7 @@
     },
     {
       "activity_id": "13d1627a-5c5e-5ba0-aa10-1a7715817e08",
-      "analysis_version": "1.1.0",
+      "analysis_version": "1.3.0",
       "eligible": 1,
       "end": "2026-01-05T15:06:11.123812+00:00",
       "excluded": 0,
@@ -602,7 +820,7 @@
     },
     {
       "activity_id": "1c775187-bfc0-5abd-b53a-ba9915d17400",
-      "analysis_version": "1.1.0",
+      "analysis_version": "1.3.0",
       "eligible": 1,
       "end": "2026-01-03T15:06:03+00:00",
       "excluded": 0,
@@ -618,7 +836,7 @@
     },
     {
       "activity_id": "1c775187-bfc0-5abd-b53a-ba9915d17400",
-      "analysis_version": "1.1.0",
+      "analysis_version": "1.3.0",
       "eligible": 1,
       "end": "2026-01-03T15:03:51+00:00",
       "excluded": 0,
@@ -634,7 +852,7 @@
     },
     {
       "activity_id": "1c775187-bfc0-5abd-b53a-ba9915d17400",
-      "analysis_version": "1.1.0",
+      "analysis_version": "1.3.0",
       "eligible": 1,
       "end": "2026-01-03T15:03:51+00:00",
       "excluded": 0,
@@ -650,7 +868,7 @@
     },
     {
       "activity_id": "13d1627a-5c5e-5ba0-aa10-1a7715817e08",
-      "analysis_version": "1.1.0",
+      "analysis_version": "1.3.0",
       "eligible": 1,
       "end": "2026-01-05T15:08:04.500000+00:00",
       "excluded": 0,
@@ -667,7 +885,7 @@
   ],
   "segments": [
     {
-      "created_at": "2026-12-09T03:07:25.449901+00:00",
+      "created_at": "2026-12-09T04:33:57.974296+00:00",
       "current_version": 1,
       "distance_m": 1039.9799072474723,
       "id": "8d7348de-23f6-5689-a5a1-300b87be7178",

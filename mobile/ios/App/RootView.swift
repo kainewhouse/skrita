@@ -85,6 +85,9 @@ struct ActivityView: View {
     let activity: ActivitySummary
     @State private var track: [CLLocationCoordinate2D] = []
     @State private var trackLoaded = false
+    @State private var bundle: ActivityBundle?
+    @State private var detailError: String?
+    @State private var selectedDistance: Double?
     @State private var shared: SharedFile?
     @State private var exporting: String?
     @State private var exportError: String?
@@ -97,18 +100,11 @@ struct ActivityView: View {
                 LabeledContent("Sport", value: sportName(activity.sport))
                 if let date = activity.startDate { LabeledContent("Started", value: date.formatted()) }
             }
-            if let analysis = activity.analysis {
-                Section("Recording") {
-                    metric("Distance", key: "distance_m", metrics: analysis.metrics, format: distance)
-                    metric("Elapsed", key: "elapsed_s", metrics: analysis.metrics, format: duration)
-                    metric("Timer", key: "timer_s", metrics: analysis.metrics, format: duration)
-                    metric("Heart rate", key: "average_heart_rate_bpm", metrics: analysis.metrics, format: { number($0, suffix: "bpm") })
-                    metric("Power", key: "average_power_w", metrics: analysis.metrics, format: { number($0, suffix: "W") })
-                }
-                if !analysis.warnings.isEmpty {
-                    Section("Data quality") { ForEach(analysis.warnings, id: \.self) { Text($0.replacingOccurrences(of: "_", with: " ")) } }
-                }
-            } else { Text("The server has not finished processing this activity.") }
+            if let detailError {
+                Section { Text(detailError).font(.caption); Button("Retry activity details") { Task { await loadDetails() } } }
+            }
+            ActivityStatsBody(activity: activity, bundle: bundle, selectedDistance: $selectedDistance)
+
         }
         .navigationTitle(activity.name).navigationBarTitleDisplayMode(.inline)
         .toolbar {
@@ -133,7 +129,7 @@ struct ActivityView: View {
         .alert("Export failed", isPresented: Binding(get: { exportError != nil }, set: { if !$0 { exportError = nil } })) {
             Button("OK", role: .cancel) {}
         } message: { Text(exportError ?? "") }
-        .task { await loadTrack() }
+        .task(id: model.endpoint) { await loadDetails() }
     }
 
     /// Swipeable header: the map first; photo pages will follow it.
@@ -142,7 +138,17 @@ struct ActivityView: View {
             Group {
                 if track.count > 1 {
                     Map(initialPosition: .automatic, interactionModes: [.pan, .zoom]) {
-                        MapPolyline(coordinates: track).stroke(.orange, lineWidth: 4)
+                        if let charts = bundle?.charts {
+                            ForEach(Array(Dictionary(grouping: charts.points, by: \.block).keys.sorted()), id: \.self) { block in
+                                MapPolyline(coordinates: charts.points.filter { $0.block == block }.compactMap { point in
+                                    guard let lat = point.latitude, let lon = point.longitude else { return nil }
+                                    return CLLocationCoordinate2D(latitude: lat, longitude: lon)
+                                }).stroke(.orange, lineWidth: 4)
+                            }
+                        } else { MapPolyline(coordinates: track).stroke(.orange, lineWidth: 4) }
+                        if let selectedCoordinate {
+                            Annotation("Selected distance", coordinate: selectedCoordinate) { Circle().fill(.blue).frame(width: 16, height: 16).overlay(Circle().stroke(.white, lineWidth: 2)) }
+                        }
                         Annotation("Start", coordinate: track[0]) { Circle().fill(.green).frame(width: 12, height: 12).overlay(Circle().stroke(.white, lineWidth: 2)) }
                         Annotation("Finish", coordinate: track[track.count - 1]) { Circle().fill(.red).frame(width: 12, height: 12).overlay(Circle().stroke(.white, lineWidth: 2)) }
                     }
@@ -156,11 +162,34 @@ struct ActivityView: View {
         .frame(height: 300)
     }
 
-    private func loadTrack() async {
-        guard !trackLoaded else { return }
-        let points = (try? await model.track(activity)) ?? []
-        track = points.map { CLLocationCoordinate2D(latitude: $0.latitude, longitude: $0.longitude) }
-        trackLoaded = true
+    private var selectedCoordinate: CLLocationCoordinate2D? {
+        guard let selectedDistance, let points = bundle?.charts?.points else { return nil }
+        let nearest = points.filter { $0.distanceM != nil && $0.latitude != nil && $0.longitude != nil }
+            .min { abs($0.distanceM! / 1000 - selectedDistance) < abs($1.distanceM! / 1000 - selectedDistance) }
+        guard let nearest, let lat = nearest.latitude, let lon = nearest.longitude else { return nil }
+        return CLLocationCoordinate2D(latitude: lat, longitude: lon)
+    }
+
+    private func loadDetails() async {
+        bundle = nil; track = []; trackLoaded = false; detailError = nil; selectedDistance = nil
+        do {
+            let loaded = try await model.activityBundle(activity)
+            try Task.checkCancellation()
+            bundle = loaded
+            if let points = loaded.charts?.points {
+                track = points.compactMap { point in
+                    guard let lat = point.latitude, let lon = point.longitude else { return nil }
+                    return CLLocationCoordinate2D(latitude: lat, longitude: lon)
+                }
+            } else {
+                let points = try await model.track(activity)
+                try Task.checkCancellation()
+                track = points.map { CLLocationCoordinate2D(latitude: $0.latitude, longitude: $0.longitude) }
+            }
+            trackLoaded = true
+        } catch {
+            if !Task.isCancelled { detailError = model.describe(error); trackLoaded = true }
+        }
     }
 
     private func export(_ format: String) async {
@@ -347,9 +376,9 @@ struct ConnectionView: View {
 }
 
 private func sportName(_ sport: String) -> String { sport.replacingOccurrences(of: "_", with: " ").capitalized }
-private func distance(_ value: Double?) -> String { value.map { String(format: "%.2f km", $0 / 1000) } ?? "Unknown" }
-private func number(_ value: Double?, suffix: String) -> String { value.map { String(format: "%.0f %@", $0, suffix) } ?? "Unknown" }
-private func duration(_ value: Double?) -> String {
+func distance(_ value: Double?) -> String { value.map { String(format: "%.2f km", $0 / 1000) } ?? "Unknown" }
+func number(_ value: Double?, suffix: String) -> String { value.map { String(format: "%.0f %@", $0, suffix) } ?? "Unknown" }
+func duration(_ value: Double?) -> String {
     guard let value else { return "Unknown" }
     let seconds = max(0, Int(value.rounded()))
     if seconds >= 3600 { return "\(seconds / 3600)h \((seconds % 3600) / 60)m" }

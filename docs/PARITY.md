@@ -13,7 +13,7 @@ Status: **done**, **partial**, **planned** (method documented, not built), **mis
 | Training zones (heart rate, power, pace) | partial | Dated library-wide HRR profiles, five configurable zones, time in zones. Sport-specific HR, power and pace zones remain missing. | [TRAINING.md](TRAINING.md) | yes |
 | Power: weighted average power, intensity, training load, FTP | missing | Measured power and work are stored. | | yes (rides) |
 | Power curve | partial | Best power at 5 s, 30 s, 1 min, 5 min, 20 min only. | [ALGORITHMS § Best efforts](ALGORITHMS.md#best-efforts-and-records) | yes (rides) |
-| Grade Adjusted Pace | missing | Needs elevation filtering. | | yes |
+| Grade Adjusted Pace | done | Independent Minetti running-cost GAP, coverage and grade limits; iPhone headline/splits/charts. Not Strava GAP. | [Methods](ALGORITHMS.md#moving-time-elevation-splits-gap-and-chart-streams-planned) | yes |
 | Performance predictions | missing | | | yes |
 | Power Skills (population benchmarks) | out of scope | Needs population data. | | shown, low priority |
 
@@ -33,15 +33,15 @@ Status: **done**, **partial**, **planned** (method documented, not built), **mis
 | Strava feature | Status | Skrita today / plan | Method | Used |
 | --- | --- | --- | --- | --- |
 | Distance, elapsed time, timer time | done | | [ALGORITHMS § Timing](ALGORITHMS.md#timing-distance-and-sensors) | yes |
-| Moving time and moving pace | missing | Strava's headline pace uses moving time, so displayed pace will differ until this exists. | | yes |
-| Elevation gain | partial | Device totals only; no correction. | | yes |
+| Moving time and moving pace | done | Timer-clipped motion estimate with sport thresholds; iPhone headline. Garmin comparison on a restored copy; methods differ. | Same | yes |
+| Elevation gain | done | Median/mean/hysteresis filtered gain/loss plus separate unchanged device totals; no terrain correction. | Same | yes |
 | Heart rate, cadence, power averages | done | Time-weighted. | Same | yes |
 | Laps | done | Device laps kept. | | yes |
-| Distance splits | missing | | | yes |
-| Map | missing | SVG outline only; no tiles. | | yes |
-| Interactive charts | missing | | | yes |
+| Distance splits | done | Km/mile splits, partials, moving pace, GAP, elevation change, HR/cadence; iPhone table. Gaps/pauses reset blocks. | Same | yes |
+| Map | partial | iPhone MapKit header with track/start/finish and chart-selected position; web SVG outline. Full-screen map/segment markers remain. | | yes |
+| Interactive charts | partial | Bounded aligned server streams; linked iPhone distance charts for elevation, pace/GAP, HR, cadence and power. Web charts remain. | Same | yes |
 | Pace zones (GAP-based, six zones) | missing | Needs GAP. | | yes |
-| Calories | missing | Device value can be shown from the source summary. | | yes |
+| Calories | done (device value) | iPhone shows source calories when present; no inferred calorie formula. | | yes |
 | Photos on activities, swipeable with the map | missing | Owner requirement; see UI_SPEC § Activity detail. | | yes |
 | Export GPX and other track formats | done | `GET /api/activities/{id}/export/{gpx,tcx,kml,geojson,csv,original}`; web detail has an Export selector; iPhone ⋯ menu → Export track opens the share sheet. GPX/KML/GeoJSON need GPS (409 otherwise); GPX carries hr/cad but not power (TCX does). | | yes |
 | Edit actions: crop, split, correct elevation/distance, hide map ends | missing | Later. | | yes |
