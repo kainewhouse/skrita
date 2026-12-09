@@ -43,7 +43,7 @@ Status: **done**, **partial**, **planned** (method documented, not built), **mis
 | Pace zones (GAP-based, six zones) | missing | Needs GAP. | | yes |
 | Calories | missing | Device value can be shown from the source summary. | | yes |
 | Photos on activities, swipeable with the map | missing | Owner requirement; see UI_SPEC § Activity detail. | | yes |
-| Export GPX and other track formats | partial | Original and canonical JSON downloads exist. Planned ⋯ menu: GPX, TCX, original, KML, GeoJSON, CSV. | | yes |
+| Export GPX and other track formats | done | `GET /api/activities/{id}/export/{gpx,tcx,kml,geojson,csv,original}`; web detail has an Export selector; iPhone ⋯ menu → Export track opens the share sheet. GPX/KML/GeoJSON need GPS (409 otherwise); GPX carries hr/cad but not power (TCX does). | | yes |
 | Edit actions: crop, split, correct elevation/distance, hide map ends | missing | Later. | | yes |
 
 ## Profile and training log

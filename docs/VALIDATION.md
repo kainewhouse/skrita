@@ -15,6 +15,7 @@ The latest local suite has **102 passing tests** on macOS / Python 3.13.5 (Decem
 - `test_access.py` / `test_migrations.py`: private token files, authenticated API boundaries, refused unsafe network binding, existing-library migrations and baseline provenance.
 - `test_training.py`: exact HRR zone boundaries, below-zone versus missing HR, coverage thresholds without extrapolation, timer-event union, unlocated pauses, date/timezone profile choice, invalid settings, exact daily recurrence/window initialization, incomplete/rest/warm-up behavior, settings revision conflicts, stale-result suppression, metadata/deletion/reparse and backup persistence.
 - `test_providers.py`: failed page replay/checkpoint behavior and mocked Garmin token/cache/error classification. These are contract tests, not live Garmin validation.
+- `test_export.py`: GPX/TCX export round-tripped through Skrita's parsers (count, time, coordinates, elevation, HR, cadence, TCX power), KML/GeoJSON/CSV structure, filename sanitization, API headers, 404/409, and token enforcement.
 - `test_api.py`: uploads, processing, metadata/stream/original/canonical export, segment history, records, delete/restore, timezone validation, empty sport-filter regression, trusted hosts, cross-origin writes, and bounded uploads.
 
 Ruff lint, Ruff formatting, and JavaScript syntax checks accompany the test suite. One upstream Starlette warning deprecates its HTTPX test-client integration; it does not currently fail tests. A future dependency refresh can adopt the replacement after checking compatibility.

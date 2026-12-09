@@ -17,7 +17,7 @@ private actor FixtureTransport: HTTPTransport {
         let data: Data
         switch request.url!.path {
         case "/api/capabilities":
-            data = try encoder.encode(Capabilities(apiVersion: 1, libraryId: "test-library", authenticationRequired: true, features: [], garminSync: false))
+            data = try encoder.encode(Capabilities(apiVersion: 1, libraryId: "test-library", authenticationRequired: true, features: [], garminSync: false, exportFormats: nil))
         case "/api/activities": data = try encoder.encode(fixture.library.activities)
         case "/api/records": data = try encoder.encode(fixture.library.records)
         case "/api/segments": data = try encoder.encode(fixture.library.segments)
@@ -43,6 +43,17 @@ final class CoreTests: XCTestCase {
         XCTAssertGreaterThan(try XCTUnwrap(snapshot.library.training?.days.first?.load), 0)
         XCTAssertNotNil(APIJSON.date("2026-01-01T12:00:00.123456+00:00"))
         XCTAssertNotNil(APIJSON.date("2026-01-01T12:00:00Z"))
+    }
+
+    func testTrackThinningAndExportFilename() {
+        let thinned = APIClient.thin(Array(0..<10_001), to: 2000)
+        XCTAssertEqual(thinned.count, 2000)
+        XCTAssertEqual(thinned.first, 0)
+        XCTAssertEqual(thinned.last, 10_000)
+        XCTAssertEqual(APIClient.thin([1, 2, 3], to: 2000), [1, 2, 3])
+        XCTAssertEqual(APIClient.filename(fromDisposition: "attachment; filename=\"Morning-Run-2026-12-06.gpx\""), "Morning-Run-2026-12-06.gpx")
+        XCTAssertEqual(APIClient.filename(fromDisposition: "attachment; filename=\"../../etc/passwd\""), "passwd")
+        XCTAssertNil(APIClient.filename(fromDisposition: "attachment"))
     }
 
     func testEndpointPolicy() throws {

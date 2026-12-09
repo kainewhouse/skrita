@@ -119,6 +119,8 @@ curl -X POST 'http://127.0.0.1:8765/api/imports?filename=activity.fit' \
 
 Useful reads: `/api/status`, `/api/activities`, `/api/activities/{id}`, `/api/activities/{id}/stream`, `/api/records`, `/api/routes`, `/api/segments`, `/api/segments/{id}/efforts`, `/api/summary?timezone=America/Denver`, `/api/jobs`, `/api/imports`.
 
+Track export: `GET /api/activities/{id}/export/{gpx|tcx|kml|geojson|csv|original}` returns a download with a sanitized `Content-Disposition` filename (`original` is the archived file byte-for-byte; GPX/KML/GeoJSON return 409 for an activity without GPS). Supported formats are listed as `export_formats` in capabilities (feature `activity_export`); `GET /api/activities/{id}/export` remains the canonical JSON.
+
 Client capabilities and library identity: `/api/capabilities`. Metadata: `GET/PATCH /api/activities/{id}/metadata` (PATCH requires `expected_revision`; absent fields stay unchanged, null clears). History: `/api/activities/{id}/history`. Reparse one original: `POST /api/imports/{hash}/reparse`. Available override categories: `/api/sports`.
 
 Training settings: `GET/PUT /api/training/settings`; revision history: `/api/training/settings/history`; individual load/coverage/zones: `/api/activities/{id}/training`; daily trends: `/api/training/series?start=2026-01-01&end=2026-02-01`. See [training configuration](docs/TRAINING.md) for the JSON input and missing-data rules. No personal heart-rate values are configured by default.

@@ -19,6 +19,7 @@ Files / future Garmin provider
 | Area | Owning files |
 | --- | --- |
 | Canonical schema / configuration | `models.py`, `config.py` |
+| Track export (GPX, TCX, KML, GeoJSON, CSV; pure functions) | `export.py` |
 | User metadata and input revisions | `metadata.py`, `library.py` |
 | FIT and XML decoding | `parsers/fit.py`, `parsers/xml.py`, `parsers/__init__.py` |
 | Original and canonical blobs | `storage.py` |

@@ -6,11 +6,12 @@ from urllib.parse import urlsplit
 from zoneinfo import ZoneInfoNotFoundError
 
 from fastapi import FastAPI, HTTPException, Query, Request
-from fastapi.responses import FileResponse, JSONResponse
+from fastapi.responses import FileResponse, JSONResponse, Response
 from pydantic import BaseModel, Field
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 from skrita import __version__
+from skrita import export as track_export
 from skrita.config import Settings
 from skrita.jobs import Queue
 from skrita.library import Library
@@ -152,9 +153,11 @@ def create_app(settings: Settings | None = None, garmin_sync=None) -> FastAPI:
                 "decode_history",
                 "hr_zone_load",
                 "training_trends",
+                "activity_export",
                 *(["garmin_sync_now"] if garmin_sync is not None else []),
             ],
             "supported_formats": ["fit", "gpx", "tcx"],
+            "export_formats": [*track_export.FORMATS, "original"],
             "garmin_sync": True,
         }
 
@@ -257,17 +260,47 @@ def create_app(settings: Settings | None = None, garmin_sync=None) -> FastAPI:
             "samples": canonical.samples[offset : offset + limit],
         }
 
-    @app.get("/api/activities/{id_}/original")
-    def original(id_: str):
+    def original_file(id_: str, named: bool = False):
         row, _ = library.activity(id_)
         with library.db.connect() as c:
             imported = c.execute(
                 "SELECT * FROM imports WHERE hash=?", (row["import_hash"],)
             ).fetchone()
+        path = library.archive.resolve(imported["original_path"])
+        if not named:
+            return FileResponse(
+                path, filename=f"{id_}.{imported['format']}", media_type="application/octet-stream"
+            )
+        header = track_export.content_disposition(row["name"], row["start"], imported["format"])
         return FileResponse(
-            library.archive.resolve(imported["original_path"]),
-            filename=f"{id_}.{imported['format']}",
-            media_type="application/octet-stream",
+            path, media_type="application/octet-stream", headers={"Content-Disposition": header}
+        )
+
+    @app.get("/api/activities/{id_}/original")
+    def original(id_: str):
+        return original_file(id_)
+
+    @app.get("/api/activities/{id_}/export/{fmt}")
+    def export_track(id_: str, fmt: str):
+        if fmt == "original":
+            return original_file(id_, named=True)
+        if fmt not in track_export.FORMATS:
+            raise HTTPException(404, "Unknown export format")
+        row, canonical = library.activity(id_)
+        effective = canonical.model_copy(update={"name": row["name"], "sport": row["sport"]})
+        try:
+            body = track_export.export_activity(effective, fmt)
+        except track_export.ExportUnavailable as exc:
+            raise HTTPException(409, str(exc)) from exc
+        media_type, extension = track_export.FORMATS[fmt]
+        return Response(
+            body,
+            media_type=media_type,
+            headers={
+                "Content-Disposition": track_export.content_disposition(
+                    row["name"], row["start"], extension
+                )
+            },
         )
 
     @app.get("/api/activities/{id_}/export")
