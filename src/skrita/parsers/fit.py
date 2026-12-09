@@ -16,6 +16,40 @@ def degrees(value):
     return value * (180 / 2**31) if value is not None else None
 
 
+MAX_ACTIVITY_S = 7 * 24 * 3600
+
+
+def activity_bounds(
+    start: datetime | None,
+    elapsed: float | None,
+    saved: datetime | None,
+    samples: list[Sample],
+    timer_events: list[dict],
+    warnings: list[str],
+    single_session: bool,
+) -> tuple[datetime | None, datetime | None]:
+    """Wall-clock bounds from recorded evidence: session start, timed records,
+    timer events and the device elapsed total. See docs/ALGORITHMS.md."""
+    evidence = [p.time for p in samples if isinstance(p.time, datetime)]
+    evidence += [e["timestamp"] for e in timer_events if isinstance(e.get("timestamp"), datetime)]
+    if start is not None:
+        # A corrupt timestamp (observed: a session written a century late) must not
+        # stretch the activity; it remains in the original and samples for diagnosis.
+        window = timedelta(seconds=MAX_ACTIVITY_S)
+        plausible = [t for t in [*evidence, saved] if t is not None and abs(t - start) <= window]
+        if len(plausible) < len(evidence) + (saved is not None):
+            warnings.append("implausible_timestamp_ignored")
+        evidence = [t for t in evidence if t in plausible]
+        saved = saved if saved in plausible else None
+        if single_session and evidence:
+            # Some devices (observed in alpine skiing) record before the session start.
+            start = min(start, *evidence)
+    candidates = list(evidence)
+    if start is not None and elapsed and 0 < elapsed <= MAX_ACTIVITY_S:
+        candidates.append(start + timedelta(seconds=elapsed))
+    return start, max(candidates) if candidates else saved
+
+
 def decode(data: bytes, suffix: str = ".fit") -> list[Activity]:
     decoder = Decoder(Stream.from_byte_array(bytearray(data)))
     if not decoder.is_fit():
@@ -33,16 +67,32 @@ def decode(data: bytes, suffix: str = ".fit") -> list[Activity]:
     if not sessions:
         sessions = [{}]
     results = []
-    for _index, session in enumerate(sessions):
+    for index, session in enumerate(sessions):
         start = session.get("start_time")
-        end = session.get("timestamp")
-        # Some devices write a session timestamp equal to start_time. Widen the end
-        # bound using the session's own elapsed time so the bounds are never shorter.
+        start = start if isinstance(start, datetime) else None
         elapsed = session.get("total_elapsed_time")
-        if isinstance(start, datetime) and isinstance(end, datetime) and elapsed:
-            end = max(end, start + timedelta(seconds=elapsed))
+        saved = session.get("timestamp")
+        saved = saved if isinstance(saved, datetime) else None
+        # The session `timestamp` is when the summary was written, which can be long
+        # after the last record (observed: minutes to hours later) or corrupt. It only
+        # selects records in multi-session files; it never sets the activity end
+        # unless nothing else bounds the session.
+        window_end = saved
+        if start is not None and elapsed:
+            window_end = max(window_end or start, start + timedelta(seconds=elapsed))
+        following = sessions[index + 1].get("start_time") if index + 1 < len(sessions) else None
+        # A late or corrupt end must not swallow the next session's records; when it
+        # is clipped, the next session's first record belongs only to that session.
+        clipped = (
+            isinstance(following, datetime)
+            and window_end is not None
+            and following >= (start or following)
+            and window_end > following
+        )
+        if clipped:
+            window_end = following
 
-        def belongs(row: dict, start=start, end=end) -> bool:
+        def belongs(row: dict, start=start, end=window_end, clipped=clipped) -> bool:
             time = row.get("timestamp")
             if len(sessions) == 1:
                 return True
@@ -50,9 +100,9 @@ def decode(data: bytes, suffix: str = ".fit") -> list[Activity]:
                 return False
             # An endpoint may bound both adjacent sessions. No interval is counted
             # twice; dropping it would discard the previous session's last interval.
-            return start <= time <= end
+            return start <= time < end if clipped else start <= time <= end
 
-        if len(sessions) > 1 and (start is None or end is None):
+        if len(sessions) > 1 and (start is None or window_end is None):
             raise ParseError("Multi-session FIT lacks unambiguous session boundaries")
         samples = []
         for r in filter(belongs, records):
@@ -91,12 +141,19 @@ def decode(data: bytes, suffix: str = ".fit") -> list[Activity]:
             )
             for r in raw_laps
         ]
+        timer_events = [
+            event
+            for event in messages.get("event_mesgs", [])
+            if event.get("event") == "timer" and belongs(event)
+        ]
+        warnings: list[str] = []
+        start, end = activity_bounds(
+            start, elapsed, saved, samples, timer_events, warnings, len(sessions) == 1
+        )
         intervals, active = [], None
-        for event in messages.get("event_mesgs", []):
+        for event in timer_events:
             time = event.get("timestamp")
-            if event.get("event") != "timer" or time is None:
-                continue
-            if start and time < start or end and time > end:
+            if not isinstance(time, datetime):
                 continue
             if event.get("event_type") == "start":
                 if active is None:
@@ -136,6 +193,7 @@ def decode(data: bytes, suffix: str = ".fit") -> list[Activity]:
                 laps=laps,
                 timer_intervals=intervals,
                 source_summary=summary,
+                warnings=warnings,
             )
         )
     return results

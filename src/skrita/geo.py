@@ -35,7 +35,8 @@ def resample(points: list[Point], spacing_m: float = 25, limit: int = 400) -> li
     result = []
     for i in range(count):
         distance = distances[-1] * i / (count - 1)
-        index = max(1, bisect_left(distances, distance))
+        # x * i / i can exceed x by one ulp; clamp so the last point stays in range.
+        index = min(len(distances) - 1, max(1, bisect_left(distances, distance)))
         span = distances[index] - distances[index - 1]
         fraction = (distance - distances[index - 1]) / span if span else 0
         result.append(interpolate(points[index - 1], points[index], fraction))

@@ -119,14 +119,12 @@ class Library:
                     "Reparse changed session layout; explicit session mapping is required"
                 )
             if len(previous) > 1:
-                bounds = {
-                    a.session_index: (
-                        a.start.isoformat() if a.start else None,
-                        a.end.isoformat() if a.end else None,
-                    )
-                    for a in activities
+                # Each leg is identified by its recorded start. A refined end (for
+                # example no longer counting the device's save delay) keeps identity.
+                starts = {
+                    a.session_index: a.start.isoformat() if a.start else None for a in activities
                 }
-                if any(bounds[r["session_index"]] != (r["start"], r["end"]) for r in previous):
+                if any(starts[r["session_index"]] != r["start"] for r in previous):
                     raise ParseError(
                         "Reparse changed multi-session boundaries; explicit session mapping is required"
                     )

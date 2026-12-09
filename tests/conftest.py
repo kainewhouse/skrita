@@ -54,9 +54,20 @@ def gpx_bytes(activity=None):
     ).encode()
 
 
-def fit_bytes(sessions=1, stale_session_timestamp=False):
+def fit_bytes(
+    sessions=1,
+    stale_session_timestamp=False,
+    saved_delay_s=0,
+    session_timestamp=None,
+    records=True,
+    elapsed_s=60,
+    pre_start_record_s=None,
+):
     """stale_session_timestamp mimics Garmin files whose session/lap/activity timestamp
-    equals start_time instead of the end of the activity."""
+    equals start_time instead of the end of the activity. saved_delay_s mimics a summary
+    written after the last record; session_timestamp overrides it (e.g. corrupt values).
+    elapsed_s below 60 mimics devices whose elapsed total omits part of the recording
+    (observed in alpine skiing); pre_start_record_s adds a record before start_time."""
     from garmin_fit_sdk import Encoder, Profile
 
     encoder = Encoder()
@@ -71,7 +82,12 @@ def fit_bytes(sessions=1, stale_session_timestamp=False):
             Profile["mesg_num"]["EVENT"],
             {"timestamp": begin, "event": "timer", "event_type": "start"},
         )
-        for i in range(61):
+        if pre_start_record_s is not None:
+            encoder.on_mesg(
+                Profile["mesg_num"]["RECORD"],
+                {"timestamp": begin - timedelta(seconds=pre_start_record_s), "distance": 0},
+            )
+        for i in range(61 if records else 0):
             encoder.on_mesg(
                 Profile["mesg_num"]["RECORD"],
                 {
@@ -85,16 +101,19 @@ def fit_bytes(sessions=1, stale_session_timestamp=False):
                 },
             )
         end = begin + timedelta(seconds=60)
-        encoder.on_mesg(
-            Profile["mesg_num"]["EVENT"],
-            {"timestamp": end, "event": "timer", "event_type": "stop_all"},
-        )
+        if records:
+            encoder.on_mesg(
+                Profile["mesg_num"]["EVENT"],
+                {"timestamp": end, "event": "timer", "event_type": "stop_all"},
+            )
+        saved = begin if stale_session_timestamp else end + timedelta(seconds=saved_delay_s)
+        saved = session_timestamp or saved
         encoder.on_mesg(
             Profile["mesg_num"]["LAP"],
             {
                 "start_time": begin,
-                "timestamp": begin if stale_session_timestamp else end,
-                "total_elapsed_time": 60,
+                "timestamp": saved,
+                "total_elapsed_time": elapsed_s,
                 "total_timer_time": 60,
                 "total_distance": 300,
             },
@@ -103,9 +122,9 @@ def fit_bytes(sessions=1, stale_session_timestamp=False):
             Profile["mesg_num"]["SESSION"],
             {
                 "start_time": begin,
-                "timestamp": begin if stale_session_timestamp else end,
+                "timestamp": saved,
                 "sport": "cycling",
-                "total_elapsed_time": 60,
+                "total_elapsed_time": elapsed_s,
                 "total_timer_time": 60,
                 "total_distance": 300,
                 "first_lap_index": session,

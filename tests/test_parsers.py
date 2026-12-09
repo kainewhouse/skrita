@@ -1,3 +1,5 @@
+from datetime import UTC, datetime
+
 import pytest
 from conftest import fit_bytes, gpx_bytes
 
@@ -64,6 +66,47 @@ def test_fit_session_timestamp_equal_to_start_uses_elapsed_bound():
     result = analyze(activity)
     assert "invalid_timer_total" not in result.warnings
     assert result.metrics["elapsed_s"].value == 60
+
+
+def test_fit_session_saved_after_last_record_does_not_extend_elapsed():
+    from skrita.analysis import analyze
+
+    # Devices write the session timestamp when the summary is saved, which can be
+    # long after the timer stopped. Elapsed ends at the recorded evidence.
+    (activity,) = parse(fit_bytes(saved_delay_s=2 * 3600), "saved-late.fit")
+    assert (activity.end - activity.start).total_seconds() == 60
+    assert analyze(activity).metrics["elapsed_s"].value == 60
+
+
+def test_fit_corrupt_session_timestamp_fails_safe():
+    from skrita.analysis import analyze
+
+    corrupt = datetime(2100, 1, 1, tzinfo=UTC)
+    (activity,) = parse(fit_bytes(session_timestamp=corrupt, records=False), "manual.fit")
+    assert "implausible_timestamp_ignored" in activity.warnings
+    result = analyze(activity)
+    assert result.metrics["elapsed_s"].value == 60
+    assert result.metrics["distance_m"].method == "device_summary"
+
+
+def test_fit_wall_clock_bounds_cover_records_outside_device_elapsed():
+    from skrita.analysis import analyze
+
+    # Observed in alpine skiing: the elapsed total omits lift time and a record
+    # precedes start_time. Elapsed stays wall-clock; the device total is retained.
+    data = fit_bytes(elapsed_s=40, pre_start_record_s=30, saved_delay_s=600)
+    (activity,) = parse(data, "ski.fit")
+    result = analyze(activity)
+    assert result.metrics["elapsed_s"].value == 90
+    assert result.metrics["device_elapsed_s"].value == 40
+
+
+def test_fit_multisession_late_save_stays_within_following_session():
+    first, second = parse(fit_bytes(2, saved_delay_s=500), "multisport.fit")
+    assert len(first.samples) == len(second.samples) == 61
+    assert (first.end - first.start).total_seconds() == 60
+    assert (second.end - second.start).total_seconds() == 60
+    assert len(first.timer_intervals) == len(second.timer_intervals) == 1
 
 
 def test_corrupt_fit_crc_rejected():

@@ -82,3 +82,12 @@ def test_offset_crossing_samples_have_interpolated_timing():
     (match,) = match_segment(offset, reference)
     assert match.elapsed_s == pytest.approx(80, abs=0.001)
     assert (match.start - offset.start).total_seconds() == pytest.approx(39.6, abs=0.001)
+
+
+def test_resample_tolerates_floating_point_endpoint():
+    from skrita.geo import resample
+
+    # distance * i / i exceeds distance by one ulp for this length and spacing.
+    points = [(40.0, -105.0), (40.0, -105.0006)]
+    result = resample(points, 7)
+    assert result[-1] == pytest.approx(points[-1])

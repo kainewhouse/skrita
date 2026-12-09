@@ -105,3 +105,12 @@ Use docs/ROADMAP.md for priority. Real-history import/accuracy, Garmin live sync
 - Personal library: `data/personal` (ignored). Server for it: `.venv/bin/skrita --data-dir data/personal serve --port 8766` (8765 is used by the training demo). The first backfill of about 2,024 activities (2014–2026) was started 2026-12-08 and resumed once after a restart, which skipped already-imported activities as designed.
 - Verification: **90 Python tests passed** (1 known Starlette warning), Ruff clean, JS syntax OK; Swift core 6 tests (1 live test skipped), simulator build succeeded.
 - Not yet: run at login, key-expiry warning, measured watch-to-Skrita latency, Garmin edit/deletion reconciliation, comparison with Garmin summary values.
+
+### Checkpoint — Garmin comparison discrepancies (2026-12-08)
+
+- Parser 1.1.0: FIT activity end = latest of last timed record, last timer event and `start + total_elapsed_time`; the session `timestamp` is the summary save time (minutes to hours late in real files) and is only a fallback. Single-session starts widen to earlier records (alpine skiing). Timestamps more than 7 days from start are ignored (`implausible_timestamp_ignored`). Multi-session record windows are clipped at the next session's start. Reparse now identifies multi-session legs by start only, so refined ends no longer fail with "explicit session mapping".
+- Analysis 1.2.0: a monotonic recorded distance stream's plausible increase across gaps > 30 s counts toward total distance (`gap_bridged_m` detail, included in coverage); gaps still split best-effort windows. GPS chords across gaps still do not count.
+- `geo.resample` clamped a one-ulp floating-point overrun that crashed route matching (the live library's 15 failed analyze jobs).
+- Verified on a restored copy only (aggregate results in docs/VALIDATION.md): elapsed within 2 s 0.5% → 96.4%, distance 94.0% → 94.9%, timer 96.3% → 96.6%; zero failed jobs. **The live `data/personal` library still holds parser 1.0.1 / analysis 1.1.0 results**: after the login service restarts on the new code, run `skrita --data-dir data/personal reparse --all`.
+- Known remaining: alpine-skiing elapsed/timer differ from Garmin by design (wall-clock vs run-based device totals); foot-sport distance below device totals where implausible jumps are excluded; 7 old TCX activities get `invalid_timer_total` because lap timer totals exceed the trackpoint span by 1–2 s (pre-existing).
+- Verification: 102 Python tests passed, Ruff check/format clean.

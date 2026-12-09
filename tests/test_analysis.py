@@ -89,3 +89,33 @@ def test_running_gps_spike_cannot_award_distance_records():
     result = analyze(activity)
     assert "implausible_distance_jump" in result.warnings
     assert not any(e.eligible for e in result.efforts if e.kind == "distance")
+
+
+def test_recorded_distance_counts_across_gap_without_bridging_records():
+    # Smart recording/GPS loss: the device odometer measured the distance across a
+    # long gap, so the total keeps it, but no best effort may span the gap.
+    activity = track(coords=[(i * 5, 0) for i in range(201)], sport="running")
+    for i, p in enumerate(activity.samples):
+        p.distance_m = i * 5.0
+        if i > 100:
+            p.time += timedelta(seconds=120)
+    activity.end = activity.samples[-1].time
+    result = analyze(activity)
+    distance = result.metrics["distance_m"]
+    assert distance.value == 1000
+    assert distance.details["gap_bridged_m"] == 5
+    assert distance.coverage == 1
+    assert not any(e.kind == "distance" and e.target == 1000 for e in result.efforts)
+    assert any(e.kind == "distance" and e.target == 400 for e in result.efforts)
+
+
+def test_implausible_recorded_distance_across_gap_is_excluded():
+    activity = track(coords=[(i * 5, 0) for i in range(201)], sport="running")
+    for i, p in enumerate(activity.samples):
+        p.distance_m = i * 5.0 + (5000 if i > 100 else 0)
+        if i > 100:
+            p.time += timedelta(seconds=60)
+    activity.end = activity.samples[-1].time
+    result = analyze(activity)
+    assert result.metrics["distance_m"].value == 995
+    assert "implausible_distance_jump" in result.warnings

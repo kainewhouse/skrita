@@ -6,7 +6,7 @@ from datetime import datetime, timedelta
 from skrita.geo import haversine
 from skrita.models import Activity, Analysis, BestEffort, Metric, Sample
 
-ANALYSIS_VERSION = "1.1.0"
+ANALYSIS_VERSION = "1.2.0"
 MAX_GAP_S = 30
 DISTANCE_TARGETS = (400.0, 1000.0, 1609.344, 5000.0, 10000.0, 21097.5, 42195.0)
 POWER_TARGETS = (5.0, 30.0, 60.0, 300.0, 1200.0)
@@ -49,8 +49,16 @@ def active_seconds(activity: Activity, start: datetime, end: datetime) -> float:
     return total
 
 
-def distance_blocks(activity: Activity) -> tuple[list[list[tuple[float, float]]], str, list[str]]:
-    """Continuous (epoch seconds, cumulative metres) blocks for distance records."""
+def distance_blocks(
+    activity: Activity,
+) -> tuple[list[list[tuple[float, float]]], str, list[str], list[tuple[float, float]]]:
+    """Continuous (epoch seconds, cumulative metres) blocks for distance records,
+    plus (seconds, metres) of recorded-distance intervals across longer gaps.
+
+    A monotonic device distance stream is an odometer: its increase across a gap
+    (smart recording, GPS loss, auto-pause) was measured, so it counts toward the
+    total. The gap still splits blocks, so no best effort spans it. GPS chords
+    across gaps are never counted because the path between them is unknown."""
     samples = activity.samples
     recorded = [p.distance_m for p in samples if p.distance_m is not None]
     use_recorded = len(recorded) >= 2 and all(
@@ -61,7 +69,7 @@ def distance_blocks(activity: Activity) -> tuple[list[list[tuple[float, float]]]
         warnings.append("distance_stream_reset_using_gps")
     method = "recorded_distance" if use_recorded else "gps_haversine"
     ceiling = speed_ceiling(activity.sport)
-    blocks, block = [], []
+    blocks, block, bridged = [], [], []
     for a, b in zip(samples, samples[1:], strict=False):
         dt = valid_dt(a, b)
         delta = None
@@ -69,6 +77,12 @@ def distance_blocks(activity: Activity) -> tuple[list[list[tuple[float, float]]]
             delta = b.distance_m - a.distance_m
         elif not use_recorded and location(a) and location(b):
             delta = haversine(location(a), location(b))
+        if dt is None and use_recorded and delta is not None and a.part == b.part:
+            gap = (b.time - a.time).total_seconds() if a.time and b.time else 0
+            if gap > MAX_GAP_S and delta / gap <= ceiling:
+                bridged.append((gap, delta))
+            elif gap > MAX_GAP_S:
+                warnings.append("implausible_distance_jump")
         if dt is None or delta is None or delta / dt > ceiling:
             if block:
                 blocks.append(block)
@@ -81,7 +95,7 @@ def distance_blocks(activity: Activity) -> tuple[list[list[tuple[float, float]]]
         block.append((b.time.timestamp(), block[-1][1] + delta))
     if block:
         blocks.append(block)
-    return blocks, method, sorted(set(warnings))
+    return blocks, method, sorted(set(warnings)), bridged
 
 
 def _time_at_distance(
@@ -205,17 +219,26 @@ def analyze(activity: Activity) -> Analysis:
         warnings.append("invalid_timer_total")
         timer = None
     metric("timer_s", timer, "s", timer_method)
-    blocks, distance_method, distance_warnings = distance_blocks(activity)
+    blocks, distance_method, distance_warnings, bridged = distance_blocks(activity)
     warnings.extend(distance_warnings)
-    distance = sum(b[-1][1] for b in blocks) if blocks else None
-    distance_seconds = sum(b[-1][0] - b[0][0] for b in blocks)
+    distance = (
+        sum(b[-1][1] for b in blocks) + sum(m for _, m in bridged) if blocks or bridged else None
+    )
+    distance_seconds = sum(b[-1][0] - b[0][0] for b in blocks) + sum(t for t, _ in bridged)
     coverage = min(1, distance_seconds / elapsed) if elapsed else None
     if distance is None and activity.source_summary.get("distance_m") is not None:
         distance = activity.source_summary["distance_m"]
         distance_method = "device_summary"
     if coverage is not None and coverage < 0.99 and blocks:
         warnings.append("partial_distance_coverage")
-    metric("distance_m", distance, "m", distance_method, coverage)
+    metric(
+        "distance_m",
+        distance,
+        "m",
+        distance_method,
+        coverage,
+        gap_bridged_m=sum(m for _, m in bridged),
+    )
     time_basis = timer if timer is not None else elapsed
     metric(
         "average_speed_mps",

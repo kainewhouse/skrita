@@ -198,3 +198,20 @@ def test_failed_reparse_keeps_current_results_and_unknown_import_rejected(librar
     assert len(library.history(id_)["canonical_revisions"]) == 1
     with pytest.raises(KeyError):
         library.reparse("missing")
+
+
+def test_reparse_accepts_refined_multisession_end(library, monkeypatch):
+    # Sessions are identified by start; a decoder that stops counting a save delay
+    # may move an end without changing which leg a user's edits belong to.
+    submitted = library.submit(fit_bytes(sessions=2), "multisport.fit")
+    Worker(library).drain()
+    before = {r["id"] for r in library.list_activities()}
+    sessions = sorted((library.activity(id_)[1] for id_ in before), key=lambda a: a.session_index)
+    sessions[-1].end -= timedelta(seconds=1)
+    monkeypatch.setattr(library_module, "parse", lambda *args: sessions)
+    library.reparse(submitted["import_hash"])
+    Worker(library).drain()
+    assert {r["id"] for r in library.list_activities()} == before
+    with library.db.connect() as c:
+        assert c.execute("SELECT count(*) FROM decode_runs").fetchone()[0] == 2
+        assert c.execute("SELECT count(*) FROM jobs WHERE status='failed'").fetchone()[0] == 0

@@ -4,10 +4,10 @@ All fixtures and the demo are synthetic. No real Garmin account/device connectio
 
 ## Test coverage
 
-The latest local suite has **83 passing tests** on macOS / Python 3.13.5 (December 6, 2026). The test files are organized by behavior:
+The latest local suite has **102 passing tests** on macOS / Python 3.13.5 (December 8, 2026). The test files are organized by behavior:
 
-- `test_parsers.py`: GPX sensors, untimed geometry, track boundaries, unsafe/invalid XML, naive timestamps, actual SDK-encoded multi-session FIT, corrupt FIT CRC, TCX laps and indoor data.
-- `test_analysis.py`: time weighting, measured zeros, missing values, timer pauses, known-speed records, power integrals, gap exclusion, distance resets, unknown sports, and implausible running GPS jumps.
+- `test_parsers.py`: GPX sensors, untimed geometry, track boundaries, unsafe/invalid XML, naive timestamps, actual SDK-encoded multi-session FIT, late/corrupt FIT session timestamps, records outside the device elapsed total, corrupt FIT CRC, TCX laps and indoor data.
+- `test_analysis.py`: time weighting, measured zeros, missing values, timer pauses, known-speed records, power integrals, gap exclusion, recorded distance across gaps, distance resets, unknown sports, and implausible running GPS jumps.
 - `test_matching.py`: directed routes, separated parallel paths, interpolated segment gates, stops, shortcuts, two laps, reverse traversal, gaps, sparse review-only timing, incomplete start/finish coverage, and offset sample interpolation.
 - `test_pipeline.py`: complete import/analysis/matching path, content deduplication, backfill/rebuild, corrupt-original retention, and tombstones.
 - `test_operations.py`: backup/restore, manifest path validation, queue ownership/concurrency/recovery, bounded retries, running-job rerun races, stable inbox watching, definition versioning, changed-source conflicts, persistent review decisions, stale-match cleanup, and corruption diagnostics.
@@ -18,6 +18,25 @@ The latest local suite has **83 passing tests** on macOS / Python 3.13.5 (Decemb
 - `test_api.py`: uploads, processing, metadata/stream/original/canonical export, segment history, records, delete/restore, timezone validation, empty sport-filter regression, trusted hosts, cross-origin writes, and bounded uploads.
 
 Ruff lint, Ruff formatting, and JavaScript syntax checks accompany the test suite. One upstream Starlette warning deprecates its HTTPX test-client integration; it does not currently fail tests. A future dependency refresh can adopt the replacement after checking compatibility.
+
+## Garmin summary comparison — December 8, 2026
+
+`skrita garmin compare` was run on a restored copy of the owner's library (not the live library) before and after parser 1.1.0 / analysis 1.2.0. Only aggregate results are recorded here; recordings and identifiers stay private. Garmin's values are a reference, not ground truth. Before: 467 compared activities; after: 473 (six more completed analysis after a route-resampling crash was fixed).
+
+| Metric | Within tolerance before → after | Median Skrita − Garmin before → after | p95 abs. difference before → after |
+| --- | --- | --- | --- |
+| Elapsed (2 s) | 0.5% → 96.4% | +69 s → 0.0 s | 885 s → 1.5 s |
+| Distance (max(1 m, 1%)) | 94.0% → 94.9% | −0.40 m → 0.00 m | 174 m → 121 m |
+| Timer (2 s) | 96.3% → 96.6% | 0.0 s → 0.0 s | 1.6 s → 1.6 s |
+| Ascent / average HR | unchanged (100% / 99.6%) | | |
+
+Findings:
+
+- Garmin `elapsedDuration` equalled the FIT session `total_elapsed_time` for every compared FIT activity. The session `timestamp` (save time) matched the activity end in under 1% of files; using it had added the stop-to-save delay. One summary-only file carried a session timestamp a century in the future.
+- Remaining elapsed differences: alpine skiing, where the device total omits lift time that is still recorded (Skrita keeps wall-clock time), and activities whose last record or timer stop is 2–6 s after `start + total_elapsed_time`.
+- Remaining distance differences: in 22 of 24, the shortfall equals the recorded distance in implausible-speed intervals (GPS glitches, or vehicle travel recorded as hiking/running) that the device total includes and Skrita excludes by design. The others are a distance-stream reset (GPS fallback) and an old TCX whose odometer was already non-zero at the first point.
+- Recorded distance across gaps longer than 30 s (smart recording) was previously dropped; it now counts toward totals but never joins best-effort windows. Activities flagged `partial_distance_coverage` fell from about half of the library to ten.
+- Remaining timer differences are mostly alpine skiing, where Garmin's timer events do not reconstruct the device's run-based timer total, plus 2–11 s differences in a few files.
 
 ## Synthetic performance sample
 
