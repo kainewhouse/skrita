@@ -10,7 +10,7 @@ import logging
 import threading
 import time
 from collections.abc import Callable
-from datetime import date
+from datetime import UTC, date, datetime
 
 import httpx
 
@@ -241,6 +241,23 @@ class GarminSync:
                 "SELECT count(*) FROM provider_failures WHERE provider=? AND account=?",
                 (PROVIDER, ACCOUNT),
             ).fetchone()[0]
+            # Delay from the newest activity's end to Skrita storing it. Includes the
+            # watch-to-phone-to-Connect sync, so it is the latency the user sees.
+            latest = c.execute(
+                """SELECT p.external_id, json_extract(p.summary_json,'$.endTimeGMT') AS ended,
+                s.created_at AS stored FROM provider_summaries p JOIN sources s
+                ON s.provider=p.provider AND s.account=p.account AND s.external_id=p.external_id
+                WHERE p.provider=? AND p.account=?
+                ORDER BY json_extract(p.summary_json,'$.beginTimestamp') DESC LIMIT 1""",
+                (PROVIDER, ACCOUNT),
+            ).fetchone()
+        latest_delay = None
+        if latest and latest["ended"]:
+            ended = datetime.fromisoformat(latest["ended"].replace(" ", "T")).replace(tzinfo=UTC)
+            stored = datetime.fromisoformat(latest["stored"])
+            minutes = (stored - ended).total_seconds() / 60
+            # Over two days means it was backfilled, not picked up by a routine check.
+            latest_delay = round(minutes, 1) if minutes <= 2 * 24 * 60 else None
         days_left = self._key_days_left(state)
         return {
             "connected": bool(state and state["enabled"]),
@@ -254,5 +271,6 @@ class GarminSync:
             "last_error": state["last_error"] if state else None,
             "imported_activities": activities,
             "download_failures": failures,
+            "newest_activity_end_to_stored_minutes": latest_delay,
             "poll_interval_s": self.interval_s,
         }
