@@ -146,7 +146,9 @@ class GarminProvider:
         client: httpx.Client | None = None,
         max_file_bytes: int = 100 * 1024 * 1024,
         download_pause_s: float = 0.25,
+        on_summary: Callable[[str, dict], None] | None = None,
     ):
+        self.on_summary = on_summary
         self.tokens = tokens
         self.known = known
         self.account = account
@@ -217,6 +219,8 @@ class GarminProvider:
                     self.skipped_manual += 1  # no recorded file to download
                     continue
                 external_id = str(item["activityId"])
+                if self.on_summary:
+                    self.on_summary(external_id, item)
                 if not self.known(external_id):
                     found.append(RemoteActivity(external_id, f"{external_id}_ACTIVITY.fit"))
             if reached_synced or len(items) < PAGE_SIZE:

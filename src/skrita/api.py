@@ -121,7 +121,11 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         row = next((r for r in sync if r["provider"] == "garmin"), None)
         if not row or not row.get("enabled"):
             return {"state": "not_connected"}
+        expires = row.get("key_expires_on")
+        days_left = (date.fromisoformat(expires) - date.today()).days if expires else None
         return {
+            "key_expires_on": expires,
+            "key_days_left": days_left,
             "state": "error" if row.get("last_error") else "connected",
             "newest_activity_start": row.get("cursor"),
             "last_attempt": row.get("last_attempt"),

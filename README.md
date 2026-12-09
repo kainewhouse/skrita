@@ -49,6 +49,8 @@ The `--data-dir` option precedes the command. Its default is `$SKRITA_DATA_DIR` 
 .venv/bin/skrita --data-dir data/personal garmin connect
 .venv/bin/skrita --data-dir data/personal garmin status
 .venv/bin/skrita --data-dir data/personal garmin sync
+.venv/bin/skrita --data-dir data/personal garmin compare      # Skrita vs Garmin summaries
+.venv/bin/skrita --data-dir data/personal service install    # run server + sync at login
 
 # Batch import; directories are scanned recursively. Decodes and analyzes by default.
 .venv/bin/skrita --data-dir data/personal import /path/to/exports

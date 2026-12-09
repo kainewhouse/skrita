@@ -258,3 +258,30 @@ def test_garmin_old_activity_arrives_as_tcx(library):
     assert sync.run()["imported"] == 1
     with library.db.connect() as c:
         assert c.execute("SELECT format FROM imports").fetchone()[0] == "tcx"
+
+
+def test_garmin_summaries_and_comparison(library):
+    from skrita.validation import compare_garmin
+
+    fake = FakeGarmin(count=2)
+    for item in fake.items:
+        item.update({"distance": 300.0, "elapsedDuration": 60.0, "duration": 60.0})
+    sync = fake.sync(library)
+    sync.connect()
+    sync.run()
+    Worker(library).drain()
+    with library.db.connect() as c:
+        assert c.execute("SELECT count(*) FROM provider_summaries").fetchone()[0] == 2
+    report = compare_garmin(library)
+    assert report["metrics"]["elapsed_s"]["compared"] >= 1
+    assert report["metrics"]["elapsed_s"]["within_tolerance"] == 1.0
+
+
+def test_garmin_key_expiry_warning(library):
+    from datetime import date, timedelta
+
+    sync = FakeGarmin().sync(library)
+    sync.connect()
+    status = sync.set_key_expiry(date.today() + timedelta(days=10))
+    assert status["key_days_left"] == 10 and status["key_expiry_warning"]
+    assert not sync.set_key_expiry(date.today() + timedelta(days=200))["key_expiry_warning"]

@@ -7,13 +7,13 @@ Status values: **next**, **in progress**, **blocked** (with the blocker), **done
 | # | Item | Status | Detail |
 | --- | --- | --- | --- |
 | 1 | Rename to Skrita | done | Package, CLI, API header, environment variables and iOS project renamed. Stable-ID namespace intentionally unchanged. The local checkout folder may still be `not-strava`. |
-| 2 | Automatic Garmin sync and history backfill | done | Personal API key in Keychain, `skrita garmin connect`, 15-minute polling, full-history backfill (FIT, plus TCX/GPX for old uploads). See [GARMIN.md](GARMIN.md). Remaining: run at login, key-expiry warning, measured watch-to-Skrita latency (Gate 1). |
+| 2 | Automatic Garmin sync and history backfill | done | Personal API key in Keychain, `skrita garmin connect`, 15-minute polling, full-history backfill (FIT, plus TCX/GPX for old uploads). See [GARMIN.md](GARMIN.md). Runs at login (`skrita service install`), warns 14 days before the recorded key expiry. Remaining: measured watch-to-Skrita latency (Gate 1). |
 | 3 | Compare imported values with Garmin's own summaries | next | Spec Gate 2. Record differences and their causes in [VALIDATION.md](VALIDATION.md). |
 | 4 | Training load and fitness/fatigue/form | done | Method in [ALGORITHMS.md § Training load and fitness](ALGORITHMS.md#training-load-and-fitness-proposed). User confirmed configurable HRR zones, weights 1–5 and 42-/7-day averages on 2026-12-06. Dated settings, versioned jobs/results, daily trends, API/CLI and provisional iPhone chart are implemented and tested synthetically. [TRAINING.md](TRAINING.md) documents inputs; real-device calibration remains with items 2–3. Native settings editing and sport-specific HR profiles remain refinements. |
 | 5 | Strava parity checklist from the user's profile | next, needs the user | Fill [PARITY.md](PARITY.md) with every stat the user's Strava profile shows, then reorder this roadmap by what they use most. |
 | 6 | Moving time, distance splits, elevation filtering | next | Spec P0 items not yet implemented. Document methods in ALGORITHMS.md first. |
 | 7 | Activity detail UI: map and linked charts | next | Spec P0. Choose a map tile provider and its terms first. |
-| 8 | Run sync at login; key-expiry warning; Garmin edit/deletion reconciliation | next | See [GARMIN.md § Open items](GARMIN.md#open-items). |
+| 8 | Garmin edit/deletion reconciliation | later | Run-at-login service and key-expiry warning are done. See [GARMIN.md § Open items](GARMIN.md#open-items). |
 | 9 | Label real repeated routes and segments; measure matching accuracy | next | Spec Gate 3: no false PRs, ≥95% recall on clean traversals. |
 | 10 | Power analysis: full power curve, weighted power, FTP history, intensity | after 4 | Only if the user rides with a power meter. |
 | 11 | iPhone app on a physical device over authenticated HTTPS | later | See [MOBILE.md](MOBILE.md). |

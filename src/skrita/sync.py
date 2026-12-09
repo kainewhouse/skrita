@@ -5,10 +5,12 @@ personal data. Runs in its own thread beside the worker. Uses wall-clock time,
 so after the Mac sleeps the next check happens as soon as it wakes.
 """
 
+import json
 import logging
 import threading
 import time
 from collections.abc import Callable
+from datetime import date
 
 import httpx
 
@@ -27,6 +29,7 @@ log = logging.getLogger(__name__)
 PROVIDER, ACCOUNT = "garmin", "personal"
 MAX_ATTEMPTS = 3  # per activity download, before it is skipped until a --retry-failed run
 AUTH_BACKOFF_S = 6 * 3600
+EXPIRY_WARNING_DAYS = 14
 _OWN_ERRORS = (GarminAuthError, GarminNotConfigured, GarminRetryableError, ValueError)
 
 
@@ -95,6 +98,30 @@ class GarminSync:
                 ).fetchone()
             )
 
+    def _store_summary(self, external_id: str, item: dict):
+        """Keep Garmin's own summary as a reference for validating Skrita's results."""
+        with self.library.db.transaction() as c:
+            c.execute(
+                """INSERT INTO provider_summaries VALUES (?,?,?,?,?)
+                ON CONFLICT(provider,account,external_id) DO UPDATE SET
+                summary_json=excluded.summary_json,fetched_at=excluded.fetched_at""",
+                (PROVIDER, ACCOUNT, external_id, json.dumps(item, sort_keys=True), now_iso()),
+            )
+
+    def set_key_expiry(self, expires_on: date | None) -> dict:
+        """Garmin does not report key expiry through the API; the user records it."""
+        with self.library.db.transaction() as c:
+            c.execute(
+                "UPDATE sync_state SET key_expires_on=? WHERE provider=? AND account=?",
+                (expires_on.isoformat() if expires_on else None, PROVIDER, ACCOUNT),
+            )
+        return self.status()
+
+    def _key_days_left(self, state) -> int | None:
+        if not state or not state["key_expires_on"]:
+            return None
+        return (date.fromisoformat(state["key_expires_on"]) - date.today()).days
+
     def run(self, full: bool = False, retry_failed: bool = False) -> dict:
         """One sync pass. The first pass for a library backfills all history."""
         state = self._state()
@@ -117,6 +144,7 @@ class GarminSync:
             self.client,
             self.library.settings.max_file_bytes,
             self.download_pause_s,
+            self._store_summary,
         )
         imported = failed = 0
         try:
@@ -179,6 +207,9 @@ class GarminSync:
         """Run if due. Never raises; schedules the next attempt with backoff."""
         if self.clock() < self._next_attempt or not self.enabled():
             return None
+        days_left = self._key_days_left(self._state())
+        if days_left is not None and days_left <= EXPIRY_WARNING_DAYS:
+            log.warning("Garmin key expires in %s days; create and store a new key", days_left)
         try:
             result = self.run()
             self._next_attempt = self.clock() + self.interval_s
@@ -210,8 +241,12 @@ class GarminSync:
                 "SELECT count(*) FROM provider_failures WHERE provider=? AND account=?",
                 (PROVIDER, ACCOUNT),
             ).fetchone()[0]
+        days_left = self._key_days_left(state)
         return {
             "connected": bool(state and state["enabled"]),
+            "key_expires_on": state["key_expires_on"] if state else None,
+            "key_days_left": days_left,
+            "key_expiry_warning": days_left is not None and days_left <= EXPIRY_WARNING_DAYS,
             "key_in_keychain": self.tokens._key() is not None,
             "newest_activity_start": state["cursor"] if state else None,
             "last_attempt": state["last_attempt"] if state else None,

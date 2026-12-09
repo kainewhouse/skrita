@@ -1,5 +1,6 @@
 import argparse
 import json
+import logging
 import sys
 import threading
 from dataclasses import replace
@@ -54,12 +55,22 @@ def parser() -> argparse.ArgumentParser:
     garmin = commands.add_parser(
         "garmin", help="Automatic Garmin Connect sync (key read from macOS Keychain)"
     )
-    garmin.add_argument("action", choices=["connect", "sync", "status", "disconnect"])
+    garmin.add_argument(
+        "action", choices=["connect", "sync", "status", "disconnect", "key-expiry", "compare"]
+    )
+    garmin.add_argument(
+        "--expires-on", type=date.fromisoformat, help="With key-expiry: the key's expiry date"
+    )
     garmin.add_argument("--full", action="store_true", help="Rescan all history, not just new")
     garmin.add_argument(
         "--retry-failed", action="store_true", help="Retry activities that failed to download"
     )
     garmin.add_argument("--no-process", action="store_true", help="Download only; skip decoding")
+    service = commands.add_parser(
+        "service", help="Run this library's server at login (macOS LaunchAgent)"
+    )
+    service.add_argument("action", choices=["install", "uninstall", "status"])
+    service.add_argument("--port", type=int, default=8766)
     commands.add_parser("status", help="Show counts and outstanding jobs")
     commands.add_parser("doctor", help="Verify database integrity and original/canonical checksums")
     commands.add_parser("demo", help="Seed an EMPTY library with three fictional rides")
@@ -137,6 +148,14 @@ def execute(args) -> dict | None:
     if args.command == "verify-backup":
         manifest = verify_backup(args.source)
         return {"verified": True, "files": len(manifest["files"])}
+    if args.command == "service":
+        from skrita import service
+
+        if args.action == "install":
+            return service.install(settings.data_dir, args.port)
+        if args.action == "uninstall":
+            return service.uninstall()
+        return service.status()
     library = Library(settings)
     worker = Worker(library)
     if args.command == "init":
@@ -179,6 +198,12 @@ def execute(args) -> dict | None:
             return sync.disconnect()
         if args.action == "status":
             return sync.status()
+        if args.action == "key-expiry":
+            return sync.set_key_expiry(args.expires_on)
+        if args.action == "compare":
+            from skrita.validation import compare_garmin
+
+            return compare_garmin(library)
         result = sync.run(full=args.full, retry_failed=args.retry_failed)
         if not args.no_process:
             result["jobs_processed"] = worker.drain()
@@ -342,6 +367,10 @@ def execute(args) -> dict | None:
 
 
 def main():
+    logging.basicConfig(
+        level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s"
+    )
+    logging.getLogger("httpx").setLevel(logging.WARNING)  # one line per request is noise
     try:
         result = execute(parser().parse_args())
         if result is not None:
