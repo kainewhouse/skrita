@@ -71,6 +71,13 @@ def parser() -> argparse.ArgumentParser:
     )
     service.add_argument("action", choices=["install", "uninstall", "status"])
     service.add_argument("--port", type=int, default=8766)
+    service.add_argument("--access-token-file", type=Path)
+    service.add_argument(
+        "--allow-host",
+        action="append",
+        default=[],
+        help="Extra hostname, e.g. this Mac's Tailscale name (requires --access-token-file)",
+    )
     commands.add_parser("status", help="Show counts and outstanding jobs")
     commands.add_parser("doctor", help="Verify database integrity and original/canonical checksums")
     commands.add_parser("demo", help="Seed an EMPTY library with three fictional rides")
@@ -151,7 +158,9 @@ def execute(args) -> dict | None:
         from skrita import service
 
         if args.action == "install":
-            return service.install(settings.data_dir, args.port)
+            return service.install(
+                settings.data_dir, args.port, args.access_token_file, tuple(args.allow_host)
+            )
         if args.action == "uninstall":
             return service.uninstall()
         return service.status()

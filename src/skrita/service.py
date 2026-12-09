@@ -22,7 +22,12 @@ def _domain() -> str:
     return f"gui/{os.getuid()}"
 
 
-def definition(data_dir: Path, port: int) -> dict:
+def definition(
+    data_dir: Path,
+    port: int,
+    access_token_file: Path | None = None,
+    allow_hosts: tuple[str, ...] = (),
+) -> dict:
     executable = Path(sys.executable).with_name("skrita")
     if not executable.exists():
         raise ValueError(f"Cannot find the skrita command next to {sys.executable}")
@@ -37,6 +42,12 @@ def definition(data_dir: Path, port: int) -> dict:
             "serve",
             "--port",
             str(port),
+            *(
+                ["--access-token-file", str(access_token_file.resolve())]
+                if access_token_file
+                else []
+            ),
+            *[arg for host in allow_hosts for arg in ("--allow-host", host)],
         ],
         "RunAtLoad": True,
         "KeepAlive": True,
@@ -52,10 +63,17 @@ def _launchctl(*args: str, check: bool = True) -> subprocess.CompletedProcess:
     return subprocess.run(["/bin/launchctl", *args], capture_output=True, text=True, check=check)
 
 
-def install(data_dir: Path, port: int) -> dict:
+def install(
+    data_dir: Path,
+    port: int,
+    access_token_file: Path | None = None,
+    allow_hosts: tuple[str, ...] = (),
+) -> dict:
     if sys.platform != "darwin":
         raise ValueError("Login service installation is only supported on macOS")
-    spec = definition(data_dir, port)
+    if allow_hosts and not access_token_file:
+        raise ValueError("Extra hosts (for example Tailscale) require --access-token-file")
+    spec = definition(data_dir, port, access_token_file, allow_hosts)
     (data_dir / "logs").mkdir(parents=True, exist_ok=True, mode=0o700)
     path = plist_path()
     path.parent.mkdir(parents=True, exist_ok=True)
