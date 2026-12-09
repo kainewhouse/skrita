@@ -56,6 +56,16 @@ class GarminSync:
         self.download_pause_s = download_pause_s
         self.clock = clock
         self._next_attempt = 0.0
+        self._requested = False
+        self._wake = threading.Event()
+
+    def request(self) -> None:
+        """Ask the background loop to check Garmin now (a "Sync now" button).
+
+        A request made while a pass is running triggers another pass right after.
+        """
+        self._requested = True
+        self._wake.set()
 
     def _state(self):
         with self.library.db.connect() as c:
@@ -205,8 +215,9 @@ class GarminSync:
 
     def maybe_run(self) -> dict | None:
         """Run if due. Never raises; schedules the next attempt with backoff."""
-        if self.clock() < self._next_attempt or not self.enabled():
+        if (not self._requested and self.clock() < self._next_attempt) or not self.enabled():
             return None
+        self._requested = False
         days_left = self._key_days_left(self._state())
         if days_left is not None and days_left <= EXPIRY_WARNING_DAYS:
             log.warning("Garmin key expires in %s days; create and store a new key", days_left)
@@ -229,7 +240,8 @@ class GarminSync:
     def run_forever(self, stop: threading.Event, check_every_s: float = 30):
         while not stop.is_set():
             self.maybe_run()
-            stop.wait(check_every_s)
+            self._wake.wait(check_every_s)
+            self._wake.clear()
 
     def status(self) -> dict:
         state = self._state()

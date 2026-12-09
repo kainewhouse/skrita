@@ -251,6 +251,9 @@ struct ConnectionView: View {
                     if let detail = status.garmin.lastError ?? status.garmin.lastSuccess.map({ "Last successful check: \($0)" }) ?? status.garmin.reason {
                         Text(detail).font(.caption).foregroundStyle(.secondary)
                     }
+                    if model.snapshot?.library.capabilities.features.contains("garmin_sync_now") == true, status.garmin.state != "not_connected" {
+                        Button("Sync Garmin now") { Task { await model.syncGarmin() } }.disabled(model.isDemo)
+                    }
                     Button("Refresh library") { Task { await model.refresh() } }.disabled(model.isDemo || model.isRefreshing)
                 }
             }

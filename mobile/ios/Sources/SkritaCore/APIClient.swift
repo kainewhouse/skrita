@@ -135,6 +135,17 @@ public struct APIClient: Sendable {
         return try await request("api/segments/\(id)/efforts")
     }
 
+    /// Ask the server to check Garmin now instead of waiting for its next scheduled check.
+    public func requestGarminSync() async throws {
+        var request = URLRequest(url: endpoint.appendingPathComponent("api/garmin/sync"))
+        request.httpMethod = "POST"
+        request.setValue("local", forHTTPHeaderField: "X-Skrita-Client")
+        if !token.isEmpty { request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization") }
+        let (_, response) = try await transport.send(request)
+        if response.statusCode == 401 || response.statusCode == 403 { throw APIError.unauthorized }
+        guard response.statusCode == 202 else { throw APIError.http(response.statusCode) }
+    }
+
     public func upload(_ data: Data, filename: String) async throws {
         guard ["fit", "gpx", "tcx"].contains((filename as NSString).pathExtension.lowercased()) else { throw APIError.unsupportedFormat }
         guard !data.isEmpty && data.count <= 100 * 1024 * 1024 else { throw APIError.tooLarge }

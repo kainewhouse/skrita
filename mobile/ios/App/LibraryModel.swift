@@ -134,6 +134,14 @@ final class LibraryModel: ObservableObject {
         return try await client.segmentEfforts(segment.id)
     }
 
+    func syncGarmin() async {
+        guard let client else { error = "Connect to your library first."; return }
+        do {
+            try await client.requestGarminSync()
+            message = "Checking Garmin for new activities"
+        } catch { self.error = friendly(error) }
+    }
+
     func importFile(_ url: URL) async {
         guard let client else { error = "Connect to your library before importing."; return }
         let current = generation

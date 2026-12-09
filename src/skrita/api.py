@@ -29,7 +29,8 @@ class ExclusionInput(BaseModel):
     excluded: bool
 
 
-def create_app(settings: Settings | None = None) -> FastAPI:
+def create_app(settings: Settings | None = None, garmin_sync=None) -> FastAPI:
+    """``garmin_sync`` is the server's running GarminSync, if any; it enables Sync now."""
     library = Library(settings or Settings.from_env())
     app = FastAPI(
         title="Skrita",
@@ -151,6 +152,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
                 "decode_history",
                 "hr_zone_load",
                 "training_trends",
+                *(["garmin_sync_now"] if garmin_sync is not None else []),
             ],
             "supported_formats": ["fit", "gpx", "tcx"],
             "garmin_sync": True,
@@ -373,6 +375,15 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         if not Queue(library.db).retry(id_):
             raise HTTPException(409, "Only failed jobs can be retried")
         return {"queued": True}
+
+    @app.post("/api/garmin/sync", status_code=202)
+    def garmin_sync_now():
+        if garmin_sync is None:
+            raise HTTPException(409, "Garmin sync is not running in this server")
+        if not garmin_sync.enabled():
+            raise HTTPException(409, "Garmin is not connected for this library")
+        garmin_sync.request()
+        return {"requested": True}
 
     @app.post("/api/rebuild", status_code=202)
     def rebuild():

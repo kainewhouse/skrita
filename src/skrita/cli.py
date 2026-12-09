@@ -124,13 +124,12 @@ def parser() -> argparse.ArgumentParser:
     return root
 
 
-def _start_garmin(library: Library, stop: threading.Event) -> threading.Thread | None:
-    """Poll Garmin in the background only if this library was connected."""
+def _start_garmin(library: Library, stop: threading.Event, sync=None) -> threading.Thread:
+    """Poll Garmin in the background. Each pass checks that this library is
+    connected, so `skrita garmin connect` takes effect without a restart."""
     from skrita.sync import GarminSync
 
-    sync = GarminSync(library)
-    if not sync.enabled():
-        return None
+    sync = sync or GarminSync(library)
     thread = threading.Thread(target=sync.run_forever, args=(stop,), daemon=True)
     thread.start()
     return thread
@@ -248,15 +247,18 @@ def execute(args) -> dict | None:
 
         stop = threading.Event()
         background = None
-        garmin_thread = None
+        garmin_thread = garmin_sync = None
         if not args.no_worker:
             background = threading.Thread(target=worker.run, args=(stop,), daemon=True)
             background.start()
             if not args.no_garmin:
-                garmin_thread = _start_garmin(library, stop)
+                from skrita.sync import GarminSync
+
+                garmin_sync = GarminSync(library)
+                garmin_thread = _start_garmin(library, stop, garmin_sync)
         try:
             uvicorn.run(
-                create_app(settings),
+                create_app(settings, garmin_sync),
                 host=args.host,
                 port=args.port,
                 access_log=False,

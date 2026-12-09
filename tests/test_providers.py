@@ -285,3 +285,32 @@ def test_garmin_key_expiry_warning(library):
     status = sync.set_key_expiry(date.today() + timedelta(days=10))
     assert status["key_days_left"] == 10 and status["key_expiry_warning"]
     assert not sync.set_key_expiry(date.today() + timedelta(days=200))["key_expiry_warning"]
+
+
+def test_sync_now_request_runs_before_interval(library):
+    now = [1_000_000.0]
+    fake = FakeGarmin(count=1)
+    sync = fake.sync(library, clock=lambda: now[0])
+    sync.connect()
+    assert sync.maybe_run() is not None
+    assert sync.maybe_run() is None  # not due for 15 minutes
+    sync.request()
+    assert sync.maybe_run() is not None  # Sync now
+    assert sync.maybe_run() is None
+
+
+def test_sync_now_api(library):
+    from fastapi.testclient import TestClient
+
+    from skrita.api import create_app
+
+    headers = {"X-Skrita-Client": "local"}
+    without = TestClient(create_app(library.settings))
+    assert without.post("/api/garmin/sync", headers=headers).status_code == 409
+    sync = FakeGarmin().sync(library)
+    client = TestClient(create_app(library.settings, sync))
+    assert "garmin_sync_now" in client.get("/api/capabilities").json()["features"]
+    assert client.post("/api/garmin/sync", headers=headers).status_code == 409  # not connected
+    sync.connect()
+    assert client.post("/api/garmin/sync", headers=headers).status_code == 202
+    assert sync._requested
