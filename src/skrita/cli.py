@@ -32,10 +32,12 @@ def parser() -> argparse.ArgumentParser:
     worker.add_argument(
         "--once", action="store_true", help="Scan once and drain currently available work"
     )
+    worker.add_argument("--no-garmin", action="store_true", help="Do not poll Garmin")
     serve = commands.add_parser("serve", help="Run the private web app and a background worker")
     serve.add_argument("--host", default="127.0.0.1")
     serve.add_argument("--port", type=int, default=8765)
     serve.add_argument("--no-worker", action="store_true")
+    serve.add_argument("--no-garmin", action="store_true", help="Do not poll Garmin")
     serve.add_argument("--access-token-file", type=Path)
     serve.add_argument(
         "--allow-host",
@@ -49,6 +51,15 @@ def parser() -> argparse.ArgumentParser:
         "create-access-token", help="Create a private personal-server token file (never printed)"
     )
     token.add_argument("destination", type=Path)
+    garmin = commands.add_parser(
+        "garmin", help="Automatic Garmin Connect sync (key read from macOS Keychain)"
+    )
+    garmin.add_argument("action", choices=["connect", "sync", "status", "disconnect"])
+    garmin.add_argument("--full", action="store_true", help="Rescan all history, not just new")
+    garmin.add_argument(
+        "--retry-failed", action="store_true", help="Retry activities that failed to download"
+    )
+    garmin.add_argument("--no-process", action="store_true", help="Download only; skip decoding")
     commands.add_parser("status", help="Show counts and outstanding jobs")
     commands.add_parser("doctor", help="Verify database integrity and original/canonical checksums")
     commands.add_parser("demo", help="Seed an EMPTY library with three fictional rides")
@@ -102,6 +113,18 @@ def parser() -> argparse.ArgumentParser:
     return root
 
 
+def _start_garmin(library: Library, stop: threading.Event) -> threading.Thread | None:
+    """Poll Garmin in the background only if this library was connected."""
+    from skrita.sync import GarminSync
+
+    sync = GarminSync(library)
+    if not sync.enabled():
+        return None
+    thread = threading.Thread(target=sync.run_forever, args=(stop,), daemon=True)
+    thread.start()
+    return thread
+
+
 def execute(args) -> dict | None:
     settings = Settings(args.data_dir.resolve()) if args.data_dir else Settings.from_env()
     if args.command == "create-access-token":
@@ -146,10 +169,31 @@ def execute(args) -> dict | None:
             "submission_errors": failed,
             "failed_jobs_in_library": processing_failed,
         }
+    if args.command == "garmin":
+        from skrita.sync import GarminSync
+
+        sync = GarminSync(library)
+        if args.action == "connect":
+            return sync.connect()
+        if args.action == "disconnect":
+            return sync.disconnect()
+        if args.action == "status":
+            return sync.status()
+        result = sync.run(full=args.full, retry_failed=args.retry_failed)
+        if not args.no_process:
+            result["jobs_processed"] = worker.drain()
+        return result
     if args.command == "worker":
         if args.once:
             return {"inbox": worker.scan_inbox(), "jobs_processed": worker.drain()}
-        worker.run()
+        stop = threading.Event()
+        garmin_thread = _start_garmin(library, stop) if not args.no_garmin else None
+        try:
+            worker.run(stop)
+        finally:
+            stop.set()
+            if garmin_thread:
+                garmin_thread.join(timeout=5)
     elif args.command == "serve":
         import uvicorn
 
@@ -179,9 +223,12 @@ def execute(args) -> dict | None:
 
         stop = threading.Event()
         background = None
+        garmin_thread = None
         if not args.no_worker:
             background = threading.Thread(target=worker.run, args=(stop,), daemon=True)
             background.start()
+            if not args.no_garmin:
+                garmin_thread = _start_garmin(library, stop)
         try:
             uvicorn.run(
                 create_app(settings),
@@ -195,6 +242,8 @@ def execute(args) -> dict | None:
             stop.set()
             if background:
                 background.join(timeout=5)
+            if garmin_thread:
+                garmin_thread.join(timeout=5)
     elif args.command == "status":
         with library.db.connect() as c:
             return {

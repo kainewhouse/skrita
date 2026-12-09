@@ -1,4 +1,4 @@
-from datetime import datetime
+from datetime import datetime, timedelta
 
 from garmin_fit_sdk import Decoder, Stream
 
@@ -36,6 +36,11 @@ def decode(data: bytes, suffix: str = ".fit") -> list[Activity]:
     for _index, session in enumerate(sessions):
         start = session.get("start_time")
         end = session.get("timestamp")
+        # Some devices write a session timestamp equal to start_time. Widen the end
+        # bound using the session's own elapsed time so the bounds are never shorter.
+        elapsed = session.get("total_elapsed_time")
+        if isinstance(start, datetime) and isinstance(end, datetime) and elapsed:
+            end = max(end, start + timedelta(seconds=elapsed))
 
         def belongs(row: dict, start=start, end=end) -> bool:
             time = row.get("timestamp")

@@ -53,7 +53,8 @@ def sync_page(library: Library, provider: Provider) -> Page:
             )
         with library.db.transaction() as c:
             c.execute(
-                """INSERT INTO sync_state VALUES (?,?,?,?,NULL) ON CONFLICT(provider,account)
+                """INSERT INTO sync_state(provider,account,cursor,last_success,last_error)
+                VALUES (?,?,?,?,NULL) ON CONFLICT(provider,account)
                 DO UPDATE SET cursor=excluded.cursor,last_success=excluded.last_success,last_error=NULL""",
                 (provider.name, provider.account, page.next_cursor, now_iso()),
             )

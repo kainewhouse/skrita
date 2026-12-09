@@ -88,9 +88,11 @@ Use docs/ROADMAP.md for priority. Real-history import/accuracy, Garmin live sync
 
 - The product rename changed package/CLI to `skrita`, env vars to `SKRITA_DATA_DIR` / `SKRITA_TEST_URL`, write header to `X-Skrita-Client`, native targets to `Skrita` / `SkritaCore`, bundle/Keychain IDs to `local.skrita.*`.
 - **Preserve `_ID_NAMESPACE = "not-strava:"` in library.py.** It deliberately survived the rename so activities, segments, backups and reviews retain identity.
-- Versions now: canonical schema **1**, parser **1.0.0**, general analysis **1.1.0**, matching **1.3.0**, training **1.0.0**; migrations **001–007**. Add migrations rather than modifying applied SQL.
+- Versions now: canonical schema **1**, parser **1.0.1**, general analysis **1.1.0**, matching **1.3.0**, training **1.0.0**; migrations **001–007**. Add migrations rather than modifying applied SQL.
 - Changed bytes for a provider ID still raise SourceRevisionError; no source revision activation/fuzzy merge workflow exists. Session remapping is intentionally blocked when identity is ambiguous.
 - Matching remains synthetic-only; route identity can depend on import order, shifted loop starts and near-parallel/complex geometry are unresolved. Streams load in memory (100 MiB / 500k sample caps). Match computation holds a SQLite write transaction; prefer one worker. True distributed write fencing is not implemented.
 - Training scores with accepted partial HR are partial observed load, not corrected totals; activity diagnostics expose that distinction. HR settings are library-wide. Missing data/history assumptions and pause ambiguity must remain visible.
 - iPhone cache is foreground/read-oriented; segment effort histories need a connection. No background upload queue, GPS recording, HealthKit, Watch app, or Android implementation. Token-protected browser UI still lacks a login form. No network endpoint was exposed beyond localhost.
 - Public-repository hygiene: keep personal files/settings, keys, caches, exports and backups ignored. Synthetic fixture regeneration: `.venv/bin/python scripts/export_mobile_fixture.py`; never use real library output.
+
+- FIT fix: real Garmin trail-run file had session/lap `timestamp` equal to `start_time`, giving end==start, elapsed 0 and `invalid_timer_total`. Parser now widens session end to `max(timestamp, start + total_elapsed_time)` (PARSER_VERSION 1.0.1); regression test uses `fit_bytes(stale_session_timestamp=True)`.

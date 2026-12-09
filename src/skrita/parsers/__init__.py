@@ -4,7 +4,7 @@ from pathlib import Path
 
 from skrita.models import Activity
 
-PARSER_VERSION = "1.0.0"
+PARSER_VERSION = "1.0.1"
 
 
 class ParseError(ValueError):

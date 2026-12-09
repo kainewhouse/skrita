@@ -54,6 +54,18 @@ def test_real_binary_fit_and_multisession():
     assert activities[1].session_index == 1
 
 
+def test_fit_session_timestamp_equal_to_start_uses_elapsed_bound():
+    from skrita.analysis import analyze
+
+    (activity,) = parse(fit_bytes(stale_session_timestamp=True), "stale.fit")
+    assert (activity.end - activity.start).total_seconds() == 60
+    assert len(activity.samples) == 61
+    assert len(activity.timer_intervals) == 1
+    result = analyze(activity)
+    assert "invalid_timer_total" not in result.warnings
+    assert result.metrics["elapsed_s"].value == 60
+
+
 def test_corrupt_fit_crc_rejected():
     data = bytearray(fit_bytes())
     data[-1] ^= 255

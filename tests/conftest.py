@@ -54,7 +54,9 @@ def gpx_bytes(activity=None):
     ).encode()
 
 
-def fit_bytes(sessions=1):
+def fit_bytes(sessions=1, stale_session_timestamp=False):
+    """stale_session_timestamp mimics Garmin files whose session/lap/activity timestamp
+    equals start_time instead of the end of the activity."""
     from garmin_fit_sdk import Encoder, Profile
 
     encoder = Encoder()
@@ -91,7 +93,7 @@ def fit_bytes(sessions=1):
             Profile["mesg_num"]["LAP"],
             {
                 "start_time": begin,
-                "timestamp": end,
+                "timestamp": begin if stale_session_timestamp else end,
                 "total_elapsed_time": 60,
                 "total_timer_time": 60,
                 "total_distance": 300,
@@ -101,7 +103,7 @@ def fit_bytes(sessions=1):
             Profile["mesg_num"]["SESSION"],
             {
                 "start_time": begin,
-                "timestamp": end,
+                "timestamp": begin if stale_session_timestamp else end,
                 "sport": "cycling",
                 "total_elapsed_time": 60,
                 "total_timer_time": 60,

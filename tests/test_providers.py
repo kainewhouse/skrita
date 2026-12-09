@@ -1,15 +1,23 @@
+import base64
+import io
+import json
+import time
+import zipfile
+from datetime import UTC, datetime, timedelta
+
 import httpx
 import pytest
-from conftest import gpx_bytes, track
+from conftest import fit_bytes, gpx_bytes, track
 
 from skrita.providers.base import Page, RemoteActivity, sync_page
 from skrita.providers.garmin import (
+    LIST_PATH,
     GarminAuthError,
     GarminNotConfigured,
-    GarminProvider,
     GarminRetryableError,
     PersonalTokenClient,
 )
+from skrita.sync import GarminSync
 from skrita.worker import Worker
 
 
@@ -87,6 +95,145 @@ def test_auth_failure_classes_do_not_leak_bodies(status, error):
             assert caught.value.retry_after_seconds == 120
 
 
-def test_unverified_garmin_endpoints_fail_explicitly():
+def _jwt(lifetime_s=86400):
+    claims = base64.urlsafe_b64encode(
+        json.dumps({"exp": int(time.time()) + lifetime_s}).encode()
+    ).decode()
+    return f"eyJhbGciOiJub25lIn0.{claims.rstrip('=')}.signature"
+
+
+def _zip(name, data):
+    buffer = io.BytesIO()
+    with zipfile.ZipFile(buffer, "w") as archive:
+        archive.writestr(name, data)
+    return buffer.getvalue()
+
+
+class FakeGarmin:
+    """In-memory Personal API: newest-first list, ZIP downloads, plain-text JWT."""
+
+    def __init__(self, count=5):
+        start = datetime(2026, 12, 1, tzinfo=UTC)
+        self.items = [
+            {
+                "activityId": 1000 + i,
+                "beginTimestamp": int((start + timedelta(days=i)).timestamp() * 1000),
+            }
+            for i in range(count)
+        ]
+        self.broken: set[int] = set()
+        self.token_status = 200
+        self.downloads: list[int] = []
+        self.list_calls = 0
+
+    def handler(self, request):
+        if request.url.path.endswith("/token"):
+            assert request.headers["Authorization"] == "ApiKey fake-test-secret"
+            if self.token_status != 200:
+                return httpx.Response(self.token_status)
+            return httpx.Response(200, text=_jwt(), headers={"content-type": "text/plain"})
+        assert request.headers["Authorization"].startswith("Bearer eyJ")
+        if request.url.path == LIST_PATH:
+            self.list_calls += 1
+            start = int(request.url.params["start"])
+            limit = int(request.url.params["limit"])
+            newest_first = sorted(self.items, key=lambda i: -i["beginTimestamp"])
+            return httpx.Response(200, json=newest_first[start : start + limit])
+        activity_id = int(request.url.path.rsplit("/", 1)[1])
+        self.downloads.append(activity_id)
+        if activity_id in self.broken:
+            return httpx.Response(200, content=_zip("readme.txt", b"no fit here"))
+        return httpx.Response(200, content=_zip(f"{activity_id}_ACTIVITY.fit", fit_bytes()))
+
+    def sync(self, library, **kwargs):
+        client = httpx.Client(transport=httpx.MockTransport(self.handler))
+        return GarminSync(library, lambda: "fake-test-secret", client, download_pause_s=0, **kwargs)
+
+
+def test_plain_text_jwt_token():
+    fake = FakeGarmin()
+    with httpx.Client(transport=httpx.MockTransport(fake.handler)) as http:
+        client = PersonalTokenClient(lambda: "fake-test-secret", http)
+        assert client.token().startswith("eyJ")
+
+
+def test_garmin_requires_connect_per_library(library):
+    sync = FakeGarmin().sync(library)
+    assert not sync.enabled()
     with pytest.raises(GarminNotConfigured):
-        GarminProvider().discover(None)
+        sync.run()
+    assert sync.maybe_run() is None
+
+
+def test_garmin_backfill_then_incremental(library):
+    fake = FakeGarmin(count=5)
+    sync = fake.sync(library)
+    sync.connect()
+    first = sync.run()
+    assert first == {"discovered": 5, "imported": 5, "failed": 0, "skipped_manual": 0}
+    assert fake.downloads == [1000, 1001, 1002, 1003, 1004]  # oldest first
+    Worker(library).drain()
+    assert library.list_activities()
+    # Nothing new: no downloads, cursor holds the newest start.
+    fake.downloads.clear()
+    assert sync.run()["discovered"] == 0
+    assert fake.downloads == []
+    # A new activity plus one recorded late (inside the overlap window) are both found.
+    newest = max(i["beginTimestamp"] for i in fake.items)
+    fake.items.append({"activityId": 2000, "beginTimestamp": newest + 3_600_000})
+    fake.items.append({"activityId": 2001, "beginTimestamp": newest - 86_400_000})
+    fake.items.append({"activityId": 2002, "manualActivity": True, "beginTimestamp": newest})
+    result = sync.run()
+    assert sorted(fake.downloads) == [2000, 2001]
+    assert result["skipped_manual"] == 1
+    assert sync.status()["imported_activities"] == 7
+
+
+def test_garmin_incremental_stops_at_synced_history(library):
+    fake = FakeGarmin(count=250)
+    sync = fake.sync(library)
+    sync.connect()
+    sync.run()
+    calls = fake.list_calls
+    sync.run()
+    assert fake.list_calls - calls == 1  # one page reaches already-synced history
+
+
+def test_garmin_bad_activity_does_not_block_others(library):
+    fake = FakeGarmin(count=3)
+    fake.broken = {1001}
+    sync = fake.sync(library)
+    sync.connect()
+    result = sync.run()
+    assert result["imported"] == 2 and result["failed"] == 1
+    status = sync.status()
+    assert status["download_failures"] == 1
+    assert "could not be downloaded" in status["last_error"]
+    # Retried on later runs, then skipped after MAX_ATTEMPTS until --retry-failed.
+    sync.run(full=True)
+    sync.run(full=True)
+    fake.downloads.clear()
+    assert sync.run(full=True)["discovered"] == 0
+    fake.broken = set()
+    assert sync.run(full=True, retry_failed=True)["imported"] == 1
+
+
+def test_garmin_rejected_key_keeps_cursor_and_backs_off(library):
+    now = [1_000_000.0]
+    fake = FakeGarmin(count=2)
+    sync = fake.sync(library, clock=lambda: now[0])
+    sync.connect()
+    sync.run()
+    cursor = sync.status()["newest_activity_start"]
+    fake.token_status = 401
+    sync.tokens.invalidate()
+    assert sync.maybe_run() is None
+    status = sync.status()
+    assert status["newest_activity_start"] == cursor
+    assert "create a new key" in status["last_error"]
+    assert "fake-test-secret" not in status["last_error"]
+    fake.token_status = 200
+    now[0] += 60
+    assert sync.maybe_run() is None  # still backing off
+    now[0] += 7 * 3600
+    assert sync.maybe_run() is not None

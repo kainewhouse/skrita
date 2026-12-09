@@ -1,16 +1,38 @@
-"""Documented token exchange only. Do not guess activity URLs from unofficial clients.
+"""Garmin Connect Personal API: token exchange, activity discovery and original downloads.
 
-Source checked 2026-12-06:
-https://developer.garmin.com/gc-developer-program/personal/personal-api/
-Actual account access and endpoint response contracts remain an explicit gate.
+Contracts below were observed against a live personal account on 2026-12-08
+(see docs/GARMIN.md). The Personal API is pull-only, so new activities are found
+by polling.
+
+- Token: POST TOKEN_URL with ``Authorization: ApiKey <key>`` returns a plain-text
+  JWT (content type text/plain) valid for about 24 hours.
+- List: GET LIST_PATH?start=<offset>&limit=<n>, newest first, JSON array.
+  Offsets of 10,000 or more are rejected with HTTP 400.
+- Download: GET DOWNLOAD_PATH/<activityId> returns a ZIP containing
+  ``<activityId>_ACTIVITY.fit``.
 """
 
+import base64
+import io
+import json
 import time
+import zipfile
 from collections.abc import Callable
+from datetime import UTC, datetime, timedelta
 
 import httpx
 
-TOKEN_URL = "https://personal.connectapi.garmin.com/personalapitoken-service/personal-api/personal-api-key/token"
+from skrita.providers.base import Page, RemoteActivity
+
+HOST = "https://personal.connectapi.garmin.com"
+TOKEN_URL = HOST + "/personalapitoken-service/personal-api/personal-api-key/token"
+LIST_PATH = "/activitylist-service/activities/search/activities"
+DOWNLOAD_PATH = "/download-service/files/activity"
+MAX_OFFSET = 10_000
+PAGE_SIZE = 100
+# New activities can appear out of start-time order (late watch sync, edits), so
+# each incremental scan re-reads this far behind the newest start already seen.
+OVERLAP = timedelta(days=3)
 
 
 class GarminNotConfigured(RuntimeError):
@@ -27,11 +49,25 @@ class GarminRetryableError(RuntimeError):
         self.retry_after_seconds = retry_after_seconds
 
 
-class PersonalTokenClient:
-    """Secret callback keeps key storage outside the network client.
+def _retry_after(response: httpx.Response) -> int:
+    value = response.headers.get("Retry-After", "60")
+    return max(1, min(86400, int(value))) if value.isdigit() else 60
 
-    This is a tested protocol scaffold; token JSON field names must be confirmed
-    against the live account before enabling production synchronization.
+
+def _jwt_lifetime(token: str) -> float | None:
+    """Seconds until the JWT's exp claim, read without verification (expiry only)."""
+    try:
+        payload = token.split(".")[1]
+        claims = json.loads(base64.urlsafe_b64decode(payload + "=" * (-len(payload) % 4)))
+        return float(claims["exp"]) - time.time()
+    except (IndexError, KeyError, TypeError, ValueError):
+        return None
+
+
+class PersonalTokenClient:
+    """Exchanges the long-lived personal key for short-lived bearer tokens.
+
+    The key comes from a callback so storage stays outside the network client.
     """
 
     def __init__(self, key: Callable[[], str | None], client: httpx.Client | None = None):
@@ -58,40 +94,147 @@ class PersonalTokenClient:
             raise GarminRetryableError(60) from None
         if response.status_code in {401, 403}:
             self.invalidate()
-            raise GarminAuthError("Garmin key rejected or expired; reconnect required")
+            raise GarminAuthError("Garmin key rejected or expired; create a new key")
         if response.status_code == 429 or response.status_code >= 500:
-            value = response.headers.get("Retry-After", "60")
-            delay = max(1, min(86400, int(value))) if value.isdigit() else 60
-            raise GarminRetryableError(delay)
+            raise GarminRetryableError(_retry_after(response))
         if not response.is_success:
             raise GarminAuthError(f"Garmin token request failed (HTTP {response.status_code})")
+        token, lifetime = self._parse(response)
+        self._token = token
+        self._expires_at = time.monotonic() + lifetime - 60
+        return token
+
+    @staticmethod
+    def _parse(response: httpx.Response) -> tuple[str, float]:
+        text = response.text.strip()
+        if text.startswith("eyJ") and text.count(".") == 2:
+            lifetime = _jwt_lifetime(text) or 86400.0
+            return text, max(120.0, min(86400.0, lifetime))
+        # Tolerate an OAuth-style JSON body in case Garmin changes the format.
         try:
             body = response.json()
-            token, expires = body["access_token"], float(body["expires_in"])
-            if not isinstance(token, str) or not token or not 60 < expires <= 86400:
-                raise ValueError()
+            token, lifetime = body["access_token"], float(body["expires_in"])
+            if isinstance(token, str) and token and 60 < lifetime <= 86400:
+                return token, lifetime
         except (KeyError, TypeError, ValueError):
-            raise GarminAuthError(
-                "Unverified Garmin token response contract; update the adapter from official docs"
-            ) from None
-        self._token = token
-        self._expires_at = time.monotonic() + expires - 60
-        return token
+            pass
+        raise GarminAuthError("Unrecognized Garmin token response; adapter needs updating")
 
     def invalidate(self):
         self._token, self._expires_at = None, 0.0
 
 
 class GarminProvider:
+    """Provider for ``sync_page``.
+
+    ``discover`` walks the newest-first list back to the cursor (an ISO start
+    time high-water mark, minus OVERLAP) and returns every activity not yet
+    imported. With no cursor it walks the full history (backfill). The new
+    cursor is the newest start time seen, so an interrupted run re-discovers
+    the same window and skips what was already stored.
+    """
+
     name = "garmin"
 
-    def __init__(self, account: str = "personal"):
+    def __init__(
+        self,
+        tokens: PersonalTokenClient,
+        known: Callable[[str], bool],
+        account: str = "personal",
+        client: httpx.Client | None = None,
+        max_file_bytes: int = 100 * 1024 * 1024,
+        download_pause_s: float = 0.25,
+    ):
+        self.tokens = tokens
+        self.known = known
         self.account = account
+        self._client = client or httpx.Client(timeout=60, follow_redirects=False)
+        self.max_file_bytes = max_file_bytes
+        self.download_pause_s = download_pause_s
+        self.skipped_manual = 0
 
-    def discover(self, cursor):
-        raise GarminNotConfigured(
-            "Garmin discovery/download contract awaits official endpoint and account verification"
-        )
+    def _get(self, path: str, **params) -> httpx.Response:
+        for attempt in range(2):
+            try:
+                response = self._client.get(
+                    HOST + path,
+                    params=params or None,
+                    headers={"Authorization": f"Bearer {self.tokens.token()}"},
+                )
+            except httpx.HTTPError:
+                raise GarminRetryableError(60) from None
+            if response.status_code == 401 and attempt == 0:
+                self.tokens.invalidate()  # token expired early; refresh once
+                continue
+            if response.status_code in {401, 403}:
+                raise GarminAuthError("Garmin rejected the request; create a new key")
+            if response.status_code == 429 or response.status_code >= 500:
+                raise GarminRetryableError(_retry_after(response))
+            if not response.is_success:
+                raise RuntimeError(f"Garmin request failed (HTTP {response.status_code})")
+            return response
+        raise GarminAuthError("Garmin rejected the request; create a new key")
 
-    def download(self, activity):
-        raise GarminNotConfigured("Garmin activity download is not configured")
+    def list_page(self, start: int, limit: int = PAGE_SIZE) -> list[dict]:
+        if start >= MAX_OFFSET:
+            return []
+        body = self._get(LIST_PATH, start=start, limit=limit).json()
+        if not isinstance(body, list):
+            raise RuntimeError("Unexpected Garmin activity list response")
+        return body
+
+    @staticmethod
+    def started(item: dict) -> datetime | None:
+        value = item.get("beginTimestamp")
+        if isinstance(value, (int, float)):
+            return datetime.fromtimestamp(value / 1000, UTC)
+        value = item.get("startTimeGMT")
+        if isinstance(value, str):
+            try:
+                return datetime.fromisoformat(value.replace(" ", "T")).replace(tzinfo=UTC)
+            except ValueError:
+                return None
+        return None
+
+    def discover(self, cursor: str | None) -> Page:
+        stop_before = datetime.fromisoformat(cursor) - OVERLAP if cursor else None
+        newest = datetime.fromisoformat(cursor) if cursor else None
+        found: list[RemoteActivity] = []
+        start, self.skipped_manual = 0, 0
+        while True:
+            items = self.list_page(start)
+            reached_synced = False
+            for item in items:
+                begun = self.started(item)
+                if begun and (newest is None or begun > newest):
+                    newest = begun
+                if stop_before and begun and begun < stop_before:
+                    reached_synced = True
+                    break
+                if item.get("manualActivity") or item.get("isManualActivity"):
+                    self.skipped_manual += 1  # no recorded file to download
+                    continue
+                external_id = str(item["activityId"])
+                if not self.known(external_id):
+                    found.append(RemoteActivity(external_id, f"{external_id}_ACTIVITY.fit"))
+            if reached_synced or len(items) < PAGE_SIZE:
+                break
+            start += PAGE_SIZE
+        # Oldest first, so an interrupted backfill fills history in order.
+        found.reverse()
+        next_cursor = newest.isoformat() if newest else cursor
+        return Page(tuple(found), next_cursor)
+
+    def download(self, activity: RemoteActivity) -> bytes:
+        if self.download_pause_s:
+            time.sleep(self.download_pause_s)
+        data = self._get(f"{DOWNLOAD_PATH}/{activity.external_id}").content
+        if data[:2] != b"PK":
+            return data  # a bare file; format validation happens at decode
+        with zipfile.ZipFile(io.BytesIO(data)) as archive:
+            fits = [i for i in archive.infolist() if i.filename.lower().endswith(".fit")]
+            if len(fits) != 1:
+                raise ValueError(f"Expected one FIT file in Garmin download, found {len(fits)}")
+            if fits[0].file_size > self.max_file_bytes:
+                raise ValueError("Garmin download exceeds the configured size limit")
+            return archive.read(fits[0])
