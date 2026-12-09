@@ -58,6 +58,36 @@ final class CoreTests: XCTestCase {
         XCTAssertEqual(charts.points.last?.sampleIndex, charts.totalSamples - 1)
         XCTAssertGreaterThan(try XCTUnwrap(bundle.training?.result?.load), 0)
         XCTAssertEqual(bundle.training?.result?.zoneSeconds.count, 5)
+        let context = try XCTUnwrap(bundle.context)
+        XCTAssertEqual(context.activityId, summary.id)
+        XCTAssertFalse(context.bestEfforts.isEmpty)
+        XCTAssertFalse(context.segmentEfforts.isEmpty)
+        XCTAssertEqual(context.segmentEfforts.first?.segmentId, snapshot.library.segments.first?.id)
+        let route = try XCTUnwrap(context.route)
+        XCTAssertEqual(route.activityCount, 3)
+        XCTAssertEqual(route.activities.count, 3)
+        XCTAssertNotNil(route.activities.first?.analysis?.version)
+        XCTAssertNil(route.activities.first?.analysis?.splits)
+    }
+
+    func testContextDecodingAndLegacyBundle() throws {
+        let json = """
+        {"activity_id":"a","best_efforts":[{"id":"b","kind":"distance","target":1000,"value":300,"start":"2026-01-01T00:00:00Z","end":"2026-01-01T00:05:00Z","eligible":1,"excluded":0,"method":"test","analysis_version":"1","rank":1,"ranked_count":2}],"best_effort_total":1,"segment_efforts":[{"id":"s","segment_id":"seg","segment_name":"Hill","segment_version":1,"elapsed_s":60,"distance_m":300,"start":"2026-01-01T00:00:00Z","end":"2026-01-01T00:01:00Z","uncertainty_s":2,"eligible":0,"excluded":1,"rank":null,"ranked_count":0}],"segment_effort_total":1,"route":null}
+        """
+        let context = try APIJSON.decoder().decode(ActivityContext.self, from: Data(json.utf8))
+        XCTAssertEqual(context.bestEfforts.first?.rank, 1)
+        XCTAssertEqual(context.segmentEfforts.first?.excluded, 1)
+        XCTAssertNil(context.segmentEfforts.first?.rank)
+        let summary = try XCTUnwrap(APIJSON.demo().library.activities.first)
+        // Existing bundles without context must remain decodable.
+        let bundle = try APIJSON.demoActivity(summary.id)
+        let encoder = JSONEncoder()
+        encoder.keyEncodingStrategy = .convertToSnakeCase
+        var legacy = try XCTUnwrap(JSONSerialization.jsonObject(with: encoder.encode(bundle)) as? [String: Any])
+        legacy.removeValue(forKey: "context")
+        let decoded = try APIJSON.decoder().decode(ActivityBundle.self, from: JSONSerialization.data(withJSONObject: legacy))
+        XCTAssertEqual(decoded.detail.id, summary.id)
+        XCTAssertNil(decoded.context)
     }
 
     func testTrackThinningAndExportFilename() {
@@ -91,6 +121,8 @@ final class CoreTests: XCTestCase {
         let snapshot = try await client.fetchSnapshot()
         XCTAssertEqual(snapshot.library.capabilities.libraryId, "test-library")
         XCTAssertEqual(snapshot.library.activities.count, 3)
+        let refreshRequests = await transport.seenRequests()
+        XCTAssertFalse(refreshRequests.contains { $0.url?.path.hasSuffix("/context") == true })
         try await client.upload(Data("fictional".utf8), filename: "ride & morning.fit")
         let requests = await transport.seenRequests()
         XCTAssertTrue(requests.allSatisfy { $0.value(forHTTPHeaderField: "Authorization") == "Bearer " + token })
@@ -155,6 +187,12 @@ final class CoreTests: XCTestCase {
         XCTAssertEqual(charts.analysisVersion, "1.3.0")
         let training = try await client.activityTraining(activity.id)
         XCTAssertNotNil(training.result)
+        XCTAssertTrue(snapshot.library.capabilities.features.contains("activity_context"))
+        let context = try await client.activityContext(activity.id, limit: 1)
+        XCTAssertEqual(context.activityId, activity.id)
+        XCTAssertEqual(context.bestEfforts.count, 1)
+        XCTAssertEqual(context.route?.activities.count, 3)
+        XCTAssertNotNil(context.route?.activities.first?.analysis?.version)
         let segment = try XCTUnwrap(snapshot.library.segments.first)
         let efforts = try await client.segmentEfforts(segment.id)
         XCTAssertEqual(efforts.count, 3)

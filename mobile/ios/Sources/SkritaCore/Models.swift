@@ -258,12 +258,59 @@ public struct ActivityTraining: Codable, Sendable {
     public let result: Load?
 }
 
+public struct ActivityContext: Codable, Sendable {
+    public struct BestEffort: Codable, Identifiable, Sendable {
+        public let id: String
+        public let kind: String
+        public let target: Double
+        public let value: Double
+        public let start: String
+        public let end: String
+        public let eligible: Int
+        public let excluded: Int
+        public let method: String
+        public let analysisVersion: String
+        public let rank: Int?
+        public let rankedCount: Int
+    }
+    public struct SegmentEffort: Codable, Identifiable, Sendable {
+        public let id: String
+        public let segmentId: String
+        public let segmentName: String
+        public let segmentVersion: Int
+        public let elapsedS: Double
+        public let distanceM: Double
+        public let start: String
+        public let end: String
+        public let uncertaintyS: Double
+        public let eligible: Int
+        public let excluded: Int
+        public let rank: Int?
+        public let rankedCount: Int
+    }
+    public struct Route: Codable, Identifiable, Sendable {
+        public let id: String
+        public let name: String
+        public let activityCount: Int
+        public let methodVersion: String
+        public let activities: [ActivitySummary]
+        public let truncated: Bool
+    }
+    public let activityId: String
+    public let bestEfforts: [BestEffort]
+    public let bestEffortTotal: Int
+    public let segmentEfforts: [SegmentEffort]
+    public let segmentEffortTotal: Int
+    public let route: Route?
+}
+
 public struct ActivityBundle: Codable, Sendable {
     public let detail: ActivityDetail
     public let charts: ActivityCharts?
     public let training: ActivityTraining?
+    public let context: ActivityContext?
 
-    public init(detail: ActivityDetail, charts: ActivityCharts?, training: ActivityTraining?) {
-        self.detail = detail; self.charts = charts; self.training = training
+    public init(detail: ActivityDetail, charts: ActivityCharts?, training: ActivityTraining?, context: ActivityContext? = nil) {
+        self.detail = detail; self.charts = charts; self.training = training; self.context = context
     }
 }

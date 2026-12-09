@@ -91,6 +91,7 @@ struct ActivityView: View {
     @State private var shared: SharedFile?
     @State private var exporting: String?
     @State private var exportError: String?
+    @State private var fullMap = false
 
     var body: some View {
         List {
@@ -125,6 +126,13 @@ struct ActivityView: View {
                 .accessibilityLabel("Activity actions")
             }
         }
+        .fullScreenCover(isPresented: $fullMap) {
+            NavigationStack {
+                mapContent
+                    .navigationTitle("Activity map").navigationBarTitleDisplayMode(.inline)
+                    .toolbar { Button("Done") { fullMap = false } }
+            }
+        }
         .sheet(item: $shared) { file in ShareSheet(url: file.url) }
         .alert("Export failed", isPresented: Binding(get: { exportError != nil }, set: { if !$0 { exportError = nil } })) {
             Button("OK", role: .cancel) {}
@@ -135,31 +143,58 @@ struct ActivityView: View {
     /// Swipeable header: the map first; photo pages will follow it.
     @ViewBuilder private var header: some View {
         TabView {
-            Group {
-                if track.count > 1 {
-                    Map(initialPosition: .automatic, interactionModes: [.pan, .zoom]) {
-                        if let charts = bundle?.charts {
-                            ForEach(Array(Dictionary(grouping: charts.points, by: \.block).keys.sorted()), id: \.self) { block in
-                                MapPolyline(coordinates: charts.points.filter { $0.block == block }.compactMap { point in
-                                    guard let lat = point.latitude, let lon = point.longitude else { return nil }
-                                    return CLLocationCoordinate2D(latitude: lat, longitude: lon)
-                                }).stroke(.orange, lineWidth: 4)
-                            }
-                        } else { MapPolyline(coordinates: track).stroke(.orange, lineWidth: 4) }
-                        if let selectedCoordinate {
-                            Annotation("Selected distance", coordinate: selectedCoordinate) { Circle().fill(.blue).frame(width: 16, height: 16).overlay(Circle().stroke(.white, lineWidth: 2)) }
-                        }
-                        Annotation("Start", coordinate: track[0]) { Circle().fill(.green).frame(width: 12, height: 12).overlay(Circle().stroke(.white, lineWidth: 2)) }
-                        Annotation("Finish", coordinate: track[track.count - 1]) { Circle().fill(.red).frame(width: 12, height: 12).overlay(Circle().stroke(.white, lineWidth: 2)) }
+            mapContent
+                .simultaneousGesture(TapGesture().onEnded { if track.count > 1 { fullMap = true } })
+                .overlay(alignment: .bottomTrailing) {
+                    if track.count > 1 {
+                        Button { fullMap = true } label: { Image(systemName: "arrow.up.left.and.arrow.down.right").padding(10).background(.regularMaterial, in: Circle()) }
+                            .accessibilityLabel("Open full-screen map").padding()
                     }
-                    .mapStyle(.standard(elevation: .realistic, pointsOfInterest: .excludingAll))
-                } else {
-                    ContentUnavailableView(trackLoaded ? "No GPS track" : "Loading map", systemImage: trackLoaded ? "map" : "hourglass")
                 }
-            }
+
         }
         .tabViewStyle(.page(indexDisplayMode: .automatic))
         .frame(height: 300)
+    }
+
+    @ViewBuilder private var mapContent: some View {
+        if track.count > 1 {
+            Map(initialPosition: .automatic, interactionModes: [.pan, .zoom]) {
+                if let charts = bundle?.charts {
+                    ForEach(Array(trackSections(charts.points).enumerated()), id: \.offset) { _, section in
+                        MapPolyline(coordinates: section).stroke(.orange, lineWidth: 4)
+                    }
+                }
+                if let selectedCoordinate {
+                    Annotation("Selected distance", coordinate: selectedCoordinate) { Circle().fill(.blue).frame(width: 16, height: 16).overlay(Circle().stroke(.white, lineWidth: 2)) }
+                }
+                Annotation("Start", coordinate: track[0]) { Circle().fill(.green).frame(width: 12, height: 12).overlay(Circle().stroke(.white, lineWidth: 2)) }
+                Annotation("Finish", coordinate: track[track.count - 1]) { Circle().fill(.red).frame(width: 12, height: 12).overlay(Circle().stroke(.white, lineWidth: 2)) }
+            }.mapStyle(.standard(elevation: .realistic, pointsOfInterest: .excludingAll))
+        } else {
+            ContentUnavailableView(trackLoaded ? "No GPS track" : "Loading map", systemImage: trackLoaded ? "map" : "hourglass")
+        }
+    }
+
+    private func trackSections(_ points: [ActivityChartPoint]) -> [[CLLocationCoordinate2D]] {
+        var sections: [[CLLocationCoordinate2D]] = []
+        var current: [CLLocationCoordinate2D] = []
+        var previousBlock: Int?
+        for point in points {
+            guard let lat = point.latitude, let lon = point.longitude else {
+                if current.count > 1 { sections.append(current) }
+                current = []; previousBlock = nil
+                continue
+            }
+            if let previousBlock, previousBlock != point.block {
+                if current.count > 1 { sections.append(current) }
+                current = []
+            }
+            current.append(CLLocationCoordinate2D(latitude: lat, longitude: lon))
+            previousBlock = point.block
+        }
+        if current.count > 1 { sections.append(current) }
+        return sections
     }
 
     private var selectedCoordinate: CLLocationCoordinate2D? {

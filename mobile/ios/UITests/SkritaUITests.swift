@@ -10,6 +10,11 @@ final class SkritaUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["3 activities"].exists)
         app.staticTexts["Demo ride 5 — synthetic"].tap()
         XCTAssertTrue(app.descendants(matching: .any)["activityHeadline"].waitForExistence(timeout: 10))
+        let fullMap = app.buttons["Open full-screen map"]
+        XCTAssertTrue(fullMap.waitForExistence(timeout: 10))
+        fullMap.tap()
+        XCTAssertTrue(app.navigationBars["Activity map"].waitForExistence(timeout: 10))
+        app.buttons["Done"].tap()
         for _ in 0..<6 {
             if app.segmentedControls["splitUnits"].exists { break }
             app.swipeUp()

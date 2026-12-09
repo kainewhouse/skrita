@@ -23,8 +23,8 @@ Status: **done**, **partial**, **planned** (method documented, not built), **mis
 | --- | --- | --- | --- | --- |
 | Running best efforts | partial | 400 m, 1 km, mile, 5K, 10K, half, marathon. Missing ½ mile, 2 mile, 15K, 10 mile, 20K, 30K, 50K. No yearly view. | [ALGORITHMS § Best efforts](ALGORITHMS.md#best-efforts-and-records) | yes |
 | Cycling best efforts | partial | Same distance and power targets, separated by sport. | Same | yes |
-| Matched activities (repeated routes) | done (synthetic only) | Backend and minimal UI. Not validated on real tracks. | [ALGORITHMS § Whole routes](ALGORITHMS.md#whole-routes) | yes |
-| Personal segment efforts and PRs | done (synthetic only) | Backend. Segments are created by sample index, not from a map. | [ALGORITHMS § Personal segments](ALGORITHMS.md#personal-segments) | yes |
+| Matched activities (repeated routes) | done (synthetic only) | Backend plus iPhone/web activity cards with bounded recent route history. Not validated on labelled real tracks. | [ALGORITHMS § Whole routes](ALGORITHMS.md#whole-routes) | yes |
+| Personal segment efforts and PRs | done (synthetic only) | Backend plus iPhone/web current-definition effort ranks, exclusions and timing bounds. Segments are created by original sample index. | [ALGORITHMS § Personal segments](ALGORITHMS.md#personal-segments) | yes |
 | Segment effort comparison and time gap | missing | | | |
 | Community leaderboards, Live Segments | out of scope | | | no |
 
@@ -36,10 +36,10 @@ Status: **done**, **partial**, **planned** (method documented, not built), **mis
 | Moving time and moving pace | done | Timer-clipped motion estimate with sport thresholds; iPhone headline. Garmin comparison on a restored copy; methods differ. | Same | yes |
 | Elevation gain | done | Median/mean/hysteresis filtered gain/loss plus separate unchanged device totals; no terrain correction. | Same | yes |
 | Heart rate, cadence, power averages | done | Time-weighted. | Same | yes |
-| Laps | done | Device laps kept. | | yes |
+| Laps | done | Original device laps shown on iPhone/web. Derived lap GAP/sensor summaries remain. | | yes |
 | Distance splits | done | Km/mile splits, partials, moving pace, GAP, elevation change, HR/cadence; iPhone table. Gaps/pauses reset blocks. | Same | yes |
-| Map | partial | iPhone MapKit header with track/start/finish and chart-selected position; web SVG outline. Full-screen map/segment markers remain. | | yes |
-| Interactive charts | partial | Bounded aligned server streams; linked iPhone distance charts for elevation, pace/GAP, HR, cadence and power. Web charts remain. | Same | yes |
+| Map | partial | iPhone MapKit header and full-screen view with track/start/finish and chart-selected position; web SVG outline. Segment markers remain. | | yes |
+| Interactive charts | partial | Bounded aligned server streams; linked iPhone and web distance charts for elevation, pace/GAP, HR, cadence and power; selection highlights the track. | Same | yes |
 | Pace zones (GAP-based, six zones) | missing | Needs GAP. | | yes |
 | Calories | done (device value) | iPhone shows source calories when present; no inferred calorie formula. | | yes |
 | Photos on activities, swipeable with the map | missing | Owner requirement; see UI_SPEC § Activity detail. | | yes |
@@ -55,7 +55,7 @@ Status: **done**, **partial**, **planned** (method documented, not built), **mis
 | Goals | missing | | | shown, low priority |
 | Progress over a range with % vs prior period and compare range | missing | UI_SPEC § Home. | | yes |
 | Monthly cumulative, this month vs last | missing | UI_SPEC § Home. | | yes |
-| Recent PR and achievement list | partial | Records exist; no recent-achievements view. | | yes |
+| Recent PR and achievement list | partial | Activity detail shows current best/segment effort ranks and native top-three cards. No historical-achievement timeline. | | yes |
 | Activity search and filters (keyword, sport, tags) | partial | Sport filter only. | | yes |
 | Streaks | missing | | | yes |
 | Personal heatmap | missing | | | |

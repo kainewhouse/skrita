@@ -12,6 +12,7 @@ from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 from skrita import __version__
 from skrita import export as track_export
+from skrita.activity_context import activity_context
 from skrita.activity_stats import chart_stream
 from skrita.config import Settings
 from skrita.jobs import Queue
@@ -157,6 +158,7 @@ def create_app(settings: Settings | None = None, garmin_sync=None) -> FastAPI:
                 "activity_export",
                 "activity_stats",
                 "activity_charts",
+                "activity_context",
                 *(["garmin_sync_now"] if garmin_sync is not None else []),
             ],
             "supported_formats": ["fit", "gpx", "tcx"],
@@ -262,6 +264,10 @@ def create_app(settings: Settings | None = None, garmin_sync=None) -> FastAPI:
             "total": len(canonical.samples),
             "samples": canonical.samples[offset : offset + limit],
         }
+
+    @app.get("/api/activities/{id_}/context")
+    def context(id_: str, limit: int = Query(50, ge=1, le=200)):
+        return activity_context(library.db, id_, limit)
 
     @app.get("/api/activities/{id_}/charts")
     def charts(

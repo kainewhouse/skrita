@@ -759,7 +759,8 @@
       "training_trends",
       "activity_export",
       "activity_stats",
-      "activity_charts"
+      "activity_charts",
+      "activity_context"
     ],
     "garmin_sync": true,
     "library_id": "synthetic-demo",
@@ -885,7 +886,7 @@
   ],
   "segments": [
     {
-      "created_at": "2026-12-09T04:33:57.974296+00:00",
+      "created_at": "2026-01-01T12:00:00+00:00",
       "current_version": 1,
       "distance_m": 1039.9799072474723,
       "id": "8d7348de-23f6-5689-a5a1-300b87be7178",

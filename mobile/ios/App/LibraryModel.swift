@@ -139,8 +139,9 @@ final class LibraryModel: ObservableObject {
         let features = snapshot?.library.capabilities.features ?? []
         let charts = features.contains("activity_charts") ? try await client.activityCharts(activity.id) : nil
         let training = features.contains("hr_zone_load") ? try await client.activityTraining(activity.id) : nil
+        let context = features.contains("activity_context") ? try await client.activityContext(activity.id) : nil
         guard generation == current else { throw APIError.cancelled }
-        return ActivityBundle(detail: detail, charts: charts, training: training)
+        return ActivityBundle(detail: detail, charts: charts, training: training, context: context)
     }
 
     func track(_ activity: ActivitySummary) async throws -> [TrackCoordinate] {

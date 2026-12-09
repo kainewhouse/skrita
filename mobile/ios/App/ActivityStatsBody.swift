@@ -42,6 +42,7 @@ struct ActivityStatsBody: View {
                 }
                 if foot { Text("GAP uses the Minetti running-cost model. Terrain and technical difficulty are not modeled.").font(.caption).foregroundStyle(.secondary) }
             }
+            if let context = bundle?.context { ActivityContextSections(context: context, activityId: activity.id) }
             if let splits = analysis.splits {
                 Section("Splits") {
                     Picker("Split distance", selection: $splitUnit) {
@@ -185,4 +186,73 @@ func pace(_ secondsPerKm: Double?, miles: Bool = false) -> String {
     guard let secondsPerKm, secondsPerKm.isFinite, secondsPerKm > 0 else { return "—" }
     let seconds = Int((secondsPerKm * (miles ? 1.609344 : 1)).rounded())
     return String(format: "%d:%02d /%@", seconds / 60, seconds % 60, miles ? "mi" : "km")
+}
+
+
+private struct ActivityContextSections: View {
+    let context: ActivityContext
+    let activityId: String
+
+    var body: some View {
+        if let route = context.route {
+            Section("Matched route") {
+                Text("\(route.name) · \(route.activityCount) activities")
+                Text("Route matching is provisional and has only been validated on synthetic recordings.")
+                    .font(.caption).foregroundStyle(.secondary)
+                ForEach(route.activities) { activity in
+                    NavigationLink { ActivityView(activity: activity) } label: {
+                        VStack(alignment: .leading) {
+                            Text(activity.name + (activity.id == activityId ? " (this activity)" : ""))
+                            Text("\(activity.startDate?.formatted(date: .abbreviated, time: .omitted) ?? "Date unavailable") · \(distance(activity.analysis?.metrics["distance_m"]?.value)) · \(duration(activity.analysis?.metrics["moving_time_s"]?.value)) moving")
+                                .font(.caption).foregroundStyle(.secondary)
+                        }
+                    }
+                }
+                if route.truncated { Text("Showing up to 10 activities on this route.").font(.caption) }
+            }.accessibilityIdentifier("activityRoute")
+        }
+        let bestTop = context.bestEfforts.filter { ($0.rank ?? Int.max) <= 3 }
+        let segmentTop = context.segmentEfforts.filter { ($0.rank ?? Int.max) <= 3 }
+        if !bestTop.isEmpty || !segmentTop.isEmpty {
+            Section("Top results") {
+                ForEach(bestTop) { effort in
+                    LabeledContent(effort.kind == "power" ? "\(duration(effort.target)) power" : distance(effort.target), value: "#\(effort.rank!) · \(bestValue(effort))")
+                }
+                ForEach(segmentTop) { effort in
+                    LabeledContent(effort.segmentName, value: "#\(effort.rank!) · \(duration(effort.elapsedS))")
+                }
+                Text("Ranks compare eligible, non-excluded efforts currently in this library.").font(.caption).foregroundStyle(.secondary)
+            }
+        }
+        Section("Best efforts") {
+            if context.bestEfforts.isEmpty { Text("No best efforts available.") }
+            ForEach(context.bestEfforts) { effort in
+                VStack(alignment: .leading, spacing: 4) {
+                    LabeledContent(effort.kind == "power" ? "\(duration(effort.target)) power" : distance(effort.target), value: bestValue(effort))
+                    Text(status(effort.eligible, effort.excluded, effort.rank, effort.rankedCount)).font(.caption).foregroundStyle(.secondary)
+                }
+            }
+            if context.bestEffortTotal > context.bestEfforts.count { Text("Showing \(context.bestEfforts.count) of \(context.bestEffortTotal) efforts.").font(.caption) }
+        }.accessibilityIdentifier("activityBestEfforts")
+        Section("Segments") {
+            if context.segmentEfforts.isEmpty { Text("No segment efforts available.") }
+            ForEach(context.segmentEfforts) { effort in
+                VStack(alignment: .leading, spacing: 4) {
+                    LabeledContent(effort.segmentName, value: duration(effort.elapsedS))
+                    Text("\(distance(effort.distanceM)) · uncertainty ±\(number(effort.uncertaintyS, suffix: "s"))")
+                        .font(.caption)
+                    Text(status(effort.eligible, effort.excluded, effort.rank, effort.rankedCount)).font(.caption).foregroundStyle(.secondary)
+                }
+            }
+            if context.segmentEffortTotal > context.segmentEfforts.count { Text("Showing \(context.segmentEfforts.count) of \(context.segmentEffortTotal) efforts.").font(.caption) }
+            Text("Segment matching is provisional and has only been validated on synthetic recordings.").font(.caption).foregroundStyle(.secondary)
+        }.accessibilityIdentifier("activitySegments")
+    }
+    private func bestValue(_ effort: ActivityContext.BestEffort) -> String {
+        effort.kind == "power" ? number(effort.value, suffix: "W") : duration(effort.value)
+    }
+    private func status(_ eligible: Int, _ excluded: Int, _ rank: Int?, _ count: Int) -> String {
+        let review = excluded != 0 ? "Excluded" : eligible == 0 ? "Not eligible · review data quality" : "Eligible"
+        return rank.map { "\(review) · rank \($0) of \(count)" } ?? "\(review) · unranked"
+    }
 }

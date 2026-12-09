@@ -3,6 +3,7 @@
 import json
 import tempfile
 from pathlib import Path
+from uuid import UUID, uuid5
 
 from fastapi.testclient import TestClient
 
@@ -27,6 +28,7 @@ def main():
                         f"/api/activities/{activity['id']}/charts?max_points=120"
                     ).json(),
                     "training": client.get(f"/api/activities/{activity['id']}/training").json(),
+                    "context": client.get(f"/api/activities/{activity['id']}/context").json(),
                 }
                 for activity in wire["activities"]
             }
@@ -34,7 +36,17 @@ def main():
                 "/api/training/series?start=2026-01-01&end=2026-02-15"
             ).json()
         wire["capabilities"]["library_id"] = "synthetic-demo"
-        wire["segments"][0]["id"] = "8d7348de-23f6-5689-a5a1-300b87be7178"
+        segment_id = "8d7348de-23f6-5689-a5a1-300b87be7178"
+        wire["segments"][0]["id"] = segment_id
+        wire["segments"][0]["created_at"] = "2026-01-01T12:00:00+00:00"
+        # Segment definitions have generated IDs/timestamps. Normalize both
+        # sides of the demo relationship, including effort IDs, reproducibly.
+        for activity_id, bundle in details.items():
+            for effort in bundle["context"]["segment_efforts"]:
+                effort["segment_id"] = segment_id
+                effort["id"] = str(
+                    uuid5(UUID(segment_id), f"{activity_id}:{effort['start']}:{effort['end']}")
+                )
         path = (
             Path(__file__).resolve().parents[1]
             / "mobile/ios/Sources/SkritaCore/Resources/demo-library.json"

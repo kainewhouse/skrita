@@ -104,3 +104,27 @@ The first proposal used 1.0 m/s for cycling and 0.5 m/s for skiing. A determinis
 Important limits: moving-time p95 discrepancy remains over 15 minutes. Pause reconstruction, long smart-recording gaps, very slow terrain and Garmin's own moving-time policy can differ. Elevation filtering does not establish sensor type, correct barometric drift or use a terrain model. GAP is an independent running-cost estimate with grade/coverage flags, not proprietary Strava or Garmin GAP. Walking/hiking use the requested running polynomial approximation. More smoothing is not automatically more accurate, so the 3 m elevation hysteresis was retained rather than fitted to every device total.
 
 Verification: **135 Python tests**, Ruff lint/format (**48 files**), JS syntax and diff whitespace checks passed. **8 Swift tests with zero skips** passed against the live synthetic backend. **1 hosted Keychain test + 2 simulator UI tests** passed, covering activity headlines, split units, charts, demo navigation and connected relaunch. Physical-device build and installation succeeded; launch was blocked by the locked phone. The personal service was restarted with unchanged arguments and passed authenticated chart/list API checks. Its full reparse continues in the background; live aggregate validation is pending queue completion (latest PROGRESS checkpoint). One known Starlette test-client deprecation warning remains. Synthetic benchmark: 7,201 samples, first import 0.346 s, segment backfill 0.299 s, repeated import/matching 0.450 s, zero failed jobs.
+
+
+## Live reprocessing and activity context — December 9, 2026
+
+The previously queued reparse finished: **2,030 active activities at analysis 1.3.0, zero pending or failed jobs**. A read-only SQLite comparison with `worst=0` included **2,022** single-session provider-linked activities. No manual Garmin sync or second personal worker ran. Tolerances are unchanged from the table above; these are aggregate comparisons with Garmin, not independent ground truth.
+
+| Metric | Compared | Within tolerance | Median difference | Median absolute difference | p95 absolute difference |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Distance (m) | 2,022 | 98.32% | -0.001 | 0.001 | 13.890 |
+| Elapsed (s) | 1,995 | 97.24% | +0.001 | 0.001 | 1.006 |
+| Timer (s) | 2,015 | 97.42% | -0.030 | 0.358 | 1.215 |
+| Moving time (s) | 1,993 | 86.15% | +2.326 | 68.000 | 929.000 |
+| Filtered gain (m) | 1,986 | 95.22% | -1.360 | 6.410 | 60.110 |
+| Filtered loss (m) | 1,985 | 96.32% | -2.340 | 6.520 | 73.600 |
+| Device ascent (m) | 1,971 | 100.00% | +0.000 | 0.000 | 0.910 |
+| Average HR (bpm) | 1,991 | 99.85% | -0.004 | 0.252 | 0.494 |
+
+The live moving-time p95 discrepancy remains 929 seconds; the earlier pause/terrain/skiing limitations still apply. Original recordings and source totals are unchanged. Ten recent activities queried through the new stored-results context read model averaged 0.027 seconds (maximum 0.042 seconds) on this library; this is a warm local spot check, not a scalability benchmark.
+
+Activity context verification: **144 Python tests passed**, including ranking ties, sport separation, exclusions/tombstones, segment definition changes, metadata invalidation, bounds, authentication and concurrent read consistency. **9 Swift core tests passed with no skips**, including real synthetic HTTP decoding and route-summary provenance. **1 hosted Keychain test and 2 simulator UI tests passed**, including full-screen map open/close, split units, chart navigation and reconnect. Result bundle: `mobile/ios/DerivedData/Logs/Test/Test-Skrita-2026.12.09_07-17-05--0700.xcresult`. One initial Swift live-contract attempt failed because the synthetic server had not restarted after its restricted bind was denied; the rerun passed after an approved localhost restart. The known Starlette deprecation and nonfunctional Xcode debugger/AppIntents diagnostics remain.
+
+Browser inspection on the fictional demo verified rendered statistics, km/mile switching, linked chart/track selection, power-chart toggling, route and ranked effort cards; no browser errors or warnings were returned. Chart tracks now use bounded points across the whole activity and preserve block/null-coordinate breaks. Backend/native integration caught and fixed missing route-analysis version/warnings; fixtures exercise non-null route data. Demo segment IDs/timestamps and related effort IDs are normalized consistently; regenerating both fixture files twice produced byte-identical output.
+
+Deployment verification: restarted the existing personal service with an identical argument list; authenticated localhost context checks passed. Final signed physical-device build and installation succeeded, but launch was blocked by the locked phone, so no physical-screen/HTTPS runtime pass is claimed. Personal routing, originals and credentials were preserved. Ruff lint/format (50 files), Node syntax and whitespace checks passed.
