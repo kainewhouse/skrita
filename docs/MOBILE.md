@@ -56,9 +56,19 @@ Direct network binding requires all of: a token file, TLS certificate/key, and a
   --tls-cert /path/to/trusted-certificate.pem --tls-key /path/to/private-key.pem
 ```
 
-These are configuration examples, not a deployment performed by this agent. No domain, tunnel, trusted certificate, LAN exposure, remote service, or physical phone has been configured. Use a phone-reachable address and certificate trusted by iOS. The next integration milestone is selecting the private connectivity/deployment approach and validating it on the user's iPhone.
+### Private remote access
 
-When token mode is enabled, API reads/writes/downloads and API documentation require `Authorization: Bearer …`. Write requests also retain the existing local-client header and same-origin browser checks. Token comparison is constant-time. The native client sends the required headers. The provisional desktop HTML interface has no token-login UI yet, so use the native client/CLI with token-protected libraries.
+The owner's deployment uses Tailscale, which supplies a trusted HTTPS certificate and limits access to the owner's devices. The server stays on loopback; Tailscale proxies to it:
+
+```sh
+.venv/bin/skrita --data-dir data/personal service install \
+  --access-token-file data/personal/server-access.token --allow-host <mac>.<tailnet>.ts.net
+tailscale serve --bg --https=8766 http://127.0.0.1:8766    # tailnet only; never Funnel
+```
+
+The app and browser then use `https://<mac>.<tailnet>.ts.net:8766` with the token. Pick a port no other app on the Mac publishes through Tailscale.
+
+When token mode is enabled, API reads/writes/downloads and API documentation require `Authorization: Bearer …`. Write requests also retain the existing local-client header and same-origin browser checks. Token comparison is constant-time. The native client sends the required headers. The browser interface prompts once for the token and keeps it in that browser's local storage. Its download links do not send the token yet.
 
 This is a personal, single-credential deployment model. It is not multi-user authorization, device-specific revocation, or a public hosting service. Rotate the file and restart the service to revoke the old token; reconnect clients afterward. Authentication tests are local/mocked; real HTTPS and physical-device validation remain open.
 

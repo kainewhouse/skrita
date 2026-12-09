@@ -1,14 +1,14 @@
 # Implementation progress and agent handoff
 
-Updated: **2026-12-06**. Read this file, then [docs/ROADMAP.md](docs/ROADMAP.md), README.md, and the relevant architecture/algorithm document. ROADMAP is the only ordered to-do list; PARITY tracks comparable statistics.
+Updated: **2026-12-08**. Read this file, then [docs/ROADMAP.md](docs/ROADMAP.md), README.md, and the relevant architecture/algorithm document. ROADMAP is the only ordered to-do list; PARITY tracks comparable statistics. The newest checkpoints at the end of this file supersede older sections where they disagree.
 
 ## Current state
 
-Skrita has a working local ingestion/analysis foundation and a native iPhone scaffold. This continuation completed the first training-load foundation (roadmap item 4) and resolved the previously failing simulator workflow. Detailed UI remains provisional. **Automatic Garmin Connect sync is not implemented/validated. No real user recordings or credentials have been used.**
+**Skrita is in daily use on the owner's real data.** Automatic Garmin sync runs from a login service, backfilling about 2,024 activities (2014–2026) into `data/personal`, and is reachable over the owner's private Tailscale network. See the 2026-12-08 checkpoints below. The repository is public (`kainewhouse/skrita`, branch `main`, all work committed and pushed); the checkout is still `~/projects/not-strava`. Everything committed is public: never commit personal recordings, summaries, identifiers, keys or tokens.
 
-The checkout remains `~/projects/not-strava`. The public GitHub repository is `kainewhouse/skrita`, branch `main`. Latest committed baseline is `1d7f899` (roadmap/parity docs), preceded by `a7f9fc2` (rename) and `cd0b34e` (initial foundation). **Changes from this continuation are local and uncommitted; no push was performed.** Everything committed must be treated as public.
+Use `.venv/bin/python` / `.venv/bin/skrita`; Python is 3.13.5. The machine's default Python 3.15 is outside the declared 3.12–3.14 package range.
 
-Use `.venv/bin/python` / `.venv/bin/skrita`; Python is 3.13.5. The machine's default Python 3.15 is outside the declared 3.12–3.14 package range. Only 3.13 has been exercised locally. Follow the user's delegation policy; no subagents were used because this primary's eligibility was not established.
+**Before restarting servers, editing migrations or bumping method versions, note the login service** (`skrita --data-dir data/personal service status`): it owns the personal library. Reinstall it with the same flags to restart on new code (see the operations checkpoint).
 
 ## User decisions and scope
 
@@ -114,3 +114,18 @@ Use docs/ROADMAP.md for priority. Real-history import/accuracy, Garmin live sync
 - Verified on a restored copy only (aggregate results in docs/VALIDATION.md): elapsed within 2 s 0.5% → 96.4%, distance 94.0% → 94.9%, timer 96.3% → 96.6%; zero failed jobs. **The live `data/personal` library still holds parser 1.0.1 / analysis 1.1.0 results**: after the login service restarts on the new code, run `skrita --data-dir data/personal reparse --all`.
 - Known remaining: alpine-skiing elapsed/timer differ from Garmin by design (wall-clock vs run-based device totals); foot-sport distance below device totals where implausible jumps are excluded; 7 old TCX activities get `invalid_timer_total` because lap timer totals exceed the trackpoint span by 1–2 s (pre-existing).
 - Verification: 102 Python tests passed, Ruff check/format clean.
+
+### Checkpoint — operations, Sync now, remote access (2026-12-08)
+
+- **Login service:** `src/skrita/service.py`, CLI `skrita service install|uninstall|status`. LaunchAgent `local.skrita.server` (`~/Library/LaunchAgents/local.skrita.server.plist`) runs `serve --port 8766` for `data/personal` with KeepAlive; logs at `data/personal/logs/server.log`. `install` waits for the old job to exit, so reinstalling is the restart. Current install command (the host is the owner's Tailscale name; read it from the existing plist rather than this file):
+  `.venv/bin/skrita --data-dir data/personal service install --access-token-file data/personal/server-access.token --allow-host <mac>.<tailnet>.ts.net`
+- **Key expiry:** migration 009 adds `sync_state.key_expires_on`; `skrita garmin key-expiry --expires-on YYYY-MM-DD` (set to 2027-12-08, a one-year key). Warning 14 days ahead in logs, `garmin status`, `/api/status` and the web page.
+- **Garmin summaries and comparison:** migration 009 `provider_summaries` stores every listed activity's Garmin summary JSON (private, never export to the repo). `src/skrita/validation.py` / `skrita garmin compare`.
+- **Latency (Gate 1):** `garmin status` field `newest_activity_end_to_stored_minutes` (Garmin end time → Skrita stored), reported only when under two days, i.e. for routinely synced activities.
+- **Sync now:** `GarminSync.request()` wakes the polling loop; `POST /api/garmin/sync` (409 if not running/connected); capability `garmin_sync_now`; web button "Sync Garmin now"; iPhone Settings button. The serve loop always runs and checks `enabled()` each pass, so `garmin connect` needs no restart.
+- **Remote access:** token file `data/personal/server-access.token` (0600, ignored). Web UI prompts once for the token and stores it in localStorage. Tailscale serve publishes **HTTPS port 8766** (tailnet only, not Funnel) to `127.0.0.1:8766`. Port 443 on the same Tailscale name belongs to the owner's OpenCode desktop app, which re-registers it; do not take 443. Known gap: web "Download original"/"Canonical JSON" links are plain anchors without the token.
+- **Rate limits:** Garmin publishes no numeric Personal API limit. Usage is about 100 list requests/day plus one download per new activity; `Retry-After` and auth backoff are honored. The owner accepts daily polling plus Sync now if Garmin objects.
+- **Physical iPhone:** the owner has a paid Apple Developer membership, an iPhone 15 Pro is paired, and an Apple Development certificate is installed. Device builds fail with "No Accounts" until the Apple ID is added in Xcode → Settings → Accounts. Keep the team ID out of the public repo: pass `DEVELOPMENT_TEAM=<team> -allowProvisioningUpdates` on the xcodebuild command line.
+- **Data:** parser 1.1.0 / analysis 1.2.0 were committed (`cc939dc`); `reparse --all` was started on `data/personal` after the service restarted on the new code; afterwards rerun `garmin compare` on the live library.
+- Versions now: parser **1.1.0**, analysis **1.2.0**, matching **1.3.0**, training **1.0.0**; migrations **001–009**.
+- Verification: 102 Python tests, Ruff clean, Swift core tests, simulator build succeeded.
