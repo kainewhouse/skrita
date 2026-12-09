@@ -29,6 +29,10 @@ Not carried over: Suggested Goal and Power Skills (population benchmarks) for no
 - Infinite scroll, newest first. Each card: title, date and start time, device, place name, then distance, elevation gain, moving time (pace for foot sports), PR/achievement count, and the header image: map preview of the track, or the first photo if the activity has photos.
 - Tapping a card opens Activity detail.
 
+Confirmed by the owner on December 9, 2026: the scrollable Activities cards must include an actual map **with the recorded activity track overlaid**, visible without opening detail. On iPhone use a non-interactive MapKit preview so scrolling and card taps work normally; show start/finish and preserve recording gaps. Load previews lazily with bounded requests/cache rather than downloading every recording. Activities without GPS show an honest no-track state. A cached summary without a map must not imply the preview is available offline. Photos may later add another preview, but map/track access remains available.
+
+Visual direction: dark forest and green. The owner approved the ascending switchback/S icon in mint and deep green on a near-black forest square on December 9; see [icon notes](design/ICON.md).
+
 ## 3. Activity detail
 
 **Header (full width, top ~45% of screen):** a horizontally swipeable carousel. Page 1 is the map with the track (start/finish markers, PR segment markers); pages 2…n are the activity's photos. Page dots indicate count. Tapping the map opens a full-screen map; tapping a photo opens a full-screen photo viewer.

@@ -85,9 +85,47 @@ final class CoreTests: XCTestCase {
         encoder.keyEncodingStrategy = .convertToSnakeCase
         var legacy = try XCTUnwrap(JSONSerialization.jsonObject(with: encoder.encode(bundle)) as? [String: Any])
         legacy.removeValue(forKey: "context")
+        legacy.removeValue(forKey: "lap_stats")
         let decoded = try APIJSON.decoder().decode(ActivityBundle.self, from: JSONSerialization.data(withJSONObject: legacy))
         XCTAssertEqual(decoded.detail.id, summary.id)
         XCTAssertNil(decoded.context)
+        XCTAssertNil(decoded.lapStats)
+    }
+
+    func testPreviewContractDecoding() throws {
+        let json = """
+        {"activity_id":"demo","preview_version":"1.0.0","stream_hash":"hash","metadata_revision":2,"total_samples":1200,"points":[{"sample_index":0,"block":0,"latitude":40.0,"longitude":-105.0},{"sample_index":1199,"block":1,"latitude":40.1,"longitude":-105.1}],"truncated":true}
+        """
+        let preview = try APIJSON.decoder().decode(ActivityPreview.self, from: Data(json.utf8))
+        XCTAssertEqual(preview.activityId, "demo")
+        XCTAssertEqual(preview.points.map(\.block), [0, 1])
+        XCTAssertTrue(preview.truncated)
+    }
+
+    func testLapContractFromSyntheticFIT() throws {
+        let url = try XCTUnwrap(Bundle.module.url(forResource: "lap-contract", withExtension: "json"))
+        let result = try APIJSON.decoder().decode(ActivityLapStats.self, from: Data(contentsOf: url))
+        XCTAssertEqual(result.version, "1.0.0")
+        XCTAssertEqual(result.analysisVersion, "1.3.0")
+        XCTAssertEqual(result.laps.map(\.ordinal), [1, 2])
+        for lap in result.laps {
+            XCTAssertEqual(lap.source.distanceM, 50)
+            XCTAssertEqual(lap.metrics["moving_time_s"]?.value, 10)
+            XCTAssertEqual(lap.metrics["average_heart_rate_bpm"]?.value, 140)
+            XCTAssertEqual(lap.metrics["average_power_w"]?.value, 0)
+            XCTAssertEqual(lap.metrics["average_gap_pace_s_per_km"]?.value, 200)
+        }
+    }
+
+    func testPreviewRejectsInvalidBounds() async throws {
+        let transport = try FixtureTransport()
+        let client = try APIClient(endpoint: "https://library.example", token: String(repeating: "t", count: 43), transport: transport)
+        for limit in [1, 513] {
+            do { _ = try await client.activityPreview("demo", maxPoints: limit); XCTFail("Expected invalid limit") }
+            catch let error as APIError { XCTAssertEqual(error, .invalidResponse) }
+        }
+        let requests = await transport.seenRequests()
+        XCTAssertTrue(requests.isEmpty)
     }
 
     func testTrackThinningAndExportFilename() {
@@ -185,6 +223,14 @@ final class CoreTests: XCTestCase {
         let charts = try await client.activityCharts(activity.id, maxPoints: 50)
         XCTAssertLessThanOrEqual(charts.points.count, 50)
         XCTAssertEqual(charts.analysisVersion, "1.3.0")
+        let preview = try await client.activityPreview(activity.id, maxPoints: 10)
+        XCTAssertEqual(preview.activityId, activity.id)
+        XCTAssertLessThanOrEqual(preview.points.count, 10)
+        XCTAssertEqual(preview.points.first?.sampleIndex, 0)
+        XCTAssertEqual(preview.points.last?.sampleIndex, preview.totalSamples - 1)
+        let lapStats = try await client.activityLapStats(activity.id)
+        XCTAssertEqual(lapStats.activityId, activity.id)
+        XCTAssertEqual(lapStats.version, "1.0.0")
         let training = try await client.activityTraining(activity.id)
         XCTAssertNotNil(training.result)
         XCTAssertTrue(snapshot.library.capabilities.features.contains("activity_context"))

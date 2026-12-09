@@ -760,7 +760,9 @@
       "activity_export",
       "activity_stats",
       "activity_charts",
-      "activity_context"
+      "activity_context",
+      "activity_preview",
+      "activity_lap_stats"
     ],
     "garmin_sync": true,
     "library_id": "synthetic-demo",

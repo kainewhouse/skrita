@@ -36,9 +36,9 @@ Status: **done**, **partial**, **planned** (method documented, not built), **mis
 | Moving time and moving pace | done | Timer-clipped motion estimate with sport thresholds; iPhone headline. Garmin comparison on a restored copy; methods differ. | Same | yes |
 | Elevation gain | done | Median/mean/hysteresis filtered gain/loss plus separate unchanged device totals; no terrain correction. | Same | yes |
 | Heart rate, cadence, power averages | done | Time-weighted. | Same | yes |
-| Laps | done | Original device laps shown on iPhone/web. Derived lap GAP/sensor summaries remain. | | yes |
+| Laps | done | Original device laps plus separate derived lap moving/pace/GAP, HR/cadence/power, coverage and warnings on iPhone/web. Lap method 1.0.0 is synthetic-validated. | | yes |
 | Distance splits | done | Km/mile splits, partials, moving pace, GAP, elevation change, HR/cadence; iPhone table. Gaps/pauses reset blocks. | Same | yes |
-| Map | partial | iPhone MapKit header and full-screen view with track/start/finish and chart-selected position; web SVG outline. Segment markers remain. | | yes |
+| Map | partial | iPhone activity-card previews, MapKit header and full-screen view with track/start/finish and chart-selected position; web SVG outline. Segment markers remain. | | yes |
 | Interactive charts | partial | Bounded aligned server streams; linked iPhone and web distance charts for elevation, pace/GAP, HR, cadence and power; selection highlights the track. | Same | yes |
 | Pace zones (GAP-based, six zones) | missing | Needs GAP. | | yes |
 | Calories | done (device value) | iPhone shows source calories when present; no inferred calorie formula. | | yes |

@@ -8,6 +8,7 @@ final class SkritaUITests: XCTestCase {
         app.launch()
         XCTAssertTrue(app.staticTexts["Fictional demo"].waitForExistence(timeout: 10))
         XCTAssertTrue(app.staticTexts["3 activities"].exists)
+        XCTAssertTrue(app.descendants(matching: .any)["activityCardMap"].firstMatch.waitForExistence(timeout: 10))
         app.staticTexts["Demo ride 5 — synthetic"].tap()
         XCTAssertTrue(app.descendants(matching: .any)["activityHeadline"].waitForExistence(timeout: 10))
         let fullMap = app.buttons["Open full-screen map"]

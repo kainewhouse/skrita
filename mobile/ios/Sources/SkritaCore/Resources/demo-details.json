@@ -2714,6 +2714,15 @@
       "source_format": "gpx",
       "source_summary": {}
     },
+    "lap_stats": {
+      "activity_id": "13d1627a-5c5e-5ba0-aa10-1a7715817e08",
+      "analysis_version": "1.3.0",
+      "laps": [],
+      "metadata_revision": 0,
+      "stream_hash": "synthetic-demo",
+      "version": "1.0.0",
+      "warnings": []
+    },
     "training": {
       "activity_id": "13d1627a-5c5e-5ba0-aa10-1a7715817e08",
       "result": {
@@ -5456,6 +5465,15 @@
       "source_format": "gpx",
       "source_summary": {}
     },
+    "lap_stats": {
+      "activity_id": "1c775187-bfc0-5abd-b53a-ba9915d17400",
+      "analysis_version": "1.3.0",
+      "laps": [],
+      "metadata_revision": 0,
+      "stream_hash": "synthetic-demo",
+      "version": "1.0.0",
+      "warnings": []
+    },
     "training": {
       "activity_id": "1c775187-bfc0-5abd-b53a-ba9915d17400",
       "result": {
@@ -8197,6 +8215,15 @@
       "laps": [],
       "source_format": "gpx",
       "source_summary": {}
+    },
+    "lap_stats": {
+      "activity_id": "4270b0cb-1611-5d19-bc80-b9b4461d6c7b",
+      "analysis_version": "1.3.0",
+      "laps": [],
+      "metadata_revision": 0,
+      "stream_hash": "synthetic-demo",
+      "version": "1.0.0",
+      "warnings": []
     },
     "training": {
       "activity_id": "4270b0cb-1611-5d19-bc80-b9b4461d6c7b",

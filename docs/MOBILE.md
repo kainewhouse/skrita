@@ -91,4 +91,15 @@ The body presents moving-time/pace (or speed), filtered elevation, separate devi
 
 The activity context adds matched-route history (up to 10 recent activities), ranked best efforts, current-definition segment efforts and top-three results from the returned effort rows. Rankings describe the current eligible library, not historical achievements at activity time. Effort collections default to 50 rows each and show truncation counts. Route/segment matching remains provisional. A full-screen MapKit view preserves chart block/null-coordinate breaks and selection. Older servers without chart capability show start/finish markers only; their thinned legacy track lacks continuity metadata.
 
-Still outside this activity-screen stretch: persisted detail cache, weather/device/place extraction, lap GAP and lap sensor summaries, pace/power zones, photos and edit actions. The main navigation redesign remains in ROADMAP. Synthetic `demo-details.json` is generated only by `scripts/export_mobile_fixture.py`, never from a personal server.
+Still outside this activity-screen stretch: persisted detail cache, weather/device/place extraction, pace/power zones, photos and edit actions. The main navigation redesign remains in ROADMAP. Synthetic `demo-details.json` is generated only by `scripts/export_mobile_fixture.py`, never from a personal server.
+
+
+## Activity cards and lap detail — December 9, 2026
+
+The Activities list now renders cards with date/sport, distance, moving time, elevation and pace/speed, plus a non-interactive MapKit track preview. The map is part of the card's navigation target. Track lines follow preview block boundaries; sparse coordinates show markers and missing GPS has an explicit empty state. The list still uses the existing bounded 5,000-summary snapshot; progressive server pagination/search/filters remain in ROADMAP.
+
+Visible cards request `activity_preview` only when advertised. The MainActor preview coordinator limits active requests to three, queued shared tasks to 30, and cached previews to 80. Disappearing cards release waiter references; the last waiter cancels its task. Queue capacity waits are cancellation-aware. Request IDs and connection/preview epochs guard cache insertion and cleanup; successful refresh and connection/demo changes invalidate previews. Preview data is memory-only: an offline cached summary does not guarantee a map. The fictional demo derives previews from bundled chart geometry.
+
+`activity_lap_stats` adds optional versioned lap detail. Expanding a device-lap row shows preserved source totals separately from derived moving time, distance, pace/GAP and sensor means, with coverage and warnings. The backend owns all calculations; missing values stay unknown. Synthetic FIT fixture tests exercise non-empty lap JSON, including measured zero power and shared lap boundaries.
+
+The app now has an opaque 1024-square icon asset in `App/Assets.xcassets`, generated from the provisional dark/green switchback concept described in [icon notes](design/ICON.md). The generated Xcode project names AppIcon explicitly; no signing team is stored in it.

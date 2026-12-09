@@ -19,7 +19,6 @@ struct RootView: View {
             NavigationStack { ConnectionView() }
                 .tabItem { Label("Settings", systemImage: "gearshape") }
         }
-        .tint(.teal)
     }
 }
 
@@ -52,15 +51,7 @@ struct ActivitiesView: View {
                 Section("\(snapshot.library.activities.count) activities") {
                     ForEach(snapshot.library.activities) { activity in
                         NavigationLink { ActivityView(activity: activity) } label: {
-                            VStack(alignment: .leading, spacing: 5) {
-                                Text(activity.name).font(.headline)
-                                Text("\(sportName(activity.sport)) · \(activity.startDate?.formatted(date: .abbreviated, time: .omitted) ?? "Date unavailable")")
-                                    .font(.caption).foregroundStyle(.secondary)
-                                if let metrics = activity.analysis?.metrics {
-                                    Text("\(distance(metrics["distance_m"]?.value)) · \(duration(metrics["elapsed_s"]?.value))")
-                                        .font(.subheadline).monospacedDigit()
-                                } else { Text("Processing pending").font(.caption) }
-                            }.padding(.vertical, 3)
+                            ActivityCard(activity: activity)
                         }
                     }
                 }
@@ -162,7 +153,7 @@ struct ActivityView: View {
             Map(initialPosition: .automatic, interactionModes: [.pan, .zoom]) {
                 if let charts = bundle?.charts {
                     ForEach(Array(trackSections(charts.points).enumerated()), id: \.offset) { _, section in
-                        MapPolyline(coordinates: section).stroke(.orange, lineWidth: 4)
+                        MapPolyline(coordinates: section).stroke(.green, lineWidth: 4)
                     }
                 }
                 if let selectedCoordinate {
@@ -410,7 +401,7 @@ struct ConnectionView: View {
     }
 }
 
-private func sportName(_ sport: String) -> String { sport.replacingOccurrences(of: "_", with: " ").capitalized }
+func sportName(_ sport: String) -> String { sport.replacingOccurrences(of: "_", with: " ").capitalized }
 func distance(_ value: Double?) -> String { value.map { String(format: "%.2f km", $0 / 1000) } ?? "Unknown" }
 func number(_ value: Double?, suffix: String) -> String { value.map { String(format: "%.0f %@", $0, suffix) } ?? "Unknown" }
 func duration(_ value: Double?) -> String {

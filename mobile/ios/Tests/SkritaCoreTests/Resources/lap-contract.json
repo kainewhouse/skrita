@@ -1,0 +1,208 @@
+{
+  "activity_id": "288d2638-9f91-52a5-bf8b-d5730b13294e",
+  "analysis_version": "1.3.0",
+  "laps": [
+    {
+      "metrics": {
+        "active_time_s": {
+          "coverage": null,
+          "details": {},
+          "method": "timer_events_union",
+          "unit": "s",
+          "value": 10.0
+        },
+        "average_cadence_rpm": {
+          "coverage": 1.0,
+          "details": {
+            "coverage_basis": "timer_events_union",
+            "pause_locations_known": true,
+            "valid_seconds": 10.0
+          },
+          "method": "left_hold_valid_timer_intervals",
+          "unit": "rpm",
+          "value": 80.0
+        },
+        "average_gap_pace_s_per_km": {
+          "coverage": 1.0,
+          "details": {
+            "equivalent_flat_distance_m": 50.0,
+            "valid_moving_s": 10.0,
+            "walking_approximation": false
+          },
+          "method": "full_activity_minetti_2002_running_cost",
+          "unit": "s/km",
+          "value": 200.0
+        },
+        "average_heart_rate_bpm": {
+          "coverage": 1.0,
+          "details": {
+            "coverage_basis": "timer_events_union",
+            "pause_locations_known": true,
+            "valid_seconds": 10.0
+          },
+          "method": "left_hold_valid_timer_intervals",
+          "unit": "bpm",
+          "value": 140.0
+        },
+        "average_moving_pace_s_per_km": {
+          "coverage": 1.0,
+          "details": {},
+          "method": "moving_over_timer_active_distance",
+          "unit": "s/km",
+          "value": 200.0
+        },
+        "average_power_w": {
+          "coverage": 1.0,
+          "details": {
+            "coverage_basis": "timer_events_union",
+            "pause_locations_known": true,
+            "valid_seconds": 10.0
+          },
+          "method": "left_hold_valid_timer_intervals",
+          "unit": "W",
+          "value": 0.0
+        },
+        "distance_m": {
+          "coverage": 1.0,
+          "details": {
+            "bridged_distance_m": 0.0,
+            "coverage_basis": "timer_events_union",
+            "valid_seconds": 10.0
+          },
+          "method": "accepted_distance_edges_timer_clipped",
+          "unit": "m",
+          "value": 50.0
+        },
+        "elapsed_s": {
+          "coverage": null,
+          "details": {},
+          "method": "lap_wall_clock_bounds",
+          "unit": "s",
+          "value": 10.0
+        },
+        "moving_time_s": {
+          "coverage": 1.0,
+          "details": {
+            "coverage_basis": "timer_events_union",
+            "valid_seconds": 10.0
+          },
+          "method": "full_activity_centred_10s_speed_5s_stop_timer_clipped",
+          "unit": "s",
+          "value": 10.0
+        }
+      },
+      "ordinal": 1,
+      "source": {
+        "distance_m": 50.0,
+        "elapsed_s": 10.0,
+        "end": "2026-02-01T12:00:10Z",
+        "start": "2026-02-01T12:00:00Z",
+        "timer_s": 10.0
+      },
+      "warnings": []
+    },
+    {
+      "metrics": {
+        "active_time_s": {
+          "coverage": null,
+          "details": {},
+          "method": "timer_events_union",
+          "unit": "s",
+          "value": 10.0
+        },
+        "average_cadence_rpm": {
+          "coverage": 1.0,
+          "details": {
+            "coverage_basis": "timer_events_union",
+            "pause_locations_known": true,
+            "valid_seconds": 10.0
+          },
+          "method": "left_hold_valid_timer_intervals",
+          "unit": "rpm",
+          "value": 80.0
+        },
+        "average_gap_pace_s_per_km": {
+          "coverage": 1.0,
+          "details": {
+            "equivalent_flat_distance_m": 50.0,
+            "valid_moving_s": 10.0,
+            "walking_approximation": false
+          },
+          "method": "full_activity_minetti_2002_running_cost",
+          "unit": "s/km",
+          "value": 200.0
+        },
+        "average_heart_rate_bpm": {
+          "coverage": 1.0,
+          "details": {
+            "coverage_basis": "timer_events_union",
+            "pause_locations_known": true,
+            "valid_seconds": 10.0
+          },
+          "method": "left_hold_valid_timer_intervals",
+          "unit": "bpm",
+          "value": 140.0
+        },
+        "average_moving_pace_s_per_km": {
+          "coverage": 1.0,
+          "details": {},
+          "method": "moving_over_timer_active_distance",
+          "unit": "s/km",
+          "value": 200.0
+        },
+        "average_power_w": {
+          "coverage": 1.0,
+          "details": {
+            "coverage_basis": "timer_events_union",
+            "pause_locations_known": true,
+            "valid_seconds": 10.0
+          },
+          "method": "left_hold_valid_timer_intervals",
+          "unit": "W",
+          "value": 0.0
+        },
+        "distance_m": {
+          "coverage": 1.0,
+          "details": {
+            "bridged_distance_m": 0.0,
+            "coverage_basis": "timer_events_union",
+            "valid_seconds": 10.0
+          },
+          "method": "accepted_distance_edges_timer_clipped",
+          "unit": "m",
+          "value": 50.0
+        },
+        "elapsed_s": {
+          "coverage": null,
+          "details": {},
+          "method": "lap_wall_clock_bounds",
+          "unit": "s",
+          "value": 10.0
+        },
+        "moving_time_s": {
+          "coverage": 1.0,
+          "details": {
+            "coverage_basis": "timer_events_union",
+            "valid_seconds": 10.0
+          },
+          "method": "full_activity_centred_10s_speed_5s_stop_timer_clipped",
+          "unit": "s",
+          "value": 10.0
+        }
+      },
+      "ordinal": 2,
+      "source": {
+        "distance_m": 50.0,
+        "elapsed_s": 10.0,
+        "end": "2026-02-01T12:00:20Z",
+        "start": "2026-02-01T12:00:10Z",
+        "timer_s": 10.0
+      },
+      "warnings": []
+    }
+  ],
+  "metadata_revision": 0,
+  "stream_hash": "synthetic-demo",
+  "version": "1.0.0",
+  "warnings": []
+}

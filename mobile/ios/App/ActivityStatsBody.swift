@@ -35,7 +35,7 @@ struct ActivityStatsBody: View {
                 LabeledContent("Device elevation gain", value: number(analysis.metrics["device_ascent_m"]?.value, suffix: "m"))
                 LabeledContent("Elevation loss", value: number(analysis.metrics["elevation_loss_m"]?.value, suffix: "m"))
                 ForEach(["moving_time_s", "elevation_gain_m", "average_gap_pace_s_per_km"], id: \.self) { key in
-                    if let coverage = analysis.metrics[key]?.coverage, coverage < 0.99 {
+                    if (key != "average_gap_pace_s_per_km" || foot), let coverage = analysis.metrics[key]?.coverage, coverage < 0.99 {
                         Text("\(key == "moving_time_s" ? "Moving time" : key == "elevation_gain_m" ? "Elevation" : "GAP"): \(Int(coverage * 100))% data coverage")
                             .font(.caption).foregroundStyle(.secondary)
                     }
@@ -87,9 +87,28 @@ struct ActivityStatsBody: View {
             if let laps = bundle?.detail.laps, !laps.isEmpty {
                 Section("Device laps") {
                     ForEach(Array(laps.enumerated()), id: \.offset) { index, lap in
-                        LabeledContent("Lap \(index + 1)", value: "\(distance(lap.distanceM)) · \(duration(lap.timerS ?? lap.elapsedS))")
+                        DisclosureGroup("Lap \(index + 1) · \(distance(lap.distanceM)) · \(duration(lap.timerS ?? lap.elapsedS))") {
+                            LabeledContent("Device distance", value: distance(lap.distanceM))
+                            LabeledContent("Device timer", value: duration(lap.timerS))
+                            LabeledContent("Device elapsed", value: duration(lap.elapsedS))
+                            if let row = bundle?.lapStats?.laps.first(where: { $0.ordinal == index + 1 }) {
+                                LabeledContent("Recorded moving time", value: duration(row.metrics["moving_time_s"]?.value))
+                                LabeledContent("Recorded distance", value: distance(row.metrics["distance_m"]?.value))
+                                LabeledContent("Moving pace", value: pace(row.metrics["average_moving_pace_s_per_km"]?.value))
+                                if foot { LabeledContent("Minetti GAP", value: pace(row.metrics["average_gap_pace_s_per_km"]?.value)) }
+                                ForEach(["average_heart_rate_bpm", "average_cadence_rpm", "average_power_w"], id: \.self) { key in
+                                    let label = key == "average_heart_rate_bpm" ? "Heart rate" : key == "average_cadence_rpm" ? "Cadence" : "Power"
+                                    let metric = row.metrics[key]
+                                    LabeledContent(label, value: number(metric?.value, suffix: metric?.unit ?? ""))
+                                    if let coverage = metric?.coverage, coverage < 0.99 {
+                                        Text("\(label): \(Int(coverage * 100))% recorded coverage").font(.caption).foregroundStyle(.secondary)
+                                    }
+                                }
+                                ForEach(row.warnings, id: \.self) { Text($0.replacingOccurrences(of: "_", with: " ")).font(.caption) }
+                            } else { Text("Derived lap statistics unavailable on this server.").font(.caption) }
+                        }
                     }
-                    Text("Original device distance and timer/elapsed totals. Lap GAP and sensor summaries are not yet calculated.")
+                    Text("Device totals stay unchanged. Derived values use the recorded portion of each lap; missing data is not extrapolated. GAP uses the independent Minetti estimate.")
                         .font(.caption).foregroundStyle(.secondary)
                 }
             }

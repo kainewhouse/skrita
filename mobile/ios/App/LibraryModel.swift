@@ -15,6 +15,110 @@ final class LibraryModel: ObservableObject {
     private var generation = UUID()
     private let cache: SnapshotStore
     private var started = false
+    @Published private(set) var previewEpoch = UUID()
+    private var previewCache: [String: ActivityPreview] = [:]
+    private var previewOrder: [String] = []
+    private struct PreviewWork {
+        let id: UUID
+        let task: Task<ActivityPreview?, Never>
+        var waiters: Set<UUID>
+    }
+    private var previewTasks: [String: PreviewWork] = [:]
+    private var activePreviewRequests = 0
+
+    private func clearPreviews() {
+        previewEpoch = UUID()
+        for work in previewTasks.values { work.task.cancel() }
+        previewTasks.removeAll(); previewCache.removeAll(); previewOrder.removeAll()
+    }
+
+    // Only visible cards request previews. A small bounded queue avoids a burst while scrolling.
+    func preview(_ activity: ActivitySummary) async -> ActivityPreview? {
+        let epoch = previewEpoch
+        // The caller waits for capacity instead of treating a busy queue as an offline server.
+        // This wait belongs to the card's task, so scrolling it away cancels promptly.
+        while !Task.isCancelled, previewEpoch == epoch {
+            if let cached = previewCache[activity.id] {
+                previewOrder.removeAll { $0 == activity.id }; previewOrder.append(activity.id)
+                return cached
+            }
+            if let work = previewTasks[activity.id] {
+                return await waitForPreview(work, activityId: activity.id)
+            }
+            if previewTasks.count < 30 { break }
+            do { try await Task.sleep(nanoseconds: 50_000_000) } catch { return nil }
+        }
+        guard !Task.isCancelled, previewEpoch == epoch else { return nil }
+        let workId = UUID()
+        let task = Task { @MainActor [weak self] () -> ActivityPreview? in
+            guard let self else { return nil }
+            while self.activePreviewRequests >= 3 {
+                do { try await Task.sleep(nanoseconds: 50_000_000) } catch { return nil }
+            }
+            guard !Task.isCancelled, self.previewEpoch == epoch else { return nil }
+            self.activePreviewRequests += 1
+            defer { self.activePreviewRequests -= 1 }
+            do {
+                let result: ActivityPreview
+                if self.isDemo {
+                    let charts = try APIJSON.demoActivity(activity.id).charts
+                    var block = -1
+                    var prior: Int?
+                    var points: [ActivityPreview.Point] = []
+                    for point in charts?.points ?? [] {
+                        guard let lat = point.latitude, let lon = point.longitude else { prior = nil; continue }
+                        if prior != point.block { block += 1 }
+                        prior = point.block
+                        points.append(.init(sampleIndex: point.sampleIndex, block: block, latitude: lat, longitude: lon))
+                    }
+                    if points.count > 256 {
+                        points = (0..<256).map { points[$0 * (points.count - 1) / 255] }
+                    }
+                    result = ActivityPreview(activityId: activity.id, previewVersion: "demo", streamHash: "demo", metadataRevision: 0,
+                                             totalSamples: charts?.totalSamples ?? 0, points: points, truncated: false)
+                } else {
+                    guard self.snapshot?.library.capabilities.features.contains("activity_preview") == true,
+                          let client = self.client else { return nil }
+                    result = try await client.activityPreview(activity.id)
+                }
+                guard !Task.isCancelled, self.previewEpoch == epoch,
+                      self.previewTasks[activity.id]?.id == workId, result.activityId == activity.id else { return nil }
+                self.previewCache[activity.id] = result
+                self.previewOrder.removeAll { $0 == activity.id }; self.previewOrder.append(activity.id)
+                if self.previewOrder.count > 80 { self.previewCache.removeValue(forKey: self.previewOrder.removeFirst()) }
+                return result
+            } catch { return nil }
+        }
+        let work = PreviewWork(id: workId, task: task, waiters: [])
+        previewTasks[activity.id] = work
+        return await waitForPreview(work, activityId: activity.id)
+    }
+
+    private func waitForPreview(_ work: PreviewWork, activityId: String) async -> ActivityPreview? {
+        let waiter = UUID()
+        guard previewTasks[activityId]?.id == work.id else { return nil }
+        previewTasks[activityId]?.waiters.insert(waiter)
+        let result = await withTaskCancellationHandler {
+            await work.task.value
+        } onCancel: {
+            Task { @MainActor [weak self] in
+                self?.releasePreviewWaiter(waiter, activityId: activityId, workId: work.id)
+            }
+        }
+        releasePreviewWaiter(waiter, activityId: activityId, workId: work.id)
+        return Task.isCancelled ? nil : result
+    }
+
+    private func releasePreviewWaiter(_ waiter: UUID, activityId: String, workId: UUID) {
+        guard var work = previewTasks[activityId], work.id == workId,
+              work.waiters.remove(waiter) != nil else { return }
+        if work.waiters.isEmpty {
+            previewTasks.removeValue(forKey: activityId)
+            work.task.cancel()
+        } else {
+            previewTasks[activityId] = work
+        }
+    }
 
     init() {
         let root = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
@@ -65,6 +169,7 @@ final class LibraryModel: ObservableObject {
     func connect(url: String, token: String) async {
         let current = UUID()
         generation = current
+        clearPreviews()
         isRefreshing = true
         error = nil
         defer { if generation == current { isRefreshing = false } }
@@ -83,6 +188,7 @@ final class LibraryModel: ObservableObject {
             client = candidate
             repository = LibraryRepository(client: candidate, cache: cache)
             snapshot = result
+            clearPreviews()
             isDemo = false
             message = "Connected"
         } catch { if generation == current { self.error = friendly(error) } }
@@ -98,6 +204,7 @@ final class LibraryModel: ObservableObject {
             let result = try await repository.refresh()
             guard generation == current else { return }
             snapshot = result
+            clearPreviews()
             message = "Connected"
         } catch {
             guard generation == current else { return }
@@ -107,7 +214,9 @@ final class LibraryModel: ObservableObject {
     }
 
     func useDemo() async {
-        generation = UUID()
+        let current = UUID()
+        generation = current
+        clearPreviews()
         isRefreshing = false
         repository = nil
         client = nil
@@ -115,10 +224,16 @@ final class LibraryModel: ObservableObject {
         do {
             try KeychainStore.clear()
             try await cache.clear()
+            guard generation == current else { return }
             UserDefaults.standard.removeObject(forKey: "libraryEndpoint")
             endpoint = ""
             loadDemo()
-        } catch { self.error = friendly(error) }
+            clearPreviews()
+        } catch {
+            guard generation == current else { return }
+            clearPreviews()
+            self.error = friendly(error)
+        }
     }
 
     private func loadDemo() {
@@ -140,8 +255,9 @@ final class LibraryModel: ObservableObject {
         let charts = features.contains("activity_charts") ? try await client.activityCharts(activity.id) : nil
         let training = features.contains("hr_zone_load") ? try await client.activityTraining(activity.id) : nil
         let context = features.contains("activity_context") ? try await client.activityContext(activity.id) : nil
+        let lapStats = features.contains("activity_lap_stats") ? try await client.activityLapStats(activity.id) : nil
         guard generation == current else { throw APIError.cancelled }
-        return ActivityBundle(detail: detail, charts: charts, training: training, context: context)
+        return ActivityBundle(detail: detail, charts: charts, training: training, context: context, lapStats: lapStats)
     }
 
     func track(_ activity: ActivitySummary) async throws -> [TrackCoordinate] {

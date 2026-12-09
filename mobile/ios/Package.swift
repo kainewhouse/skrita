@@ -7,7 +7,7 @@ let package = Package(
     products: [.library(name: "SkritaCore", targets: ["SkritaCore"])],
     targets: [
         .target(name: "SkritaCore", resources: [.process("Resources")]),
-        .testTarget(name: "SkritaCoreTests", dependencies: ["SkritaCore"])
+        .testTarget(name: "SkritaCoreTests", dependencies: ["SkritaCore"], resources: [.process("Resources")])
     ],
     swiftLanguageModes: [.v5]
 )

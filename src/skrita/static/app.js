@@ -55,7 +55,18 @@ function splitSection(splits) {
   function render() { const rows=splits[select.value] || []; content.replaceChildren(rows.length ? table(["Split","Distance","Moving pace","Minetti GAP","Elevation change","Heart rate"],rows.map(s=>[`${s.ordinal}${s.partial ? "*" : ""}`,quantity(s.distance_m,"km",.001),pace(s.moving_pace_s_per_km,select.value==="mile"),pace(s.gap_pace_s_per_km,select.value==="mile"),quantity(s.elevation_change_m,"m"),quantity(s.average_heart_rate_bpm,"bpm")])) : el("p","No splits available.","empty")); }
   select.addEventListener("change",render); render(); section.append(select,content,el("p","Splits restart after recording gaps or timer pauses. * marks a partial split.","muted")); return section;
 }
-function lapSection(laps) { const section=detailSection("Device laps"); section.append(table(["Lap","Distance","Timer","Elapsed"],laps.map((lap,i)=>[String(i+1),quantity(lap.distance_m,"km",.001),duration(lap.timer_s),duration(lap.elapsed_s)])),el("p","Original device totals; lap GAP and sensor summaries are not calculated.","muted")); return section; }
+function lapSection(laps, lapStats, supportsLapStats) {
+  const section=detailSection("Device laps");
+  section.append(el("p","Original device totals", "muted"),table(["Lap","Distance","Timer","Elapsed"],laps.map((lap,i)=>[String(i+1),quantity(lap.distance_m,"km",.001),duration(lap.timer_s),duration(lap.elapsed_s)])));
+  if (lapStats) {
+    const value=(lap,key,format)=>{ const m=lap.metrics?.[key]; return `${format(m?.value)}${m?.coverage != null ? ` (${Math.round(m.coverage*100)}% coverage)` : ""}`; };
+    if (lapStats.laps?.length) section.append(el("h4","Calculated lap statistics"),table(["Lap","Distance","Moving time","Moving pace","Minetti GAP","Heart rate","Cadence","Power"],lapStats.laps.map(lap=>[String(lap.ordinal),value(lap,"distance_m",v=>quantity(v,"km",.001)),value(lap,"moving_time_s",duration),value(lap,"average_moving_pace_s_per_km",pace),value(lap,"average_gap_pace_s_per_km",pace),value(lap,"average_heart_rate_bpm",v=>quantity(v,"bpm")),value(lap,"average_cadence_rpm",v=>quantity(v,"rpm")),value(lap,"average_power_w",v=>quantity(v,"W"))])));
+    for (const warning of lapStats.warnings || []) section.append(el("p",warning.replaceAll("_"," "),"muted"));
+    for (const lap of lapStats.laps || []) for (const warning of lap.warnings || []) section.append(el("p",`Lap ${lap.ordinal}: ${warning.replaceAll("_"," ")}`,"muted"));
+    section.append(el("p","Calculated values use recorded samples and can differ from device totals. Minetti GAP is an independent estimate.","muted"));
+  } else if (supportsLapStats) section.append(el("p","Calculated lap statistics are unavailable.","muted"));
+  return section;
+}
 function trainingSection(training) {
   const section=detailSection("Heart-rate zones"), result=training?.result;
   if (!result) { section.append(el("p","Training calculation pending or unavailable.","muted")); return section; }
@@ -113,14 +124,14 @@ async function openActivity(id) {
   try {
     const [activity,stream,caps]=await Promise.all([api(`/api/activities/${encoded}`),api(`/api/activities/${encoded}/stream?limit=10000`),api("/api/capabilities").catch(()=>({features:[]}))]);
     if (request!==state.detailRequest) return;
-    const features=caps.features || [], [charts,training,context]=await Promise.all([optional("activity_charts",`/api/activities/${encoded}/charts?axis=distance&max_points=2000`,features),optional("hr_zone_load",`/api/activities/${encoded}/training`,features),optional("activity_context",`/api/activities/${encoded}/context?limit=50`,features)]);
+    const features=caps.features || [], [charts,training,context,lapStats]=await Promise.all([optional("activity_charts",`/api/activities/${encoded}/charts?axis=distance&max_points=2000`,features),optional("hr_zone_load",`/api/activities/${encoded}/training`,features),optional("activity_context",`/api/activities/${encoded}/context?limit=50`,features),optional("activity_lap_stats",`/api/activities/${encoded}/lap-stats`,features)]);
     if (request!==state.detailRequest) return;
     const track=trackOutline(charts ? charts.points : stream.samples, Boolean(charts)), exports=el("p"); exports.append(exportMenu(id,activity.name));
     const trackLabel=charts ? `Track outline · ${charts.points.length.toLocaleString()} sampled points across the activity. No map tiles requested.` : `Track outline · showing the first ${stream.samples.length.toLocaleString()} of ${stream.total.toLocaleString()} original samples. No map tiles requested.`;
     detail.replaceChildren(el("h2",activity.name),el("p",`${activity.sport} · ${activity.start ? new Date(activity.start).toLocaleString() : "Unknown date"}`,"muted"),exports,track,el("p",trackLabel,"muted"),detailStats(activity));
     if (activity.analysis?.splits) detail.append(splitSection(activity.analysis.splits));
     if (charts) { const chart=chartSection(charts,track); if (chart) detail.append(chart); }
-    if (activity.laps?.length) detail.append(lapSection(activity.laps));
+    if (activity.laps?.length) detail.append(lapSection(activity.laps,lapStats,features.includes("activity_lap_stats")));
     if (features.includes("hr_zone_load")) detail.append(trainingSection(training));
     if (context) detail.append(contextSection(context)); else if (features.includes("activity_context")) { const section=detailSection("Routes and efforts");section.append(el("p","Context is temporarily unavailable.","muted"));detail.append(section); }
     if (activity.analysis?.warnings?.length) detail.append(el("p",`Quality notes: ${activity.analysis.warnings.join(", ")}`,"muted"));

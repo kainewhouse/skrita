@@ -108,3 +108,14 @@ The planned field names above are retained. The heading keeps its old anchor for
 ## Not implemented
 
 Sport-specific HR profiles, power/pace zones, power load, population comparisons and race predictions. Library-wide dated HRR zones, zone load and fitness/fatigue/form are implemented as described above. Canonical samples, laps, timer intervals, result provenance, and versioned jobs provide extension points for these features.
+
+
+## Derived device-lap statistics (lap method 1.0.0)
+
+`lap_stats.py` returns derived values alongside each unchanged canonical device lap. Explicit source start and end are required: missing, reversed or zero-width bounds keep the source lap and return null derived values. Shared endpoints have zero exposure; positive overlaps are flagged and are not silently reassigned, so overlapping laps must not be summed. Out-of-activity bounds are also flagged.
+
+Full-activity accepted distance edges, timer union, filtered altitude, centred motion decisions and Minetti grades are prepared once using analysis 1.3.0 helpers. Lap windows fractionally clip these intervals rather than rerunning smoothing or stop detection at every boundary. Derived lap distance includes only timer-active accepted distance; this differs from the whole-activity headline's distance basis when travel occurs during pauses. Long measured-odometer bridges may contribute distance/movement with an explicit warning, but never sensor exposure or GAP. Moving pace uses recorded moving duration / accepted timer-active lap distance; GAP uses the same moving grade-supported equivalent-flat-distance method and is null for non-foot sports.
+
+HR/cadence/power means integrate left-held valid sensor intervals independently of GPS. Zero HR is absent; measured zero cadence/power is valid. No exposure yields null, never invented zero. Coverage uses exact event-active time when known, otherwise the explicit lap wall-clock span. A source lap timer total is preserved and labelled but cannot locate pauses; unknown pause locations are warned, observed means are not extrapolated. Known fully paused windows may produce zero derived movement/distance.
+
+This is an on-demand calculation with its own version and the underlying analysis version; no stored personal records or original lap totals are replaced, and no library rebuild/migration is required. Typical consecutive laps visit intersecting prepared intervals using binary search; entirely overlapping source windows can still require samples × laps work. Full canonical streams remain subject to the existing memory caps.

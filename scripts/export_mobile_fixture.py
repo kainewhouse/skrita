@@ -2,6 +2,7 @@
 
 import json
 import tempfile
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from uuid import UUID, uuid5
 
@@ -10,6 +11,54 @@ from fastapi.testclient import TestClient
 from skrita.api import create_app
 from skrita.config import Settings
 from skrita.demo import seed
+from skrita.worker import Worker
+
+
+def lap_recording():
+    """A separate fictional FIT contract fixture with two actual source laps."""
+    from garmin_fit_sdk import Encoder, Profile
+
+    encoder = Encoder()
+    start = datetime(2026, 2, 1, 12, tzinfo=UTC)
+
+    def write(kind, **values):
+        encoder.on_mesg(Profile["mesg_num"][kind], values)
+
+    write("FILE_ID", type="activity", manufacturer="development", product=1, time_created=start)
+    write("EVENT", timestamp=start, event="timer", event_type="start")
+    for second in range(21):
+        write(
+            "RECORD",
+            timestamp=start + timedelta(seconds=second),
+            distance=second * 5,
+            altitude=100,
+            heart_rate=140,
+            cadence=80,
+            power=0,
+        )
+    for second in (10, 20):
+        write(
+            "LAP",
+            start_time=start + timedelta(seconds=second - 10),
+            timestamp=start + timedelta(seconds=second),
+            total_elapsed_time=10,
+            total_timer_time=10,
+            total_distance=50,
+        )
+    end = start + timedelta(seconds=20)
+    write("EVENT", timestamp=end, event="timer", event_type="stop_all")
+    write(
+        "SESSION",
+        start_time=start,
+        timestamp=end,
+        sport="running",
+        total_elapsed_time=20,
+        total_timer_time=20,
+        total_distance=100,
+        first_lap_index=0,
+        num_laps=2,
+    )
+    return bytes(encoder.close())
 
 
 def main():
@@ -29,12 +78,21 @@ def main():
                     ).json(),
                     "training": client.get(f"/api/activities/{activity['id']}/training").json(),
                     "context": client.get(f"/api/activities/{activity['id']}/context").json(),
+                    "lap_stats": client.get(f"/api/activities/{activity['id']}/lap-stats").json(),
                 }
                 for activity in wire["activities"]
             }
             wire["training"] = client.get(
                 "/api/training/series?start=2026-01-01&end=2026-02-15"
             ).json()
+            # Keep the three-activity app demo stable; this additional contract
+            # recording is used only for typed lap tests, not the demo library.
+            app.state.library.submit(lap_recording(), "fictional-lap-contract.fit")
+            Worker(app.state.library).drain()
+            lap_id = next(
+                a["id"] for a in app.state.library.list_activities() if a["id"] not in details
+            )
+            lap_contract = client.get(f"/api/activities/{lap_id}/lap-stats").json()
         wire["capabilities"]["library_id"] = "synthetic-demo"
         segment_id = "8d7348de-23f6-5689-a5a1-300b87be7178"
         wire["segments"][0]["id"] = segment_id
@@ -66,9 +124,14 @@ def main():
                 if k not in {"stream_hash", "metadata_revision"}
             }
             bundle["training"].pop("input", None)
+            bundle["lap_stats"]["stream_hash"] = "synthetic-demo"
         path.with_name("demo-details.json").write_text(
             json.dumps(details, indent=2, sort_keys=True) + "\n"
         )
+        lap_contract["stream_hash"] = "synthetic-demo"
+        lap_path = path.parents[3] / "Tests/SkritaCoreTests/Resources/lap-contract.json"
+        lap_path.parent.mkdir(parents=True, exist_ok=True)
+        lap_path.write_text(json.dumps(lap_contract, indent=2, sort_keys=True) + "\n")
         print(f"Wrote synthetic mobile fixtures: {path.parent}")
 
 

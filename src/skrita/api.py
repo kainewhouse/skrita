@@ -13,9 +13,11 @@ from starlette.middleware.trustedhost import TrustedHostMiddleware
 from skrita import __version__
 from skrita import export as track_export
 from skrita.activity_context import activity_context
+from skrita.activity_preview import activity_preview
 from skrita.activity_stats import chart_stream
 from skrita.config import Settings
 from skrita.jobs import Queue
+from skrita.lap_stats import lap_stats
 from skrita.library import Library
 from skrita.metadata import SPORTS, ConflictError, MetadataPatch, effective_activity
 from skrita.training import TrainingSettingsInput
@@ -159,6 +161,8 @@ def create_app(settings: Settings | None = None, garmin_sync=None) -> FastAPI:
                 "activity_stats",
                 "activity_charts",
                 "activity_context",
+                "activity_preview",
+                "activity_lap_stats",
                 *(["garmin_sync_now"] if garmin_sync is not None else []),
             ],
             "supported_formats": ["fit", "gpx", "tcx"],
@@ -268,6 +272,25 @@ def create_app(settings: Settings | None = None, garmin_sync=None) -> FastAPI:
     @app.get("/api/activities/{id_}/context")
     def context(id_: str, limit: int = Query(50, ge=1, le=200)):
         return activity_context(library.db, id_, limit)
+
+    @app.get("/api/activities/{id_}/preview")
+    def preview(id_: str, max_points: int = Query(256, ge=2, le=512)):
+        row, canonical = library.activity(id_)
+        return {
+            **activity_preview(id_, canonical.samples, max_points),
+            "stream_hash": row["stream_hash"],
+            "metadata_revision": row["metadata_revision"],
+        }
+
+    @app.get("/api/activities/{id_}/lap-stats")
+    def lap_statistics(id_: str):
+        row, canonical = library.activity(id_)
+        return {
+            **lap_stats(effective_activity(canonical, row)),
+            "activity_id": id_,
+            "stream_hash": row["stream_hash"],
+            "metadata_revision": row["metadata_revision"],
+        }
 
     @app.get("/api/activities/{id_}/charts")
     def charts(

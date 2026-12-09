@@ -136,6 +136,15 @@ public struct APIClient: Sendable {
         return try await request("api/activities/\(id)/charts", query: [URLQueryItem(name: "axis", value: axis), URLQueryItem(name: "max_points", value: String(maxPoints))])
     }
 
+    public func activityPreview(_ id: String, maxPoints: Int = 256) async throws -> ActivityPreview {
+        guard (2...512).contains(maxPoints) else { throw APIError.invalidResponse }
+        return try await request("api/activities/\(id)/preview", query: [URLQueryItem(name: "max_points", value: String(maxPoints))])
+    }
+
+    public func activityLapStats(_ id: String) async throws -> ActivityLapStats {
+        try await request("api/activities/\(id)/lap-stats")
+    }
+
     public func activityContext(_ id: String, limit: Int = 50) async throws -> ActivityContext {
         guard (1...200).contains(limit) else { throw APIError.invalidResponse }
         return try await request("api/activities/\(id)/context", query: [URLQueryItem(name: "limit", value: String(limit))])

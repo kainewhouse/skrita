@@ -309,8 +309,37 @@ public struct ActivityBundle: Codable, Sendable {
     public let charts: ActivityCharts?
     public let training: ActivityTraining?
     public let context: ActivityContext?
+    public let lapStats: ActivityLapStats?
 
-    public init(detail: ActivityDetail, charts: ActivityCharts?, training: ActivityTraining?, context: ActivityContext? = nil) {
+    public init(detail: ActivityDetail, charts: ActivityCharts?, training: ActivityTraining?, context: ActivityContext? = nil, lapStats: ActivityLapStats? = nil) {
         self.detail = detail; self.charts = charts; self.training = training; self.context = context
+        self.lapStats = lapStats
+    }
+}
+
+public struct ActivityPreview: Codable, Sendable {
+    public struct Point: Codable, Identifiable, Sendable {
+        public var id: Int { sampleIndex }
+        public let sampleIndex: Int
+        public let block: Int
+        public let latitude: Double
+        public let longitude: Double
+        public init(sampleIndex: Int, block: Int, latitude: Double, longitude: Double) {
+            self.sampleIndex = sampleIndex; self.block = block
+            self.latitude = latitude; self.longitude = longitude
+        }
+    }
+    public let activityId: String
+    public let previewVersion: String
+    public let streamHash: String
+    public let metadataRevision: Int
+    public let totalSamples: Int
+    public let points: [Point]
+    public let truncated: Bool
+    public init(activityId: String, previewVersion: String, streamHash: String, metadataRevision: Int,
+                totalSamples: Int, points: [Point], truncated: Bool) {
+        self.activityId = activityId; self.previewVersion = previewVersion; self.streamHash = streamHash
+        self.metadataRevision = metadataRevision; self.totalSamples = totalSamples
+        self.points = points; self.truncated = truncated
     }
 }
