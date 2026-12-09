@@ -71,7 +71,7 @@ The matcher rejects synthetic reverse traversals, shortcuts, long gaps, incomple
 
 **Per-activity heart-rate load** (`hr_zone_load`, version 1.0.0). Sum of minutes in each zone multiplied by a zone weight. Confirmed configurable default: 1, 2, 3, 4, 5 for zones 1–5. Activities with heart-rate coverage below 50% produce no load and an `insufficient_hr_coverage` warning; they are never treated as zero.
 
-**Optional power load** (rides with power). A separate series using weighted power and dated FTP history, never mixed into the heart-rate series. *Open:* whether this is needed ([roadmap item 10](ROADMAP.md)).
+**Optional power load** (rides with power). A separate series using weighted power and dated FTP history, never mixed into the heart-rate series. *Open:* whether this is needed ([roadmap item 13](ROADMAP.md)).
 
 **Daily series.** One value per local calendar day in the reporting timezone: the sum of that day's activity loads. A day with no activities is a known rest day only after the first imported activity. A day containing an activity without usable load is marked `incomplete`, not zero.
 

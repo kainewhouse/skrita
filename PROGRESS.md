@@ -129,3 +129,10 @@ Use docs/ROADMAP.md for priority. Real-history import/accuracy, Garmin live sync
 - **Data:** parser 1.1.0 / analysis 1.2.0 were committed (`cc939dc`); `reparse --all` was started on `data/personal` after the service restarted on the new code; afterwards rerun `garmin compare` on the live library.
 - Versions now: parser **1.1.0**, analysis **1.2.0**, matching **1.3.0**, training **1.0.0**; migrations **001–009**.
 - Verification: 102 Python tests, Ruff clean, Swift core tests, simulator build succeeded.
+
+### Checkpoint — Strava walkthrough and UI plan (2026-12-08)
+
+- Walked the owner's Strava iPhone app (iPhone Mirroring) and website (owner's Chrome session). **Strava opens a share sheet whenever it detects a screenshot on an activity screen**, which made app automation of activity pages impractical; the website covered those. Social features are out of scope by the owner's decision.
+- New [docs/UI_SPEC.md](docs/UI_SPEC.md): screen-by-screen spec for Home stat cards, Activities list, Activity detail (map/photo carousel header, ⋯ menu with Export track in GPX/TCX/original/KML/GeoJSON/CSV), Training log/calendar, stats summary. PARITY.md “Used” column filled. ROADMAP reordered (items 5–11 are the UI path; item 6 moving time/splits/GAP is the prerequisite).
+- Owner context learned: sports mainly trail running, cycling (with power), backcountry skiing; Garmin fēnix 7x; Strava holds about 16% more activities than Garmin Connect (open question in ROADMAP).
+- Skrita installed on the owner's iPhone (see ROADMAP item 16).

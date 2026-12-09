@@ -10,19 +10,25 @@ Status values: **next**, **in progress**, **blocked** (with the blocker), **done
 | 2 | Automatic Garmin sync and history backfill | done | Personal API key in Keychain, `skrita garmin connect`, 15-minute polling plus **Sync now** (web button, iPhone button, `POST /api/garmin/sync`), full-history backfill (FIT, plus TCX/GPX for old uploads). Runs at login (`skrita service install`), warns 14 days before the recorded key expiry (`garmin key-expiry`). See [GARMIN.md](GARMIN.md). Remaining: Gate 1 latency — `garmin status` reports `newest_activity_end_to_stored_minutes` after the next routinely synced activity; record it in VALIDATION.md. |
 | 3 | Compare imported values with Garmin's own summaries | in progress | `skrita garmin compare` exists; Garmin summaries are stored per activity. Parser 1.1.0 / analysis 1.2.0 fixed elapsed (0.5% → 96% within 2 s) and gap distance; results in [VALIDATION.md](VALIDATION.md). Remaining: rerun on the full reparsed library once backfill finishes; decide alpine-skiing elapsed/timer policy (wall-clock vs device run time). |
 | 4 | Training load and fitness/fatigue/form | done | Method in [ALGORITHMS.md § Training load and fitness](ALGORITHMS.md#training-load-and-fitness-proposed). User confirmed configurable HRR zones, weights 1–5 and 42-/7-day averages on 2026-12-06. Dated settings, versioned jobs/results, daily trends, API/CLI and provisional iPhone chart are implemented and tested synthetically. [TRAINING.md](TRAINING.md) documents inputs; real-device calibration remains with items 2–3. Native settings editing and sport-specific HR profiles remain refinements. |
-| 5 | Strava parity checklist from the user's profile | next, needs the user | Fill [PARITY.md](PARITY.md) with every stat the user's Strava profile shows, then reorder this roadmap by what they use most. |
-| 6 | Moving time, distance splits, elevation filtering | next | Spec P0 items not yet implemented. Document methods in ALGORITHMS.md first. |
-| 7 | Activity detail UI: map and linked charts | next | Spec P0. Choose a map tile provider and its terms first. |
-| 8 | Garmin edit/deletion reconciliation | later | Run-at-login service and key-expiry warning are done. See [GARMIN.md § Open items](GARMIN.md#open-items). |
-| 9 | Label real repeated routes and segments; measure matching accuracy | next | Spec Gate 3: no false PRs, ≥95% recall on clean traversals. |
-| 10 | Power analysis: full power curve, weighted power, FTP history, intensity | after 4 | Only if the user rides with a power meter. |
-| 11 | iPhone app on a physical device over authenticated HTTPS | in progress | Server is reachable over the user's private Tailscale network with a token (web UI prompts for it). Device install blocked until Xcode has the user's Apple account signed in. See [MOBILE.md § Private remote access](MOBILE.md#private-remote-access). Web download links do not send the token yet. |
-| 12 | Source-revision review, parser session mapping, fuzzy duplicate review, sparse-GPS diagnostics | later | Robustness work listed in PROGRESS.md limitations. |
+| 5 | Strava parity checklist from the user's profile | done | Walkthrough of the owner's Strava app and website on 2026-12-08. [PARITY.md](PARITY.md) “Used” column filled; screen-by-screen layout in [UI_SPEC.md](UI_SPEC.md). Social features are out of scope. |
+| 6 | Moving time, distance splits, elevation filtering, GAP | next | Prerequisites for the activity screens: Strava's headline pace uses moving time; splits show pace, GAP and elevation per mile/km. Document methods in ALGORITHMS.md first. |
+| 7 | Activity detail v1 (iPhone first, then web) | next | [UI_SPEC § 3](UI_SPEC.md#3-activity-detail): MapKit map with track as the header, headline stats, splits, laps, linked charts, zones, segments, best efforts; **⋯ menu with Export track** (GPX default, TCX, original FIT, KML, GeoJSON, CSV) via the iOS share sheet or web download. |
+| 8 | Activities list redesign | next | [UI_SPEC § 2](UI_SPEC.md#2-activities-list-strava-you--activities): infinite scroll cards with map preview (or first photo), headline stats, PR count; keyword/sport/date/tag search. |
+| 9 | Home screen stat cards | next | [UI_SPEC § 1](UI_SPEC.md#1-home-strava-you--progress): this week + 12-week chart and Progress drill-down (ranges, % vs prior, compare), streak in weeks, training-log dots, fitness, weekly Relative Effort vs usual range, zones, best efforts, monthly cumulative. |
+| 10 | Activity photos | next | Add photos from the iPhone photo picker (and from Garmin if the API exposes them); stored content-hashed with thumbnails; swipeable with the map in the activity header and used as the list card image. EXIF location stays private. |
+| 11 | Training log and calendar year view | next | [UI_SPEC § 4](UI_SPEC.md#4-training). |
+| 12 | Label real repeated routes and segments; measure matching accuracy | next | Spec Gate 3: no false PRs, ≥95% recall on clean traversals. |
+| 13 | Power analysis: full power curve, weighted power, FTP history, intensity, power zones | next | The owner rides with a power meter (power best efforts shown on Strava). |
+| 14 | Pace zones, performance predictions | later | Depend on GAP; predictions need a documented, honest method. |
+| 15 | Garmin edit/deletion reconciliation | later | Run-at-login service and key-expiry warning are done. See [GARMIN.md § Open items](GARMIN.md#open-items). |
+| 16 | iPhone app on a physical device over authenticated HTTPS | in progress | Installed on the owner's iPhone (paid developer team, signed by automatic provisioning; team ID passed on the xcodebuild command line, never committed). Server reachable over the owner's Tailscale network on HTTPS port 8766 with the access token. Remaining: confirm the phone connects; web download links do not send the token. See [MOBILE.md § Private remote access](MOBILE.md#private-remote-access). |
+| 17 | Source-revision review, parser session mapping, fuzzy duplicate review, sparse-GPS diagnostics | later | Robustness work listed in PROGRESS.md limitations. |
 
 ## Open questions for the user
 
 These come from [SPEC.md § Decisions to resolve](../SPEC.md#decisions-to-resolve-before-implementation). Record answers there.
 
-- Which sports, Garmin devices and sensors (heart-rate strap, power meter) matter?
-- Which Strava screens and stats are used most? (Item 5 answers this.)
+- ~~Which sports, devices and sensors?~~ From Strava (2026-12-08): mainly trail running, road/mountain cycling and backcountry skiing; Garmin fēnix 7x; heart rate on most activities; power on rides.
+- ~~Which Strava screens?~~ Home/You stats, activity list, activity detail with map and photos, GPX export (item 5).
+- Strava lists about 16% more activities than Garmin Connect for the same account (activities from other sources or older devices). Decide whether to import a Strava bulk export for the missing ones.
 - How many years of history should be imported?
