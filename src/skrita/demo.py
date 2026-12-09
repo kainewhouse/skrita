@@ -4,6 +4,7 @@ from datetime import UTC, datetime, timedelta
 from math import cos, radians, sin
 
 from skrita.library import Library
+from skrita.training import TrainingPlan, TrainingSettingsInput
 from skrita.worker import Worker
 
 
@@ -29,6 +30,16 @@ def seed(library: Library) -> dict:
         count = c.execute("SELECT count(*) FROM imports").fetchone()[0]
     if count:
         raise ValueError("Demo requires an empty library; use a separate --data-dir")
+    # Fictional inputs only; never apply these values to a personal library.
+    library.training.update_settings(
+        TrainingSettingsInput(
+            expected_revision=0,
+            plan=TrainingPlan(
+                timezone="America/Denver",
+                profiles=[{"effective_from": "2026-01-01", "resting_bpm": 60, "maximum_bpm": 190}],
+            ),
+        )
+    )
     for day, interval in ((1, 1.0), (3, 1.1), (5, 0.95)):
         library.submit(recording(day, interval), f"demo-{day}.gpx", provider="demo")
     worker = Worker(library)

@@ -39,6 +39,8 @@ final class CoreTests: XCTestCase {
         XCTAssertNotNil(activity.startDate)
         XCTAssertGreaterThan(try XCTUnwrap(activity.analysis?.metrics["distance_m"]?.value), 3000)
         XCTAssertFalse(snapshot.library.records.isEmpty)
+        XCTAssertEqual(snapshot.library.training?.days.count, 46)
+        XCTAssertGreaterThan(try XCTUnwrap(snapshot.library.training?.days.first?.load), 0)
         XCTAssertNotNil(APIJSON.date("2026-01-01T12:00:00.123456+00:00"))
         XCTAssertNotNil(APIJSON.date("2026-01-01T12:00:00Z"))
     }
@@ -118,6 +120,7 @@ final class CoreTests: XCTestCase {
         XCTAssertEqual(snapshot.library.capabilities.apiVersion, 1)
         XCTAssertEqual(snapshot.library.activities.count, 3)
         XCTAssertFalse(snapshot.library.capabilities.garminSync)
+        XCTAssertNotNil(snapshot.library.training)
         let segment = try XCTUnwrap(snapshot.library.segments.first)
         let efforts = try await client.segmentEfforts(segment.id)
         XCTAssertEqual(efforts.count, 3)

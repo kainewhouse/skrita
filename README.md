@@ -89,6 +89,7 @@ Originals, current and historically referenced canonical streams, and library me
 - Statistics distinguish elapsed/timer time, source/derived distance, missing/zero sensors, and duration-weighted averages. Coverage, method names, and calculation versions accompany results.
 - Distance best efforts and measured-power duration efforts feed personal records separated by sport. Exclusions and deletion tombstones affect rankings without altering originals.
 - Audited name/sport overrides are separate from decoded recordings. Revision checks prevent lost edits and stale worker results; clearing an override restores the current source value.
+- Dated heart-rate profiles feed independent, versioned time-in-zone/load calculations and daily fitness/fatigue/form trends. Missing data remains unknown; settings changes queue recalculation without changing originals or route results. The iPhone app caches and charts the same series.
 - Full routes use directed ordered path alignment. Segments use endpoint crossings and full-path checks, support repeated laps, include pauses in elapsed time, and store timing uncertainty.
 - Segment definition changes create new versions and backfill imported history. Old versions remain in the database.
 - SQLite jobs support atomic claims, leases, heartbeat, bounded retries, explicit failures, and reprocessing. Provider sync checkpoints advance only after originals/jobs are durable.
@@ -112,6 +113,8 @@ curl -X POST 'http://127.0.0.1:8765/api/imports?filename=activity.fit' \
 Useful reads: `/api/status`, `/api/activities`, `/api/activities/{id}`, `/api/activities/{id}/stream`, `/api/records`, `/api/routes`, `/api/segments`, `/api/segments/{id}/efforts`, `/api/summary?timezone=America/Denver`, `/api/jobs`, `/api/imports`.
 
 Client capabilities and library identity: `/api/capabilities`. Metadata: `GET/PATCH /api/activities/{id}/metadata` (PATCH requires `expected_revision`; absent fields stay unchanged, null clears). History: `/api/activities/{id}/history`. Reparse one original: `POST /api/imports/{hash}/reparse`. Available override categories: `/api/sports`.
+
+Training settings: `GET/PUT /api/training/settings`; revision history: `/api/training/settings/history`; individual load/coverage/zones: `/api/activities/{id}/training`; daily trends: `/api/training/series?start=2026-01-01&end=2026-02-01`. See [training configuration](docs/TRAINING.md) for the JSON input and missing-data rules. No personal heart-rate values are configured by default.
 
 Creating a segment uses a name, activity ID, and zero-based inclusive start/end sample indices. Stream pagination returns the offset and total count. The browser displays at most the first 10,000 samples; API pagination exposes the rest. Segment creation from visual track selection is future work.
 

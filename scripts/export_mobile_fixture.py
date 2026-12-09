@@ -20,6 +20,9 @@ def main():
                 key: client.get(f"/api/{key}").json()
                 for key in ("capabilities", "activities", "records", "segments", "status")
             }
+            wire["training"] = client.get(
+                "/api/training/series?start=2026-01-01&end=2026-02-15"
+            ).json()
         wire["capabilities"]["library_id"] = "synthetic-demo"
         wire["segments"][0]["id"] = "8d7348de-23f6-5689-a5a1-300b87be7178"
         path = (

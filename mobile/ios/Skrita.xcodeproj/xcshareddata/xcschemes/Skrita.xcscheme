@@ -45,6 +45,17 @@
             parallelizable = "NO">
             <BuildableReference
                BuildableIdentifier = "primary"
+               BlueprintIdentifier = "770D5262BE3A2299E59DBDD6"
+               BuildableName = "SkritaAppTests.xctest"
+               BlueprintName = "SkritaAppTests"
+               ReferencedContainer = "container:Skrita.xcodeproj">
+            </BuildableReference>
+         </TestableReference>
+         <TestableReference
+            skipped = "NO"
+            parallelizable = "NO">
+            <BuildableReference
+               BuildableIdentifier = "primary"
                BlueprintIdentifier = "9DBA2B81EA38D866F1F94BCE"
                BuildableName = "SkritaUITests.xctest"
                BlueprintName = "SkritaUITests"

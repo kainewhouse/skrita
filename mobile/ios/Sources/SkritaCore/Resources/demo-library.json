@@ -539,7 +539,9 @@
       "segments",
       "file_import",
       "metadata_overrides",
-      "decode_history"
+      "decode_history",
+      "hr_zone_load",
+      "training_trends"
     ],
     "garmin_sync": false,
     "library_id": "synthetic-demo",
@@ -665,7 +667,7 @@
   ],
   "segments": [
     {
-      "created_at": "2026-12-06T16:15:54.152328+00:00",
+      "created_at": "2026-12-07T05:42:59.401337+00:00",
       "current_version": 1,
       "distance_m": 1039.9799072474723,
       "id": "8d7348de-23f6-5689-a5a1-300b87be7178",
@@ -681,11 +683,663 @@
       "state": "not_configured"
     },
     "jobs": {
-      "succeeded": 6
+      "succeeded": 9
     },
     "pending_analysis": 0,
     "sync": [],
     "version": "0.1.0",
     "worker": "Run skrita worker separately"
+  },
+  "training": {
+    "days": [
+      {
+        "activity_count": 1,
+        "date": "2026-01-01",
+        "fatigue": 2.857142857142857,
+        "fitness": 0.47619047619047616,
+        "flags": [
+          "warm_up"
+        ],
+        "form": 0.0,
+        "incomplete_activity_count": 0,
+        "known_load": 20.0,
+        "load": 20.0
+      },
+      {
+        "activity_count": 0,
+        "date": "2026-01-02",
+        "fatigue": 2.4489795918367347,
+        "fitness": 0.46485260770975056,
+        "flags": [
+          "rest_day",
+          "warm_up"
+        ],
+        "form": -2.380952380952381,
+        "incomplete_activity_count": 0,
+        "known_load": 0,
+        "load": 0
+      },
+      {
+        "activity_count": 1,
+        "date": "2026-01-03",
+        "fatigue": 5.2419825072886646,
+        "fitness": 0.9775942122880956,
+        "flags": [
+          "warm_up"
+        ],
+        "form": -1.9841269841269842,
+        "incomplete_activity_count": 0,
+        "known_load": 22.000000000000245,
+        "load": 22.000000000000245
+      },
+      {
+        "activity_count": 0,
+        "date": "2026-01-04",
+        "fatigue": 4.493127863390284,
+        "fitness": 0.9543181596145696,
+        "flags": [
+          "rest_day",
+          "warm_up"
+        ],
+        "form": -4.264388295000569,
+        "incomplete_activity_count": 0,
+        "known_load": 0,
+        "load": 0
+      },
+      {
+        "activity_count": 1,
+        "date": "2026-01-05",
+        "fatigue": 6.565538168620236,
+        "fitness": 1.3839772510523167,
+        "flags": [
+          "warm_up"
+        ],
+        "form": -3.5388097037757147,
+        "incomplete_activity_count": 0,
+        "known_load": 18.99999999999995,
+        "load": 18.99999999999995
+      },
+      {
+        "activity_count": 0,
+        "date": "2026-01-06",
+        "fatigue": 5.627604144531631,
+        "fitness": 1.3510254117415472,
+        "flags": [
+          "rest_day",
+          "warm_up"
+        ],
+        "form": -5.18156091756792,
+        "incomplete_activity_count": 0,
+        "known_load": 0,
+        "load": 0
+      },
+      {
+        "activity_count": 0,
+        "date": "2026-01-07",
+        "fatigue": 4.823660695312826,
+        "fitness": 1.3188581400334152,
+        "flags": [
+          "rest_day",
+          "warm_up"
+        ],
+        "form": -4.2765787327900835,
+        "incomplete_activity_count": 0,
+        "known_load": 0,
+        "load": 0
+      },
+      {
+        "activity_count": 0,
+        "date": "2026-01-08",
+        "fatigue": 4.134566310268137,
+        "fitness": 1.2874567557469052,
+        "flags": [
+          "rest_day",
+          "warm_up"
+        ],
+        "form": -3.504802555279411,
+        "incomplete_activity_count": 0,
+        "known_load": 0,
+        "load": 0
+      },
+      {
+        "activity_count": 0,
+        "date": "2026-01-09",
+        "fatigue": 3.5439139802298314,
+        "fitness": 1.256803023467217,
+        "flags": [
+          "rest_day",
+          "warm_up"
+        ],
+        "form": -2.8471095545212317,
+        "incomplete_activity_count": 0,
+        "known_load": 0,
+        "load": 0
+      },
+      {
+        "activity_count": 0,
+        "date": "2026-01-10",
+        "fatigue": 3.0376405544827128,
+        "fitness": 1.2268791419560927,
+        "flags": [
+          "rest_day",
+          "warm_up"
+        ],
+        "form": -2.2871109567626142,
+        "incomplete_activity_count": 0,
+        "known_load": 0,
+        "load": 0
+      },
+      {
+        "activity_count": 0,
+        "date": "2026-01-11",
+        "fatigue": 2.6036919038423254,
+        "fitness": 1.197667733814281,
+        "flags": [
+          "rest_day",
+          "warm_up"
+        ],
+        "form": -1.81076141252662,
+        "incomplete_activity_count": 0,
+        "known_load": 0,
+        "load": 0
+      },
+      {
+        "activity_count": 0,
+        "date": "2026-01-12",
+        "fatigue": 2.2317359175791363,
+        "fitness": 1.1691518353901313,
+        "flags": [
+          "rest_day",
+          "warm_up"
+        ],
+        "form": -1.4060241700280445,
+        "incomplete_activity_count": 0,
+        "known_load": 0,
+        "load": 0
+      },
+      {
+        "activity_count": 0,
+        "date": "2026-01-13",
+        "fatigue": 1.9129165007821167,
+        "fitness": 1.1413148869284615,
+        "flags": [
+          "rest_day",
+          "warm_up"
+        ],
+        "form": -1.062584082189005,
+        "incomplete_activity_count": 0,
+        "known_load": 0,
+        "load": 0
+      },
+      {
+        "activity_count": 0,
+        "date": "2026-01-14",
+        "fatigue": 1.6396427149561,
+        "fitness": 1.1141407229539744,
+        "flags": [
+          "rest_day",
+          "warm_up"
+        ],
+        "form": -0.7716016138536552,
+        "incomplete_activity_count": 0,
+        "known_load": 0,
+        "load": 0
+      },
+      {
+        "activity_count": 0,
+        "date": "2026-01-15",
+        "fatigue": 1.4054080413909429,
+        "fitness": 1.0876135628836416,
+        "flags": [
+          "rest_day",
+          "warm_up"
+        ],
+        "form": -0.5255019920021256,
+        "incomplete_activity_count": 0,
+        "known_load": 0,
+        "load": 0
+      },
+      {
+        "activity_count": 0,
+        "date": "2026-01-16",
+        "fatigue": 1.2046354640493797,
+        "fitness": 1.0617180018626025,
+        "flags": [
+          "rest_day",
+          "warm_up"
+        ],
+        "form": -0.31779447850730125,
+        "incomplete_activity_count": 0,
+        "known_load": 0,
+        "load": 0
+      },
+      {
+        "activity_count": 0,
+        "date": "2026-01-17",
+        "fatigue": 1.032544683470897,
+        "fitness": 1.0364390018182548,
+        "flags": [
+          "rest_day",
+          "warm_up"
+        ],
+        "form": -0.14291746218677726,
+        "incomplete_activity_count": 0,
+        "known_load": 0,
+        "load": 0
+      },
+      {
+        "activity_count": 0,
+        "date": "2026-01-18",
+        "fatigue": 0.8850383001179116,
+        "fitness": 1.011761882727344,
+        "flags": [
+          "rest_day",
+          "warm_up"
+        ],
+        "form": 0.0038943183473578724,
+        "incomplete_activity_count": 0,
+        "known_load": 0,
+        "load": 0
+      },
+      {
+        "activity_count": 0,
+        "date": "2026-01-19",
+        "fatigue": 0.7586042572439242,
+        "fitness": 0.9876723140909787,
+        "flags": [
+          "rest_day",
+          "warm_up"
+        ],
+        "form": 0.1267235826094324,
+        "incomplete_activity_count": 0,
+        "known_load": 0,
+        "load": 0
+      },
+      {
+        "activity_count": 0,
+        "date": "2026-01-20",
+        "fatigue": 0.6502322204947922,
+        "fitness": 0.9641563066126221,
+        "flags": [
+          "rest_day",
+          "warm_up"
+        ],
+        "form": 0.22906805684705445,
+        "incomplete_activity_count": 0,
+        "known_load": 0,
+        "load": 0
+      },
+      {
+        "activity_count": 0,
+        "date": "2026-01-21",
+        "fatigue": 0.5573419032812504,
+        "fitness": 0.9412002040742263,
+        "flags": [
+          "rest_day",
+          "warm_up"
+        ],
+        "form": 0.31392408611782985,
+        "incomplete_activity_count": 0,
+        "known_load": 0,
+        "load": 0
+      },
+      {
+        "activity_count": 0,
+        "date": "2026-01-22",
+        "fatigue": 0.477721631383929,
+        "fitness": 0.9187906754057924,
+        "flags": [
+          "rest_day",
+          "warm_up"
+        ],
+        "form": 0.3838583007929759,
+        "incomplete_activity_count": 0,
+        "known_load": 0,
+        "load": 0
+      },
+      {
+        "activity_count": 0,
+        "date": "2026-01-23",
+        "fatigue": 0.4094756840433677,
+        "fitness": 0.8969147069437498,
+        "flags": [
+          "rest_day",
+          "warm_up"
+        ],
+        "form": 0.4410690440218634,
+        "incomplete_activity_count": 0,
+        "known_load": 0,
+        "load": 0
+      },
+      {
+        "activity_count": 0,
+        "date": "2026-01-24",
+        "fatigue": 0.35097915775145805,
+        "fitness": 0.8755595948736604,
+        "flags": [
+          "rest_day",
+          "warm_up"
+        ],
+        "form": 0.48743902290038205,
+        "incomplete_activity_count": 0,
+        "known_load": 0,
+        "load": 0
+      },
+      {
+        "activity_count": 0,
+        "date": "2026-01-25",
+        "fatigue": 0.30083927807267835,
+        "fitness": 0.854712937852859,
+        "flags": [
+          "rest_day",
+          "warm_up"
+        ],
+        "form": 0.5245804371222024,
+        "incomplete_activity_count": 0,
+        "known_load": 0,
+        "load": 0
+      },
+      {
+        "activity_count": 0,
+        "date": "2026-01-26",
+        "fatigue": 0.25786223834801003,
+        "fitness": 0.8343626298087433,
+        "flags": [
+          "rest_day",
+          "warm_up"
+        ],
+        "form": 0.5538736597801805,
+        "incomplete_activity_count": 0,
+        "known_load": 0,
+        "load": 0
+      },
+      {
+        "activity_count": 0,
+        "date": "2026-01-27",
+        "fatigue": 0.22102477572686574,
+        "fitness": 0.8144968529085351,
+        "flags": [
+          "rest_day",
+          "warm_up"
+        ],
+        "form": 0.5765003914607333,
+        "incomplete_activity_count": 0,
+        "known_load": 0,
+        "load": 0
+      },
+      {
+        "activity_count": 0,
+        "date": "2026-01-28",
+        "fatigue": 0.18944980776588494,
+        "fitness": 0.7951040706964272,
+        "flags": [
+          "rest_day",
+          "warm_up"
+        ],
+        "form": 0.5934720771816694,
+        "incomplete_activity_count": 0,
+        "known_load": 0,
+        "load": 0
+      },
+      {
+        "activity_count": 0,
+        "date": "2026-01-29",
+        "fatigue": 0.16238554951361567,
+        "fitness": 0.7761730213941314,
+        "flags": [
+          "rest_day",
+          "warm_up"
+        ],
+        "form": 0.6056542629305423,
+        "incomplete_activity_count": 0,
+        "known_load": 0,
+        "load": 0
+      },
+      {
+        "activity_count": 0,
+        "date": "2026-01-30",
+        "fatigue": 0.13918761386881343,
+        "fitness": 0.7576927113609377,
+        "flags": [
+          "rest_day",
+          "warm_up"
+        ],
+        "form": 0.6137874718805156,
+        "incomplete_activity_count": 0,
+        "known_load": 0,
+        "load": 0
+      },
+      {
+        "activity_count": 0,
+        "date": "2026-01-31",
+        "fatigue": 0.11930366903041151,
+        "fitness": 0.7396524087094869,
+        "flags": [
+          "rest_day",
+          "warm_up"
+        ],
+        "form": 0.6185050974921243,
+        "incomplete_activity_count": 0,
+        "known_load": 0,
+        "load": 0
+      },
+      {
+        "activity_count": 0,
+        "date": "2026-02-01",
+        "fatigue": 0.10226028774035273,
+        "fitness": 0.7220416370735467,
+        "flags": [
+          "rest_day",
+          "warm_up"
+        ],
+        "form": 0.6203487396790754,
+        "incomplete_activity_count": 0,
+        "known_load": 0,
+        "load": 0
+      },
+      {
+        "activity_count": 0,
+        "date": "2026-02-02",
+        "fatigue": 0.08765167520601662,
+        "fitness": 0.7048501695241766,
+        "flags": [
+          "rest_day",
+          "warm_up"
+        ],
+        "form": 0.6197813493331941,
+        "incomplete_activity_count": 0,
+        "known_load": 0,
+        "load": 0
+      },
+      {
+        "activity_count": 0,
+        "date": "2026-02-03",
+        "fatigue": 0.07513000731944282,
+        "fitness": 0.6880680226307437,
+        "flags": [
+          "rest_day",
+          "warm_up"
+        ],
+        "form": 0.61719849431816,
+        "incomplete_activity_count": 0,
+        "known_load": 0,
+        "load": 0
+      },
+      {
+        "activity_count": 0,
+        "date": "2026-02-04",
+        "fatigue": 0.06439714913095099,
+        "fitness": 0.6716854506633451,
+        "flags": [
+          "rest_day",
+          "warm_up"
+        ],
+        "form": 0.6129380153113009,
+        "incomplete_activity_count": 0,
+        "known_load": 0,
+        "load": 0
+      },
+      {
+        "activity_count": 0,
+        "date": "2026-02-05",
+        "fatigue": 0.05519755639795799,
+        "fitness": 0.6556929399332654,
+        "flags": [
+          "rest_day",
+          "warm_up"
+        ],
+        "form": 0.6072883015323941,
+        "incomplete_activity_count": 0,
+        "known_load": 0,
+        "load": 0
+      },
+      {
+        "activity_count": 0,
+        "date": "2026-02-06",
+        "fatigue": 0.047312191198249705,
+        "fitness": 0.6400812032681876,
+        "flags": [
+          "rest_day",
+          "warm_up"
+        ],
+        "form": 0.6004953835353074,
+        "incomplete_activity_count": 0,
+        "known_load": 0,
+        "load": 0
+      },
+      {
+        "activity_count": 0,
+        "date": "2026-02-07",
+        "fatigue": 0.04055330674135689,
+        "fitness": 0.6248411746189451,
+        "flags": [
+          "rest_day",
+          "warm_up"
+        ],
+        "form": 0.5927690120699379,
+        "incomplete_activity_count": 0,
+        "known_load": 0,
+        "load": 0
+      },
+      {
+        "activity_count": 0,
+        "date": "2026-02-08",
+        "fatigue": 0.03475997720687733,
+        "fitness": 0.6099640037946845,
+        "flags": [
+          "rest_day",
+          "warm_up"
+        ],
+        "form": 0.5842878678775881,
+        "incomplete_activity_count": 0,
+        "known_load": 0,
+        "load": 0
+      },
+      {
+        "activity_count": 0,
+        "date": "2026-02-09",
+        "fatigue": 0.029794266177323427,
+        "fitness": 0.5954410513233825,
+        "flags": [
+          "rest_day",
+          "warm_up"
+        ],
+        "form": 0.5752040265878072,
+        "incomplete_activity_count": 0,
+        "known_load": 0,
+        "load": 0
+      },
+      {
+        "activity_count": 0,
+        "date": "2026-02-10",
+        "fatigue": 0.025537942437705796,
+        "fitness": 0.5812638834347306,
+        "flags": [
+          "rest_day",
+          "warm_up"
+        ],
+        "form": 0.5656467851460592,
+        "incomplete_activity_count": 0,
+        "known_load": 0,
+        "load": 0
+      },
+      {
+        "activity_count": 0,
+        "date": "2026-02-11",
+        "fatigue": 0.021889664946604968,
+        "fitness": 0.5674242671624751,
+        "flags": [
+          "rest_day",
+          "warm_up"
+        ],
+        "form": 0.5557259409970248,
+        "incomplete_activity_count": 0,
+        "known_load": 0,
+        "load": 0
+      },
+      {
+        "activity_count": 0,
+        "date": "2026-02-12",
+        "fatigue": 0.018762569954232828,
+        "fitness": 0.5539141655633685,
+        "flags": [
+          "rest_day"
+        ],
+        "form": 0.5455346022158701,
+        "incomplete_activity_count": 0,
+        "known_load": 0,
+        "load": 0
+      },
+      {
+        "activity_count": 0,
+        "date": "2026-02-13",
+        "fatigue": 0.01608220281791385,
+        "fitness": 0.540725733049955,
+        "flags": [
+          "rest_day"
+        ],
+        "form": 0.5351515956091356,
+        "incomplete_activity_count": 0,
+        "known_load": 0,
+        "load": 0
+      },
+      {
+        "activity_count": 0,
+        "date": "2026-02-14",
+        "fatigue": 0.013784745272497588,
+        "fitness": 0.5278513108344799,
+        "flags": [
+          "rest_day"
+        ],
+        "form": 0.5246435302320411,
+        "incomplete_activity_count": 0,
+        "known_load": 0,
+        "load": 0
+      },
+      {
+        "activity_count": 0,
+        "date": "2026-02-15",
+        "fatigue": 0.011815495947855074,
+        "fitness": 0.515283422481278,
+        "flags": [
+          "rest_day"
+        ],
+        "form": 0.5140665655619823,
+        "incomplete_activity_count": 0,
+        "known_load": 0,
+        "load": 0
+      }
+    ],
+    "fatigue_days": 7.0,
+    "first_activity_date": "2026-01-01",
+    "fitness_days": 42.0,
+    "method": "hr_zone_load",
+    "pending_activity_count": 0,
+    "rest_day_policy": "assumes_complete_imported_history",
+    "settings_revision": 1,
+    "sport": null,
+    "timezone": "America/Denver",
+    "undated_activity_count": 0,
+    "version": "1.0.0"
   }
 }

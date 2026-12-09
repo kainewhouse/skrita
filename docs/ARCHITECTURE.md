@@ -24,6 +24,7 @@ Files / future Garmin provider
 | Original and canonical blobs | `storage.py` |
 | Schema/migrations and persistence | `db.py`, `migrations/*.sql`, `library.py` |
 | Statistics and best efforts | `analysis.py` |
+| Dated HR settings, zone load, daily trends | `training.py`, `training_store.py` |
 | Whole routes / personal segments | `geo.py`, `matching.py` |
 | Queue, recovery, inbox | `jobs.py`, `worker.py` |
 | Provider contract / Garmin scaffold | `providers/base.py`, `providers/garmin.py` |
@@ -50,7 +51,7 @@ Provider/account/external IDs have a unique source mapping. Different bytes for 
 
 ## Jobs and recovery
 
-Job kinds are `decode` and `analyze`. Keys include source/stream hashes and relevant parser/analysis/matching versions. Queue claims are serialized, increment attempt count, and install a worker ID and five-minute lease. Heartbeats extend the lease during processing. Another worker can reclaim an expired lease. Completion/failure updates require the current worker ID; an old worker cannot finish another owner's job.
+Job kinds are `decode`, `analyze`, and `training`. Keys include source/stream hashes and relevant parser/analysis/matching versions; training keys also include metadata and settings revisions plus their independent method version. Queue claims are serialized, increment attempt count, and install a worker ID and five-minute lease. Heartbeats extend the lease during processing. Another worker can reclaim an expired lease. Completion/failure updates require the current worker ID; an old worker cannot finish another owner's job.
 
 Processing is idempotent, and derived results are committed transactionally per activity. Heartbeats are not a distributed execution fencing system: very slow work that holds SQLite's write lock beyond the lease is an unresolved scaling concern. Prefer one processing worker for this personal deployment. Stop old API/workers before changing versions; mixed-version processes are unsupported.
 
@@ -81,6 +82,14 @@ Calculations receive a copy with effective name/sport. Metadata edits invalidate
 Personal records are SQL rankings over eligible, non-excluded efforts from non-deleted activities. They are not a separate mutable PR cache, so deletions/exclusions immediately change rankings. Review decisions live in `record_reviews` and `segment_reviews`, independently of recalculated rows. Best-effort exclusions persist by activity/kind/target. Segment reviews retain definition/activity/time bounds; recalculation reapplies exclusions to intervals overlapping at least 80% of the shorter traversal, preserving decisions through modest boundary shifts. Restoring an effort updates overlapping review decisions too. New segment definitions have separate review scope. Complex lap split/merge migrations still need explicit validation.
 
 Route groups are based on the first matching reference geometry, not transitive clustering; identity can depend on import order. New route IDs include effective sport, geometry hash and matching version, preventing sport corrections or parser geometry changes from reusing an incompatible old reference. Existing route references survive deletion and calculation rebuilds. Long-term route merge/split/version migration is future work. Matching stores method versions but recalculation does not preserve every historical computed result. Originals and retained canonical files allow reproduction.
+
+## Training persistence
+
+Migration 007 adds append-only `training_settings`, the current revision pointer in `training_state`, and derived `activity_training` rows. Dated HR profiles and method parameters are one revisioned input document. A new library has no personal HR profile. Validation, profile selection, time-in-zone integration, load and daily recurrence are pure functions in `training.py`; job/persistence coordination lives in `training_store.py`.
+
+Imports/rebuilds/metadata edits/restore enqueue independent training jobs. Migrated libraries enqueue missing results once at startup, using deduplicated versioned keys. A settings update invalidates training results and queues active activities without recalculating general statistics or routes. Workers calculate outside the write transaction and commit only if stream, metadata revision, settings revision and deletion state still match. Missing/stale result rows are pending, never zero load.
+
+Daily trends are derived on demand from a single read snapshot of settings, active activities and current training results. No mutable fitness cache can survive a deletion or setting change incorrectly. Earlier imported history initializes the requested window. The API and iPhone cache consume the same versioned series; settings/results are included in existing SQLite backups. See [TRAINING.md](TRAINING.md) for input/output contracts and [ALGORITHMS.md](ALGORITHMS.md#training-load-and-fitness-proposed) for formulas.
 
 ## Provider checkpoint contract
 

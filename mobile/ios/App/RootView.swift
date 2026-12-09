@@ -1,4 +1,5 @@
 import SwiftUI
+import Charts
 import UniformTypeIdentifiers
 import SkritaCore
 
@@ -10,6 +11,8 @@ struct RootView: View {
                 .tabItem { Label("Activities", systemImage: "figure.run") }
             NavigationStack { RecordsView() }
                 .tabItem { Label("Records", systemImage: "chart.bar") }
+            NavigationStack { TrainingView() }
+                .tabItem { Label("Training", systemImage: "chart.xyaxis.line") }
             NavigationStack { SegmentsView() }
                 .tabItem { Label("Segments", systemImage: "point.topleft.down.to.point.bottomright.curvepath") }
             NavigationStack { ConnectionView() }
@@ -128,6 +131,51 @@ struct RecordsView: View {
                 Text("No eligible records yet. Activities must finish processing and pass data-quality checks.")
             }
         }.navigationTitle("Records").refreshable { await model.refresh() }
+    }
+}
+
+struct TrainingView: View {
+    @EnvironmentObject var model: LibraryModel
+    var body: some View {
+        List {
+            Section { ConnectionBanner() }
+            if let series = model.snapshot?.library.training {
+                Section("Training trends") {
+                    Chart(Array(series.days.enumerated()), id: \.element.id) { index, day in
+                        if let fitness = day.fitness {
+                            LineMark(x: .value("Day", index), y: .value("Load", fitness))
+                                .foregroundStyle(by: .value("Series", "Fitness"))
+                        }
+                        if let fatigue = day.fatigue {
+                            LineMark(x: .value("Day", index), y: .value("Load", fatigue))
+                                .foregroundStyle(by: .value("Series", "Fatigue"))
+                        }
+                    }.chartXAxis(.hidden).frame(height: 200).accessibilityIdentifier("trainingChart")
+                    if let first = series.days.first, let last = series.days.last {
+                        Text("\(first.date) – \(last.date) · \(series.timezone)").font(.caption).foregroundStyle(.secondary)
+                        LabeledContent("Fitness", value: number(last.fitness, suffix: ""))
+                        LabeledContent("Fatigue", value: number(last.fatigue, suffix: ""))
+                        LabeledContent("Form", value: number(last.form, suffix: ""))
+                        if last.flags.contains("warm_up") { Text("The trend is still warming up from the start of your imported history.").font(.caption) }
+                        if last.flags.contains("history_incomplete") { Text("Some activities have no usable heart-rate load. Trends carry prior values across incomplete days.").font(.caption) }
+                    }
+                    Text("Heart-rate zone load with \(Int(series.fitnessDays))-day and \(Int(series.fatigueDays))-day averages.")
+                        .font(.caption).foregroundStyle(.secondary)
+                }
+                Section("Recent activity days") {
+                    ForEach(Array(series.days.filter { $0.activityCount > 0 }.suffix(30).reversed())) { day in
+                        VStack(alignment: .leading, spacing: 4) {
+                            LabeledContent(day.date, value: number(day.load, suffix: "load"))
+                            if day.incompleteActivityCount > 0 {
+                                Text("\(day.incompleteActivityCount) activities need heart-rate settings, data, or processing.").font(.caption)
+                            }
+                        }
+                    }
+                }
+            } else {
+                Text("Training trends will appear when your library supports heart-rate load. Add dated heart-rate settings to calculate load from your recordings.")
+            }
+        }.navigationTitle("Training").refreshable { await model.refresh() }
     }
 }
 

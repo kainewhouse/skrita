@@ -5,7 +5,7 @@ Native iPhone foundation, selected by the user on December 6, 2026. SwiftUI scre
 ## Current scope
 
 - Typed API models, capability/version handshake, stable server library identity.
-- Activities and their available metrics/quality flags, personal records, segment list and connected effort history, processing/sync status.
+- Activities and their available metrics/quality flags, personal records, segment list and connected effort history, processing/sync status, and a provisional Training chart backed by the server's versioned daily series.
 - Fictional bundled demo generated from the real backend API.
 - Atomic, versioned offline snapshot of the activity list/metrics, records, segments and status. Refresh failures retain the last complete snapshot and display its timestamp. Segment effort history currently needs a connection.
 - Keychain storage for the personal-server access token; no Garmin credentials enter this app.
@@ -24,10 +24,10 @@ Open `Skrita.xcodeproj` in Xcode, select the **Skrita** scheme, and choose an iP
 xcodegen generate
 xcodebuild -project Skrita.xcodeproj -scheme Skrita \
   -destination 'generic/platform=iOS Simulator' \
-  -derivedDataPath DerivedData CODE_SIGNING_ALLOWED=NO build
+  -derivedDataPath DerivedData CODE_SIGN_IDENTITY=- build
 ```
 
-Deployment target is iOS 17. The local build uses Xcode 26.6 / Swift 6.3.3 and Swift language mode 5. No third-party Swift dependencies are needed. `SkritaCore` is a local Swift package. A physical-device build requires selecting the user's development team/signing identity in Xcode; none has been selected here.
+Deployment target is iOS 17. The local build uses Xcode 26.6 / Swift 6.3.3 and Swift language mode 5. Simulator builds use local ad-hoc signing (`CODE_SIGN_IDENTITY=-`) so Keychain works; do not disable code signing for runtime tests. This does not require an Apple account. No third-party Swift dependencies are needed. `SkritaCore` is a local Swift package. A physical-device build requires selecting the user's development team/signing identity in Xcode; none has been selected here.
 
 ## Simulator backend
 
@@ -60,7 +60,7 @@ SKRITA_TEST_URL=http://127.0.0.1:8765 swift test
 # Replace the destination UUID if using another dedicated simulator.
 xcodebuild -project Skrita.xcodeproj -scheme Skrita \
   -destination 'platform=iOS Simulator,id=AFDE2B10-E5E9-46EA-92BF-3768CD89A96E' \
-  -derivedDataPath DerivedData CODE_SIGNING_ALLOWED=NO test
+  -derivedDataPath DerivedData CODE_SIGN_IDENTITY=- test
 ```
 
 The UI suite expects the synthetic three-activity server on port 8765. It does not connect to Garmin. Tests use debug launch arguments to select the demo or simulator backend; these hooks are excluded from release builds.
@@ -83,4 +83,5 @@ Do not replace the fixture with personal recordings or production API output. Te
 - `App/RootView.swift`: replaceable SwiftUI inspection screens.
 - `Tests/SkritaCoreTests/`: deterministic native tests and optional live contract test.
 - `UITests/`: simulator UI/integration tests.
+- `AppTests/`: real simulator Keychain create/read/rotate/delete checks.
 - `project.yml`: XcodeGen source; generated `.xcodeproj` is checked-in-ready.

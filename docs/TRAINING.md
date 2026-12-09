@@ -1,0 +1,56 @@
+# Training configuration and data contract
+
+This is an independent, versioned heart-rate zone load method, not a reproduction of Strava's numbers. The user confirmed configurable HRR zones, weights 1–5 and 42-/7-day smoothing on December 6, 2026. Formulas and interval rules are documented in [ALGORITHMS.md](ALGORITHMS.md#training-load-and-fitness-proposed).
+
+## Personal inputs
+
+A new library has no maximum/resting heart-rate profile. Activities are still processed, but their load is null with `missing_heart_rate_profile`. Never apply the fictional demo's heart rates to a personal library.
+
+Inspect the current configuration:
+
+```sh
+.venv/bin/skrita --data-dir data/personal training-settings
+```
+
+To change it, save a private JSON file under the ignored library/data directory. The input envelope is a full replacement, protected by the revision returned by the read command:
+
+```json
+{
+  "expected_revision": 0,
+  "plan": {
+    "timezone": "America/Denver",
+    "profiles": [],
+    "zone_lower_bounds": [0.5, 0.6, 0.7, 0.8, 0.9],
+    "zone_weights": [1, 2, 3, 4, 5],
+    "minimum_hr_coverage": 0.5,
+    "fitness_days": 42,
+    "fatigue_days": 7
+  }
+}
+```
+
+Add a profile object for each known effective date with `effective_from` (`YYYY-MM-DD`), `resting_bpm`, and `maximum_bpm`. `threshold_bpm` is optional and stored for future methods; the current HRR method does not use it. Use the user's known settings, not estimated values invented by an agent. Dates must be unique, resting HR below maximum, and all numeric inputs finite. Profiles are library-wide in version 1; sport-specific profiles and power/pace zones are not implemented.
+
+```sh
+.venv/bin/skrita --data-dir data/personal training-settings \
+  --file data/personal/training-settings.json
+
+.venv/bin/skrita --data-dir data/personal training-series \
+  --start 2026-01-01 --end 2026-02-01
+```
+
+The settings command processes queued work by default; `--no-process` leaves it to a worker. API clients use the same envelope with `PUT /api/training/settings`. Old `expected_revision` values return HTTP 409; reload before retrying. Previous configurations remain in append-only history and backups. Settings edits invalidate training results and queue new training jobs without rebuilding general metrics, routes, or segments.
+
+## Results and missing data
+
+- `GET /api/activities/{id}/training` distinguishes `pending` processing from a `ready` result whose load may still be null. It reports input hashes/revisions, method version, zone/below-zone/above-maximum seconds, HR coverage, timing basis, and warnings.
+- At least 50% valid HR exposure is required by default. Accepted partial exposure is not scaled up to guess the missing portion; its activity result carries `partial_hr_coverage`. A valid all-below-zone activity has zero load, whereas missing/zero HR samples do not create a zero load.
+- Timer-event intervals clip exposure and merge overlaps. Device timer totals that imply pauses without locating them yield unknown load with `unlocated_timer_pauses`. This conservative choice needs validation against real device files.
+- Profiles apply by the activity's start date in the configured timezone. A whole overnight activity belongs to that date. No profile is extended backward before its effective date.
+- `GET /api/training/series?start=...&end=...` uses preceding imported history to initialize the requested window. Optional `sport` produces a separate filtered series. Windows are limited to 3,660 days; total calculation history is limited to roughly 100 years.
+- A day containing any activity with unknown/pending load is incomplete. Its aggregate load is null; `known_load` retains the sum of usable contributions, and fitness/fatigue carry forward. Subsequent estimates retain `history_incomplete`. Days without activities count as rest only from the first imported activity onward, assuming that imported history is complete. This does not establish Garmin backfill completeness.
+- Form uses yesterday's fitness minus fatigue. The first configured fitness-period days are marked `warm_up`. Before imported history, trends remain null. Undated activities are counted separately.
+
+The native Training tab shows the cached series and recent activity-day loads. The live client requests a year in the server's configured reporting timezone. The fixture contains a deterministic shorter synthetic window. Dated settings currently use API/CLI; a native settings editor, richer daily diagnostics, sport-specific HR histories, and power load remain outside this first foundation.
+
+Training trends describe these recorded inputs and this method. No medical readiness or exact Strava equivalence is inferred.

@@ -1,115 +1,96 @@
 # Implementation progress and agent handoff
 
-Updated: 2026-12-06. Read this file first, then README.md and the relevant document in docs/.
+Updated: **2026-12-06**. Read this file, then [docs/ROADMAP.md](docs/ROADMAP.md), README.md, and the relevant architecture/algorithm document. ROADMAP is the only ordered to-do list; PARITY tracks comparable statistics.
 
-## Assignment and boundaries
+## Current state
 
-Build the foundation of a personal Strava replacement. Prioritize ingestion, parsing, route identification, statistics, records, recoverability, and handoff over detailed UI. The user has authorized continued implementation; do not wait for optional UI preferences to do independent foundation work.
+Skrita has a working local ingestion/analysis foundation and a native iPhone scaffold. This continuation completed the first training-load foundation (roadmap item 4) and resolved the previously failing simulator workflow. Detailed UI remains provisional. **Automatic Garmin Connect sync is not implemented/validated. No real user recordings or credentials have been used.**
 
-- Git repository on `main`, pushed to the public GitHub repository `kainewhouse/skrita`. Everything committed is public.
-- The ordered plan lives in docs/ROADMAP.md; Strava comparison status in docs/PARITY.md.
-- No personal recordings, Garmin credentials, or confirmed sports/devices have been provided. Every fixture and demo is fictional.
-- Preserve originals. Never silently alter results to imitate Strava.
-- Garmin automatic sync does **not** work yet. The official discovery/download contract and account access remain unverified; see docs/GARMIN.md.
-- Use `.venv/bin/python` (3.13.5), not the system Python 3.15. Package support is declared for 3.12–3.14; only 3.13 has been exercised locally.
-- Follow AGENTS.md and the user's delegation/model policy. No subagents have been used because the primary's eligibility under that policy was not established.
+The checkout remains `~/projects/not-strava`. The public GitHub repository is `kainewhouse/skrita`, branch `main`. Latest committed baseline is `1d7f899` (roadmap/parity docs), preceded by `a7f9fc2` (rename) and `cd0b34e` (initial foundation). **Changes from this continuation are local and uncommitted; no push was performed.** Everything committed must be treated as public.
 
-## Completed foundation before this continuation
+Use `.venv/bin/python` / `.venv/bin/skrita`; Python is 3.13.5. The machine's default Python 3.15 is outside the declared 3.12–3.14 package range. Only 3.13 has been exercised locally. Follow the user's delegation policy; no subagents were used because this primary's eligibility was not established.
 
-- Python package, pinned dependencies, Makefile, and supplied (not remotely executed) CI matrix.
-- Immutable SHA-256 original archive and canonical gzip streams; fsync/atomic writes/checksum reads; SQLite WAL and migrations 001–003.
-- FIT via official Garmin SDK with CRC checking and multi-session handling; GPX/TCX, timestamps, track continuity, laps, sensors, source totals, FIT timer intervals.
-- Deterministic elapsed/timer/distance/sensor/work statistics and distance/power best efforts with provenance, coverage, anomalies, and sport-separated rankings.
-- Directed ordered whole-route grouping; personal segment definitions/versioning/backfill, actual endpoint crossings, full-path validation, repeated laps, timing uncertainty.
-- Atomic job claims, leases/heartbeat, retry/backoff, final-attempt recovery, manual retries, and running-job reruns. Stable inbox watching and transient worker-cycle recovery.
-- Import/content deduplication, explicit changed-source conflicts, tombstones/restore, durable effort exclusions independent of derived rows.
-- Provider-neutral checkpoint/replay contract and mocked Garmin token client scaffold. No live provider is enabled.
-- Loopback FastAPI/CLI, provisional browser inspection interface, doctor, NDJSON export, portable SQLite/blob backup/verification/restore.
-- Fictional three-ride demo with one segment, local SVG route outlines, no map-service dependency.
+## User decisions and scope
 
-## Prior verification (observed, not new claims)
+- Build scaffolding, data pipelines and initial processing paths before detailed feature/UI choices. Continue independent foundation work without waiting for optional preferences.
+- **iPhone first**, explicitly confirmed.
+- **Configurable five heart-rate-reserve zones, weights 1–5, and 42-/7-day fitness/fatigue periods**, explicitly confirmed December 6. No personal max/rest HR values were provided or invented.
+- Sports/devices/sensors, years of real history, detailed Strava usage, and physical-phone connectivity preferences remain unresolved. See ROADMAP/SPEC; do not create duplicate ordered plans here.
+- Preserve originals, source values and calculation provenance. Never silently adjust records to mimic Strava.
 
-- Full suite: **49 passed, 1 upstream Starlette HTTPX deprecation warning** in 1.22 s.
-- Ruff lint and format checks passed (31 files); JavaScript syntax and earlier compileall passed.
-- CLI demo rebuild: 3 processed. Doctor on original and restored libraries passed: 3 originals, 3 streams, no FK errors, no failed jobs. Backup had 7 manifested files; NDJSON export had 3 activities.
-- Synthetic 7,201-sample/two-hour benchmark: first import 0.244 s, segment backfill 0.195 s, repeated import/match 0.302 s; zero failed jobs, one route, two efforts. Not a large-history or real-recording benchmark.
-- Browser inspection confirmed three demo activities, summary/records/route, segment times 190/200/220 s, activity detail/sensors/outline, and sport-filter reset. No console warnings/errors in the final pass. The empty sport-query bug was fixed and regression tested.
-- Important correctness fixes already covered: FIT session endpoint inclusion, segment partial-boundary rejection, stale segment-effort removal, independent review persistence, backfill/job-finish race, scan/stat disappearance, transient worker recovery.
+## Implemented foundation
 
-## Current continuation — in progress
+- Python package/FastAPI/SQLite/CLI; immutable SHA-256 original and canonical gzip archives, fsync/atomic writes, checksum reads, deterministic identities, migrations.
+- Official Garmin FIT SDK with CRC and multisession decoding; GPX/TCX; timestamp/continuity/lap/timer/sensor/source-summary preservation.
+- Deterministic elapsed/timer/distance/weighted sensor/work statistics; distance and measured-power efforts; sport-separated rankings, exclusions, tombstones/restore.
+- Directed ordered route grouping and personal segment matching/versioning/backfill; endpoint crossings/full path checks, repeat laps, uncertainty and synthetic-only diagnostics.
+- Durable leased jobs, heartbeat, bounded retries/recovery, rerun races handled, idempotent imports, stable inbox. Failed inbox submissions retry unchanged files; transient storage errors no longer strand them.
+- Reversible audited name/sport overrides, optimistic revision checks, immediate derived invalidation, stale-worker guards. Source canonical recordings remain unchanged.
+- Explicit `reparse` of archived originals; successful decode history and retained canonical revisions included in backup/doctor. Ambiguous session count/multisession boundary changes fail without remapping existing edits.
+- Provider-neutral cursor/checkpoint replay contract; Garmin token scaffold has mock tests only. Discovery/download still raises not-configured.
+- Loopback browser inspection UI, API, export, doctor, portable backup/verify/restore. Optional private token-file auth, TLS/explicit-host requirements for non-loopback; no remote deployment performed.
+- Native SwiftUI client, typed Foundation transport, capability/version handshake, Keychain token storage, offline snapshot, connection-generation fencing, activity/record/segment/settings views, foreground Files-upload path, provisional Training chart.
 
-The user said “Continue.” Selected the next foundational work:
+## Training work completed in this continuation
 
-1. Reversible, audited activity metadata overrides (especially sport), preserving source data and invalidating affected derived results.
-2. Explicit archived-file reprocessing, successful decode provenance/history, and safe handling of parser session-layout changes.
-3. Concurrency guards so results from old metadata/streams cannot overwrite newer inputs; API/CLI support and regression coverage.
+Owning modules: `src/skrita/training.py` (pure calculations/models) and `training_store.py` (settings/history/queue/persistence); new migration `007_training.sql`.
 
-This section is a working checkpoint, not a completion claim. Implementation and verification for these additions are not yet complete.
+- Library-wide dated max/rest HR profiles (optional threshold stored but unused by HRR v1), explicit reporting timezone, configurable zone lower bounds/weights/coverage and trend periods. No personal profile in a new library.
+- Settings are complete, immutable revision snapshots with `expected_revision` conflicts. Changes invalidate only training results and enqueue `training` jobs, without rebuilding general metrics/routes.
+- Training jobs carry stream/metadata/settings/method versions; commits recheck all inputs and deletion state. Existing libraries enqueue missing training results at startup using deduplicated keys.
+- Valid positive HR integrates left-held, timer-clipped continuous intervals. Missing/zero HR differs from measured below-zone exposure (zero load). Exact lower boundaries enter the higher zone; above-max HR is flagged. At least 50% coverage by default; accepted partial exposure is not extrapolated.
+- Invalid/non-monotonic time suppresses load. A device timer total implying pauses without pause locations yields `unlocated_timer_pauses` and null load. This conservative policy needs comparison with real device files.
+- Activity profile/date selection follows its start date in the reporting timezone; overnight activity load stays on that start day. No profile is extended backward. Sport-specific profiles are not yet implemented.
+- Daily series uses earlier history to initialize requested windows, distinguishes incomplete from rest, carries state on incomplete days, and flags warm-up/continuing incomplete history. Form uses yesterday's fitness minus fatigue. Pre-history values stay null. Rest-day inference assumes imported history is complete; it does not prove Garmin backfill completeness.
+- API: settings GET/PUT/history, per-activity load, daily series. CLI: `training-settings [--file ...] [--no-process]`, `training-series --start ... --end ... [--sport ...]`.
+- Native DTO/cache includes optional training series, with capability-gated fetch in the server timezone. The Training tab charts the server's series and displays recent loads and missing-data indicators. Native settings editing remains a refinement.
+- Methods/input examples: docs/ALGORITHMS.md and docs/TRAINING.md. PARITY and ROADMAP updated.
 
-## Files and entry points
+## Exact verification
 
-- README.md: setup, run commands, API and CLI overview.
-- docs/ARCHITECTURE.md: persistence, job, provider, backup and extension contracts.
-- docs/ALGORITHMS.md: formulas, units, interpolation, quality gates and matching limitations.
-- docs/GARMIN.md: exact connector gap and live acceptance plan.
-- docs/VALIDATION.md: tests, benchmark, browser observations, remaining gates.
-- src/skrita/: models, parsers/, analysis.py, geo.py, matching.py, library.py, jobs.py, worker.py, storage.py, db.py, providers/, backup.py, diagnostics.py, api.py, cli.py, static/.
-- tests/: deterministic unit/integration/HTTP tests; conftest.py includes a real binary FIT fixture generator.
-- scripts/benchmark.py: reproducible simple synthetic performance check.
-- SPEC.md remains the product target; RESEARCH.md contains initial external research.
+Completed locally on December 6:
 
-## Processes and local artifacts
+- `.venv/bin/pytest -q`: **83 passed, 1 warning**, final run 5.90 s. Warning is the known upstream Starlette HTTPX test-client deprecation.
+- Ruff lint passed; Ruff format check: **40 files already formatted**. JavaScript syntax passed. `git diff --check` passed. Markdown link/fence check passed for 12 documents before this handoff rewrite.
+- Native core: **6 tests passed, zero skipped** with `SKRITA_TEST_URL=http://127.0.0.1:8765 swift test`. Includes real Python HTTP decoding of capabilities, training series and segment efforts, plus fixture/transport/cache/policy tests.
+- Simulator: **1 hosted Keychain test + 2 UI tests passed**. Verified credential create/read/rotate/delete; demo navigation including Training; live synthetic backend connection; app relaunch. Result: `mobile/ios/DerivedData/Logs/Test/Test-Skrita-2026.12.06_22-47-33--0700.xcresult` (ignored).
+- Earlier UI runs had failed, not passed. Screenshot diagnosis showed unsigned simulator apps could not access Keychain. Corrected commands use **`CODE_SIGN_IDENTITY=-`** (local ad-hoc signing), not `CODE_SIGNING_ALLOWED=NO`. The first-launch bundled demo also no longer depends on Keychain. No Apple account/signing team was used.
+- Xcode 26.6, Swift 6.3.3, XcodeGen 2.49.0; Swift language mode 5, iOS 17 deployment target, iOS 26.5 simulator. Build succeeded. Nonfunctional AppIntents metadata and simulator accessibility/measurement diagnostics were emitted; test action completed successfully.
+- New synthetic demo: three loads approximately **20, 22, 19**. First-day fitness = 20/42, fatigue = 20/7, form = 0. No personal physiology is implied.
+- CLI backup/verify/restore: **7 manifested files**; restored doctor passed with **3 originals / 3 streams, no FK errors, no failed jobs**. Training settings and complete daily series matched the restored snapshot exactly.
+- Updated synthetic 7,201-sample/two-hour benchmark (one route/one segment): first import **0.302 s**, segment backfill **0.256 s**, repeated import/match **0.335 s**, zero failed jobs, one route group, two segment efforts. Not a real-data/large-history benchmark.
+- Remote CI results were not inspected; tests above are local. No physical phone, authenticated HTTPS endpoint, real Garmin data, or real Files-provider upload has been validated.
 
-At the start of this continuation, no demo/API/worker process was running (verified process inventory). Earlier demo sessions/PIDs were stopped; do not assume those identifiers still refer to the app. The in-app browser tab may remain open at http://127.0.0.1:8765.
+## Running processes and artifacts
 
-Start after code/migrations stabilize:
+**Demo server left running** at http://127.0.0.1:8765 with the synthetic training library:
 
 ```sh
-.venv/bin/skrita --data-dir data/demo serve --port 8765
+.venv/bin/skrita --data-dir data/training-demo serve --port 8765
 ```
+
+Observed server PID **15269**, tool session **79305**; includes a background worker. Stop via that session's Ctrl-C if still available, otherwise verify PID identity before signaling. Do not reuse historical PID 99230/session 40006; they were absent when this continuation resumed. Stop old API/workers before changing method versions or migrations.
+
+Dedicated simulator: **Not Strava Foundation** (name predates product rename), iPhone 17 Pro / iOS 26.5, UUID **AFDE2B10-E5E9-46EA-92BF-3768CD89A96E**. It is booted, with `local.skrita.ios` installed. The fictional demo was relaunched after tests. Other simulators were not modified. Temporary logs `/tmp/skrita-ios-build.log`, `/tmp/skrita-ios-tests.log`; temporary synthetic screenshots may disappear.
 
 Ignored synthetic artifacts retained:
 
-- data/demo
-- backups/demo-foundation-2026-12-06
-- data/restore-check-2026-12-06
-- data/demo-export.ndjson
+- `data/training-demo` — current server, explicitly fictional max/rest HR 190/60.
+- `backups/training-foundation-2026-12-06` — verified snapshot.
+- `data/training-restore-check` — verified restore.
+- Earlier `data/demo`, `backups/demo-foundation-2026-12-06`, `data/restore-check-2026-12-06`, `data/demo-export.ndjson` — historical synthetic checks.
 
-Backup/restore destinations must be new; do not overwrite existing artifacts. No credentials have been stored.
+Backup/restore destinations must be new. No real credentials or recordings were stored. Hosted Keychain tests used a synthetic token and removed it afterward.
 
-## Known limitations
+## Continuing safely
 
-The ordered plan is in docs/ROADMAP.md. The items below are limitations to keep in mind.
+Use docs/ROADMAP.md for priority. Real-history import/accuracy, Garmin live sync, and physical-phone connectivity require inputs not currently supplied. Additional local work must preserve the existing synthetic-only validation limits.
 
-- Verify official Garmin endpoint/token schemas and account terms, implement OS credential storage and a persistent poller, then validate a real device-to-Connect-to-app transfer. Do not guess endpoints or claim folder watching equals Garmin sync.
-- Obtain user-supplied representative FIT/GPX/TCX files and labeled repeated routes/segments. Current matching has synthetic coverage only; no real-data accuracy gate has passed.
-- Changed bytes for an existing provider ID currently raise SourceRevisionError; implement revision review before provider edit reconciliation. Re-encoded duplicates are not merged automatically.
-- Streams load in memory (100 MiB files / 500k samples); decode is not subprocess-isolated. Match computation currently holds a SQLite write transaction. Prefer one worker; large catalogs and true execution fencing need work.
-- Route identity can depend on import order; shifted loop starts, complex trails, near-parallel paths, dense geography, and resampling caps need validation.
-- Remote authentication/deployment is absent. Loopback protections are not identity authentication.
-- UI is an inspection shell. Moving-time policy, elevation filtering, zones/load, splits, richer charts and feature preferences remain for later.
-- Only local Python 3.13 was tested; CI/other Python versions/live Garmin remain unverified.
-
-### Continuation checkpoint — metadata, reprocessing, iPhone
-
-- User confirmed **iPhone first**. Native SwiftUI project now lives in `mobile/ios/`; detailed UI remains provisional. No Android work is selected.
-- Backend adds migrations 004 (audited reversible metadata + input revisions), 005 (successful decode history and preserved canonical revisions), 006 (stable library identity).
-- Sport/name overrides preserve decoded source data; optimistic revision conflicts return HTTP 409. Edits clear all derived data immediately and queue reanalysis. Stale in-flight calculations cannot overwrite newer metadata/streams. Route identities now include sport and geometry; matching version is 1.3.0.
-- `reparse` explicitly re-decodes archived originals. Successful snapshots are retained and included in backup/doctor. Ambiguous session count or multisession boundary changes fail without changing the prior activity mapping. No automatic source-revision reconciliation was added.
-- API/CLI support metadata/history/reparse. Optional private token-file authentication protects API and documentation. Non-loopback CLI binding requires token + TLS + explicit host. No service has been exposed remotely and no real access token was created.
-- New backend checks: **64 tests passed**, Ruff lint passed. Demo migrated/reparsed: 3 imports / 6 jobs; doctor passed, no failures/FK errors.
-- iPhone code: typed Foundation API client, version/capability handshake, HTTPS/token checks, rejected redirects, Keychain storage, atomic disposable offline cache, connection-generation fencing, activity/record/segment/settings screens, file-upload path. Synthetic demo fixture is generated from the actual Python API by `scripts/export_mobile_fixture.py`.
-- Native core initially passed 5 tests, with optional live-contract test skipped; a live rerun is in progress. Simulator app build succeeded with one nonfunctional AppIntents metadata warning. UI/integration validation still in progress; do not claim a physical-phone connection.
-- Running demo: session **40006**, observed PID **99230**, `http://127.0.0.1:8765`, command `.venv/bin/not-strava --data-dir data/demo serve --port 8765` (pre-rename; still running old code as of the rename checkpoint below); includes worker. Stop through session Ctrl-C if needed; verify process identity before using a PID.
-- Dedicated simulator created for this work: **Not Strava Foundation** (named before the rename), iPhone 17 Pro / iOS 26.5, UUID **AFDE2B10-E5E9-46EA-92BF-3768CD89A96E**. Existing unrelated simulators were not reused or changed.
-- Build log `/tmp/not-strava-ios-build.log`; UI test log `/tmp/not-strava-ios-tests.log`. Xcode 26.6, Swift 6.3.3, XcodeGen 2.49.0. Native Swift language mode 5, deployment target iOS 17.
-
-### Checkpoint — Git, rename to Skrita, roadmap docs (2026-12-06)
-
-- Initialized Git and published to the public repository `kainewhouse/skrita`. Commits use the GitHub no-reply address. Before publishing, the README's absolute home path was removed; secrets scan found none.
-- Renamed the product to **Skrita**: Python package `skrita`, CLI `skrita`, environment variables `SKRITA_DATA_DIR` / `SKRITA_TEST_URL`, API write header `X-Skrita-Client` (breaking for any old client), iOS project/targets `Skrita` / `SkritaCore`, bundle IDs `local.skrita.*`, Keychain service `local.skrita.ios`.
-- **Deliberately unchanged:** the stable-ID namespace `not-strava:` in `library.py` (`_ID_NAMESPACE`). Changing it would change every activity/segment ID and break existing libraries and backups.
-- The local checkout folder is still `~/projects/not-strava`; renaming it requires recreating `.venv` (absolute paths) and stopping the demo server.
-- The demo server (PID 99230) was left running with pre-rename code; restart it with `.venv/bin/skrita --data-dir data/demo serve --port 8765`. The old `.venv/bin/not-strava` entry point no longer works.
-- Verification after rename: **65 Python tests passed** (1 known Starlette warning), Ruff lint and format clean, JS syntax OK, `skrita --help` works. Xcode project regenerated with XcodeGen; Swift core **6 tests, 1 skipped (live contract), 0 failures**; simulator app build succeeded.
-- Added docs/ROADMAP.md (single ordered plan), docs/PARITY.md (Strava statistic status), ALGORITHMS.md "Training load and fitness (proposed)" with open choices for the user, and GARMIN.md "Bulk history import". README next-milestones now links to the roadmap.
+- The product rename changed package/CLI to `skrita`, env vars to `SKRITA_DATA_DIR` / `SKRITA_TEST_URL`, write header to `X-Skrita-Client`, native targets to `Skrita` / `SkritaCore`, bundle/Keychain IDs to `local.skrita.*`.
+- **Preserve `_ID_NAMESPACE = "not-strava:"` in library.py.** It deliberately survived the rename so activities, segments, backups and reviews retain identity.
+- Versions now: canonical schema **1**, parser **1.0.0**, general analysis **1.1.0**, matching **1.3.0**, training **1.0.0**; migrations **001–007**. Add migrations rather than modifying applied SQL.
+- Changed bytes for a provider ID still raise SourceRevisionError; no source revision activation/fuzzy merge workflow exists. Session remapping is intentionally blocked when identity is ambiguous.
+- Matching remains synthetic-only; route identity can depend on import order, shifted loop starts and near-parallel/complex geometry are unresolved. Streams load in memory (100 MiB / 500k sample caps). Match computation holds a SQLite write transaction; prefer one worker. True distributed write fencing is not implemented.
+- Training scores with accepted partial HR are partial observed load, not corrected totals; activity diagnostics expose that distinction. HR settings are library-wide. Missing data/history assumptions and pause ambiguity must remain visible.
+- iPhone cache is foreground/read-oriented; segment effort histories need a connection. No background upload queue, GPS recording, HealthKit, Watch app, or Android implementation. Token-protected browser UI still lacks a login form. No network endpoint was exposed beyond localhost.
+- Public-repository hygiene: keep personal files/settings, keys, caches, exports and backups ignored. Synthetic fixture regeneration: `.venv/bin/python scripts/export_mobile_fixture.py`; never use real library output.

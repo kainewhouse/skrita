@@ -107,9 +107,27 @@ public struct APIClient: Sendable {
         let records: [PersonalRecord] = try await request("api/records")
         let segments: [SegmentSummary] = try await request("api/segments")
         let status: ServerStatus = try await request("api/status")
+        var training: TrainingSeries?
+        if caps.features.contains("training_trends") {
+            let settings: TrainingConfiguration = try await request("api/training/settings")
+            guard let zone = TimeZone(identifier: settings.plan.timezone) else { throw APIError.invalidResponse }
+            var calendar = Calendar(identifier: .gregorian)
+            calendar.timeZone = zone
+            let end = Date()
+            let start = calendar.date(byAdding: .day, value: -364, to: end)!
+            let formatter = DateFormatter()
+            formatter.locale = Locale(identifier: "en_US_POSIX")
+            formatter.timeZone = zone
+            formatter.dateFormat = "yyyy-MM-dd"
+            training = try await trainingSeries(start: formatter.string(from: start), end: formatter.string(from: end))
+        }
         return LibrarySnapshot(endpoint: endpoint.absoluteString,
-            library: WireLibrary(capabilities: caps, activities: activities, records: records, segments: segments, status: status),
+            library: WireLibrary(capabilities: caps, activities: activities, records: records, segments: segments, status: status, training: training),
             truncated: truncated)
+    }
+
+    public func trainingSeries(start: String, end: String) async throws -> TrainingSeries {
+        try await request("api/training/series", query: [URLQueryItem(name: "start", value: start), URLQueryItem(name: "end", value: end)])
     }
 
     public func segmentEfforts(_ id: String) async throws -> [SegmentEffort] {

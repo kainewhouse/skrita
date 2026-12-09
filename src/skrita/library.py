@@ -20,6 +20,7 @@ from skrita.metadata import ConflictError, MetadataPatch, effective_activity
 from skrita.models import Activity
 from skrita.parsers import PARSER_VERSION, ParseError, parse
 from skrita.storage import Archive, digest
+from skrita.training_store import TrainingStore
 
 
 class SourceRevisionError(ValueError):
@@ -49,6 +50,8 @@ class Library:
         self.db = Database(settings.db_path)
         self.db.migrate()
         self.archive = Archive(settings.data_dir)
+        self.training = TrainingStore(self)
+        self.training.enqueue_missing()
 
     def submit(
         self,
@@ -171,13 +174,15 @@ class Library:
         revision = c.execute(
             "SELECT metadata_revision FROM activities WHERE id=?", (id_,)
         ).fetchone()[0]
-        return enqueue(
+        job = enqueue(
             c,
             "analyze",
             f"analyze:{id_}:{stream_hash}:{ANALYSIS_VERSION}:{MATCH_VERSION}:{revision}",
             {"activity_id": id_},
             rerun,
         )
+        self.training.enqueue(c, id_, rerun)
+        return job
 
     @staticmethod
     def _invalidate_analysis(c, id_: str):
@@ -185,7 +190,7 @@ class Library:
             "UPDATE activities SET analysis_json=NULL,analysis_version=NULL,analysis_input_json=NULL WHERE id=?",
             (id_,),
         )
-        for table in ("best_efforts", "route_members", "segment_efforts"):
+        for table in ("best_efforts", "route_members", "segment_efforts", "activity_training"):
             c.execute(f"DELETE FROM {table} WHERE activity_id=?", (id_,))
 
     def reparse(self, import_hash: str | None = None) -> int:

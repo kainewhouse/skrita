@@ -8,9 +8,9 @@ Status: **done**, **partial**, **planned** (method documented, not built), **mis
 
 | Strava feature | Status | Skrita today / plan | Method | Used |
 | --- | --- | --- | --- | --- |
-| Fitness & Freshness (fitness, fatigue, form) | planned | Needs a daily load series first. | [ALGORITHMS § Training load and fitness](ALGORITHMS.md#training-load-and-fitness-proposed) | |
-| Relative Effort | planned | Heart-rate zone load score; never labelled "Relative Effort". | Same section | |
-| Training zones (heart rate, power, pace) | missing | Requires dated thresholds. | | |
+| Fitness & Freshness (fitness, fatigue, form) | done (synthetic only) | Independent configurable 42-/7-day recurrence, missing-data flags, API and provisional iPhone chart; not numeric Strava parity. | [ALGORITHMS § Training load and fitness](ALGORITHMS.md#training-load-and-fitness-proposed) | |
+| Relative Effort | done (synthetic only) | Independent HRR zone-weighted score, versioned settings and coverage; not labelled Strava Relative Effort. | Same section | |
+| Training zones (heart rate, power, pace) | partial | Dated library-wide HRR profiles, five configurable zones, time in zones. Sport-specific HR, power and pace zones remain missing. | [TRAINING.md](TRAINING.md) | |
 | Power: weighted average power, intensity, training load, FTP | missing | Measured power and work are stored. | | |
 | Power curve | partial | Best power at 5 s, 30 s, 1 min, 5 min, 20 min only. | [ALGORITHMS § Best efforts](ALGORITHMS.md#best-efforts-and-records) | |
 | Grade Adjusted Pace | missing | Needs elevation filtering. | | |

@@ -63,13 +63,13 @@ The matcher rejects synthetic reverse traversals, shortcuts, long gaps, incomple
 
 ## Training load and fitness (proposed)
 
-**Status: proposed, not implemented.** SPEC.md requires these choices to be documented before building. Items marked *open* need the user's confirmation; the rest follow the spec. Nothing here should be labelled Strava "Relative Effort" or "Fitness".
+**Status: implemented with synthetic validation; real-device comparison remains open.** On December 6, 2026 the user confirmed configurable five-zone heart-rate-reserve defaults, weights 1–5, and 42-/7-day averages. No personal heart-rate values are assumed. These are independent training-trend methods; do not label the score Strava "Relative Effort" or claim numeric parity.
 
-**Heart-rate settings.** Store dated history of maximum and resting heart rate, plus optional lactate-threshold heart rate. An activity uses the settings in effect on its local date. Changing settings recalculates load for affected dates, like any other input revision. *Open:* zone model. The proposed default is five zones by heart-rate reserve (50–60, 60–70, 70–80, 80–90, 90–100%). Threshold-based zones are the alternative.
+**Heart-rate settings.** Store dated history of maximum and resting heart rate, plus optional lactate-threshold heart rate. An activity uses the latest profile effective on or before its start date in the configured reporting timezone. The whole activity load is assigned to that start date, including overnight activities. Profiles are library-wide in this first version; sport-specific profiles are deferred. Profiles before the first supplied effective date remain unknown. Reporting timezone and method parameters are explicit versioned inputs. Changing settings recalculates load for affected dates, like any other input revision. Confirmed default: five zones by heart-rate reserve (50–60, 60–70, 70–80, 80–90, 90–100%). Threshold-based zones are the alternative.
 
-**Time in zones.** Integrate valid heart-rate exposure (the same valid, timer-clipped intervals used for the heart-rate average) into non-overlapping zones. Time below zone 1 is recorded but carries no load. Coverage is zone seconds divided by timer time.
+**Time in zones.** Integrate valid heart-rate exposure (the same valid, timer-clipped intervals used for the heart-rate average) into non-overlapping zones. Time below zone 1 is recorded but carries no load. Coverage includes all valid positive heart-rate exposure, including below-zone time, divided by timer time (elapsed when no timer information exists). Exact lower bounds belong to the higher zone; values above the configured maximum stay in zone 5 and are flagged. Invalid/non-monotonic time suppresses load. If device timer totals indicate pauses but no timer-event locations exist, load remains unknown (`unlocated_timer_pauses`) instead of assigning those intervals arbitrarily.
 
-**Per-activity heart-rate load** (`hr_zone_load`, version 1.0.0). Sum of minutes in each zone multiplied by a zone weight. *Open:* weights; the proposed default is 1, 2, 3, 4, 5 for zones 1–5. Activities with heart-rate coverage below 50% produce no load and an `insufficient_hr_coverage` warning; they are never treated as zero.
+**Per-activity heart-rate load** (`hr_zone_load`, version 1.0.0). Sum of minutes in each zone multiplied by a zone weight. Confirmed configurable default: 1, 2, 3, 4, 5 for zones 1–5. Activities with heart-rate coverage below 50% produce no load and an `insufficient_hr_coverage` warning; they are never treated as zero.
 
 **Optional power load** (rides with power). A separate series using weighted power and dated FTP history, never mixed into the heart-rate series. *Open:* whether this is needed ([roadmap item 10](ROADMAP.md)).
 
@@ -81,10 +81,10 @@ The matcher rejects synthetic reverse traversals, shortcuts, long gaps, incomple
 - `fatigue_t = fatigue_(t-1) + (load_t − fatigue_(t-1)) / 7`
 - `form_t = fitness_(t-1) − fatigue_(t-1)` (yesterday's values, so today's workout does not change today's form)
 
-*Open:* the 42- and 7-day constants are the conventional choice in other training tools; Strava does not publish its constants. Both series start at zero on the first imported day, and the first 42 days are flagged `warm_up`. Incomplete days carry the previous values forward with a flag rather than counting as rest.
+Confirmed configurable smoothing periods are 42 and 7 days; no Strava constants are claimed. Both series start at zero on the first imported day, and the first 42 days are flagged `warm_up`. Incomplete days carry the previous values forward with a flag rather than counting as rest. A persistent `history_incomplete` flag records that missing input still affects later estimates. Days before the first imported activity have null trends; zeros initialize the first imported day only. Requested date windows use earlier imported history for initialization, not a new zero at the window boundary. Rest-day inference assumes the imported history is complete; it is not evidence of Garmin backfill completeness.
 
 These values describe training trends. They do not establish medical readiness.
 
 ## Not implemented
 
-Estimated moving time, derived splits, corrected elevation, zone history, zone load and fitness/fatigue (method proposed above), GAP, population comparisons, race predictions, maps/tiles, and live device timing. Canonical samples, laps, timer intervals, result provenance, and versioned jobs provide extension points for these features when priorities are known.
+Estimated moving time, derived splits, corrected elevation, sport-specific HR profiles, power/pace zones, power load, GAP, population comparisons, race predictions, maps/tiles, and live device timing. Library-wide dated HRR zones, zone load and fitness/fatigue/form are implemented as described above. Canonical samples, laps, timer intervals, result provenance, and versioned jobs provide extension points for these features when priorities are known.

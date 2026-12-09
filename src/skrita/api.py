@@ -1,5 +1,6 @@
 import json
 import secrets
+from datetime import date
 from importlib.resources import files
 from urllib.parse import urlsplit
 from zoneinfo import ZoneInfoNotFoundError
@@ -14,6 +15,7 @@ from skrita.config import Settings
 from skrita.jobs import Queue
 from skrita.library import Library
 from skrita.metadata import SPORTS, ConflictError, MetadataPatch
+from skrita.training import TrainingSettingsInput
 
 
 class SegmentInput(BaseModel):
@@ -134,6 +136,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
                 "file_import",
                 "metadata_overrides",
                 "decode_history",
+                "hr_zone_load",
+                "training_trends",
             ],
             "supported_formats": ["fit", "gpx", "tcx"],
             "garmin_sync": False,
@@ -173,6 +177,26 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     @app.get("/api/sports")
     def sports():
         return {"categories": SPORTS}
+
+    @app.get("/api/training/settings")
+    def training_settings():
+        return library.training.settings()
+
+    @app.put("/api/training/settings")
+    def update_training_settings(body: TrainingSettingsInput):
+        return library.training.update_settings(body)
+
+    @app.get("/api/training/settings/history")
+    def training_history():
+        return library.training.history()
+
+    @app.get("/api/activities/{id_}/training")
+    def activity_training(id_: str):
+        return library.training.activity_result(id_)
+
+    @app.get("/api/training/series")
+    def training_series(start: date, end: date, sport: str | None = None):
+        return library.training.series(start, end, sport or None)
 
     @app.get("/api/activities/{id_}/metadata")
     def metadata(id_: str):

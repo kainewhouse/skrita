@@ -85,6 +85,8 @@ class Worker:
                 self.library.decode_import(job["payload"]["hash"])
             elif job["kind"] == "analyze":
                 self.library.analyze_activity(job["payload"]["activity_id"])
+            elif job["kind"] == "training":
+                self.library.training.calculate_activity(job["payload"]["activity_id"])
             else:
                 raise ValueError("Unknown job kind")
             self.queue.finish(job["id"])

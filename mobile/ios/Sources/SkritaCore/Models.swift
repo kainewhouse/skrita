@@ -79,6 +79,46 @@ public struct WireLibrary: Codable, Sendable {
     public let records: [PersonalRecord]
     public let segments: [SegmentSummary]
     public let status: ServerStatus
+    public let training: TrainingSeries?
+
+    public init(capabilities: Capabilities, activities: [ActivitySummary], records: [PersonalRecord],
+                segments: [SegmentSummary], status: ServerStatus, training: TrainingSeries? = nil) {
+        self.capabilities = capabilities
+        self.activities = activities
+        self.records = records
+        self.segments = segments
+        self.status = status
+        self.training = training
+    }
+}
+
+public struct TrainingDay: Codable, Identifiable, Sendable {
+    public var id: String { date }
+    public let date: String
+    public let load: Double?
+    public let knownLoad: Double
+    public let activityCount: Int
+    public let incompleteActivityCount: Int
+    public let fitness: Double?
+    public let fatigue: Double?
+    public let form: Double?
+    public let flags: [String]
+}
+
+public struct TrainingSeries: Codable, Sendable {
+    public let method: String
+    public let version: String
+    public let timezone: String
+    public let settingsRevision: Int
+    public let pendingActivityCount: Int
+    public let fitnessDays: Double
+    public let fatigueDays: Double
+    public let days: [TrainingDay]
+}
+
+struct TrainingConfiguration: Decodable {
+    struct Plan: Decodable { let timezone: String }
+    let plan: Plan
 }
 
 public struct LibrarySnapshot: Codable, Sendable {

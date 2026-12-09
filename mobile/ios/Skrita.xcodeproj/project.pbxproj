@@ -11,6 +11,7 @@
 		0F7528264AEA9263132978DB /* SkritaCore in Frameworks */ = {isa = PBXBuildFile; productRef = 014DBA084257617D564F5DDB /* SkritaCore */; };
 		2EDB55988D007F3032D1A08C /* RootView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C2E847D0345771F8FD49DC5F /* RootView.swift */; };
 		389396DAD2F6F3150037A90E /* LibraryModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = B4680C62B87FF0CC5785AFC6 /* LibraryModel.swift */; };
+		3C7CAB9788BE5102FDCD3E08 /* KeychainTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4DF406C0F98D8CC03AF610EC /* KeychainTests.swift */; };
 		A2E45725183969D732DE4816 /* KeychainStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = A59EF37EAE5D6BDD9316E93E /* KeychainStore.swift */; };
 		ABB369E76F557AA6A41B2B7C /* SkritaUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9871460BDE151679C7E5772D /* SkritaUITests.swift */; };
 /* End PBXBuildFile section */
@@ -23,14 +24,23 @@
 			remoteGlobalIDString = 5795847986D77B744DF14B02;
 			remoteInfo = Skrita;
 		};
+		791E8C79B44AA7899CFA35E1 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 0014ED76A825A3F591E225F1 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 5795847986D77B744DF14B02;
+			remoteInfo = Skrita;
+		};
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
 		046698207DB8B711F58A71C3 /* Skrita.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = Skrita.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		4DF406C0F98D8CC03AF610EC /* KeychainTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeychainTests.swift; sourceTree = "<group>"; };
 		7E344CEF60C471828A31D795 /* SkritaUITests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = SkritaUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		9871460BDE151679C7E5772D /* SkritaUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SkritaUITests.swift; sourceTree = "<group>"; };
 		A175F43D048C87F7B3251AA5 /* SkritaApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SkritaApp.swift; sourceTree = "<group>"; };
 		A59EF37EAE5D6BDD9316E93E /* KeychainStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeychainStore.swift; sourceTree = "<group>"; };
+		B1EC4E428C025A55421ECBCA /* SkritaAppTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = SkritaAppTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		B4680C62B87FF0CC5785AFC6 /* LibraryModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LibraryModel.swift; sourceTree = "<group>"; };
 		C2E847D0345771F8FD49DC5F /* RootView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RootView.swift; sourceTree = "<group>"; };
 		ED845856D96DAFE8828EC425 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
@@ -69,6 +79,7 @@
 			isa = PBXGroup;
 			children = (
 				7762C7359AF82DEF80DDCCA8 /* App */,
+				C24C98AC0233FDA483C8C8E8 /* AppTests */,
 				0E5D5C69778BD8D32A0A53D8 /* Packages */,
 				1048CDEAF99C62E7AECD6C8E /* UITests */,
 				E90FA34923780E862AB575E6 /* Products */,
@@ -87,10 +98,19 @@
 			path = App;
 			sourceTree = "<group>";
 		};
+		C24C98AC0233FDA483C8C8E8 /* AppTests */ = {
+			isa = PBXGroup;
+			children = (
+				4DF406C0F98D8CC03AF610EC /* KeychainTests.swift */,
+			);
+			path = AppTests;
+			sourceTree = "<group>";
+		};
 		E90FA34923780E862AB575E6 /* Products */ = {
 			isa = PBXGroup;
 			children = (
 				046698207DB8B711F58A71C3 /* Skrita.app */,
+				B1EC4E428C025A55421ECBCA /* SkritaAppTests.xctest */,
 				7E344CEF60C471828A31D795 /* SkritaUITests.xctest */,
 			);
 			name = Products;
@@ -117,6 +137,24 @@
 			productName = Skrita;
 			productReference = 046698207DB8B711F58A71C3 /* Skrita.app */;
 			productType = "com.apple.product-type.application";
+		};
+		770D5262BE3A2299E59DBDD6 /* SkritaAppTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 2FE99E02D711CEB1BACE68D6 /* Build configuration list for PBXNativeTarget "SkritaAppTests" */;
+			buildPhases = (
+				792D85F745F48EC3CF112269 /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				4EE2435AA818C59F68550304 /* PBXTargetDependency */,
+			);
+			name = SkritaAppTests;
+			packageProductDependencies = (
+			);
+			productName = SkritaAppTests;
+			productReference = B1EC4E428C025A55421ECBCA /* SkritaAppTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
 		};
 		9DBA2B81EA38D866F1F94BCE /* SkritaUITests */ = {
 			isa = PBXNativeTarget;
@@ -148,6 +186,9 @@
 					5795847986D77B744DF14B02 = {
 						DevelopmentTeam = "";
 					};
+					770D5262BE3A2299E59DBDD6 = {
+						DevelopmentTeam = "";
+					};
 					9DBA2B81EA38D866F1F94BCE = {
 						DevelopmentTeam = "";
 						TestTargetID = 5795847986D77B744DF14B02;
@@ -173,6 +214,7 @@
 			targets = (
 				5795847986D77B744DF14B02 /* Skrita */,
 				9DBA2B81EA38D866F1F94BCE /* SkritaUITests */,
+				770D5262BE3A2299E59DBDD6 /* SkritaAppTests */,
 			);
 		};
 /* End PBXProject section */
@@ -197,9 +239,22 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		792D85F745F48EC3CF112269 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				3C7CAB9788BE5102FDCD3E08 /* KeychainTests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
+		4EE2435AA818C59F68550304 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 5795847986D77B744DF14B02 /* Skrita */;
+			targetProxy = 791E8C79B44AA7899CFA35E1 /* PBXContainerItemProxy */;
+		};
 		7C77FE9B8C27127455BA726A /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
 			target = 5795847986D77B744DF14B02 /* Skrita */;
@@ -208,6 +263,23 @@
 /* End PBXTargetDependency section */
 
 /* Begin XCBuildConfiguration section */
+		027DD742F93DC4C1A4337769 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = local.skrita.apptests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Skrita.app/Skrita";
+			};
+			name = Release;
+		};
 		30E4DA6A35065EC7790A85E0 /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
@@ -277,6 +349,7 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
+				"CODE_SIGN_IDENTITY[sdk=iphonesimulator*]" = "-";
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = App/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = Skrita;
@@ -297,6 +370,7 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
+				"CODE_SIGN_IDENTITY[sdk=iphonesimulator*]" = "-";
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = App/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = Skrita;
@@ -386,6 +460,23 @@
 			};
 			name = Release;
 		};
+		FAB91C14D3B253DB7362F2C7 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = local.skrita.apptests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Skrita.app/Skrita";
+			};
+			name = Debug;
+		};
 		FFC97054CA744D696C788083 /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
@@ -406,6 +497,15 @@
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
+		2FE99E02D711CEB1BACE68D6 /* Build configuration list for PBXNativeTarget "SkritaAppTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				FAB91C14D3B253DB7362F2C7 /* Debug */,
+				027DD742F93DC4C1A4337769 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
 		8ACD78FC0B3918AF89D3669C /* Build configuration list for PBXNativeTarget "Skrita" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (

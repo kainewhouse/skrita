@@ -164,6 +164,8 @@ Target common filtered views within two seconds on the chosen host after indexin
 
 ## Decisions to resolve before implementation
 
+Confirmed December 6, 2026: **iPhone first**; configurable five-zone heart-rate-reserve load with weights 1–5 and 42-/7-day trend periods. The user authorized those defaults without providing personal maximum/resting HR values. Implementation details and input limitations are in [docs/TRAINING.md](docs/TRAINING.md).
+
 - Which sports, Garmin devices, and sensors need first-class support?
 - Are personal segment records sufficient, or are other athletes' Strava rankings essential?
 - Which five to ten statistics or screens are used most often today?

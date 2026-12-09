@@ -41,7 +41,9 @@ final class LibraryModel: ObservableObject {
         }
         #endif
         guard let saved = UserDefaults.standard.string(forKey: "libraryEndpoint") else {
-            await useDemo()
+            // A first-launch demo has no credential dependency. Keychain may be
+            // unavailable while a device is locked, but bundled data still works.
+            loadDemo()
             return
         }
         do {
@@ -115,6 +117,12 @@ final class LibraryModel: ObservableObject {
             try await cache.clear()
             UserDefaults.standard.removeObject(forKey: "libraryEndpoint")
             endpoint = ""
+            loadDemo()
+        } catch { self.error = friendly(error) }
+    }
+
+    private func loadDemo() {
+        do {
             snapshot = try APIJSON.demo()
             isDemo = true
             message = "Fictional demo"

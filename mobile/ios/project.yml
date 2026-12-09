@@ -22,6 +22,7 @@ targets:
         PRODUCT_BUNDLE_IDENTIFIER: local.skrita.ios
         TARGETED_DEVICE_FAMILY: "1"
         GENERATE_INFOPLIST_FILE: YES
+        CODE_SIGN_IDENTITY[sdk=iphonesimulator*]: "-"
         INFOPLIST_KEY_CFBundleDisplayName: Skrita
         INFOPLIST_KEY_UILaunchScreen_Generation: YES
         INFOPLIST_KEY_NSLocalNetworkUsageDescription: Connect to your private activity library.
@@ -41,10 +42,20 @@ targets:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: local.skrita.uitests
         GENERATE_INFOPLIST_FILE: YES
+  SkritaAppTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources: [AppTests]
+    dependencies:
+      - target: Skrita
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: local.skrita.apptests
+        GENERATE_INFOPLIST_FILE: YES
 schemes:
   Skrita:
     build:
       targets:
         Skrita: all
     test:
-      targets: [SkritaUITests]
+      targets: [SkritaAppTests, SkritaUITests]

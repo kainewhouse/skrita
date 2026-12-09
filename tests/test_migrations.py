@@ -52,7 +52,7 @@ def test_existing_schema_three_upgrades_with_original_stream_history(tmp_path):
     assert len(history["canonical_revisions"]) == 1
     assert history["canonical_revisions"][0]["stream_hash"] == stream_hash
     with upgraded.db.connect() as c:
-        assert c.execute("SELECT max(version) FROM schema_migrations").fetchone()[0] == 6
+        assert c.execute("SELECT max(version) FROM schema_migrations").fetchone()[0] == 7
         identity = c.execute("SELECT id FROM library_identity").fetchone()[0]
     again = Library(settings)
     with again.db.connect() as c:

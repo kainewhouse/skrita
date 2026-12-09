@@ -3,12 +3,14 @@ import json
 import sys
 import threading
 from dataclasses import replace
+from datetime import date
 from pathlib import Path
 
 from skrita.backup import backup_library, restore_library, verify_backup
 from skrita.config import Settings
 from skrita.library import Library
 from skrita.metadata import SPORTS, MetadataPatch
+from skrita.training import TrainingSettingsInput
 from skrita.worker import Worker
 
 
@@ -72,6 +74,19 @@ def parser() -> argparse.ArgumentParser:
         "history", help="Inspect canonical decode and metadata edit history"
     )
     history.add_argument("activity_id")
+    training = commands.add_parser(
+        "training-settings", help="Inspect or replace dated heart-rate settings (JSON input)"
+    )
+    training.add_argument(
+        "--file", type=Path, help="JSON with expected_revision and plan; personal values stay local"
+    )
+    training.add_argument("--no-process", action="store_true")
+    series = commands.add_parser(
+        "training-series", help="Export daily load and training trends as JSON"
+    )
+    series.add_argument("--start", required=True, type=date.fromisoformat)
+    series.add_argument("--end", required=True, type=date.fromisoformat)
+    series.add_argument("--sport")
     backup = commands.add_parser("backup", help="Create a consistent portable snapshot")
     backup.add_argument("destination", type=Path)
     restore = commands.add_parser("restore", help="Restore into a new --data-dir")
@@ -231,6 +246,16 @@ def execute(args) -> dict | None:
         return result
     elif args.command == "history":
         return library.history(args.activity_id)
+    elif args.command == "training-settings":
+        if args.file is None:
+            return library.training.settings()
+        body = TrainingSettingsInput.model_validate_json(args.file.read_text())
+        result = library.training.update_settings(body)
+        if not args.no_process:
+            worker.drain()
+        return result
+    elif args.command == "training-series":
+        return library.training.series(args.start, args.end, args.sport)
     elif args.command == "backup":
         return backup_library(library, args.destination)
     elif args.command == "export":

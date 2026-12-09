@@ -120,3 +120,27 @@ def test_metadata_and_reparse_api(client):
     )
     Worker(client.app.state.library).drain()
     assert len(client.get(f"/api/activities/{id_}/history").json()["canonical_revisions"]) == 2
+
+
+def test_training_api_missing_settings_history_and_daily_series(client):
+    headers = {"X-Skrita-Client": "local"}
+    client.post("/api/imports?filename=ride.gpx", content=gpx_bytes(), headers=headers)
+    Worker(client.app.state.library).drain()
+    id_ = client.get("/api/activities").json()[0]["id"]
+    assert client.get(f"/api/activities/{id_}/training").json()["result"]["load"] is None
+    settings = client.get("/api/training/settings").json()
+    assert settings["plan"]["profiles"] == []
+    settings["plan"]["profiles"] = [
+        {"effective_from": "2026-01-01", "resting_bpm": 60, "maximum_bpm": 160}
+    ]
+    body = {"expected_revision": settings["revision"], "plan": settings["plan"]}
+    assert client.put("/api/training/settings", json=body, headers=headers).status_code == 200
+    assert client.put("/api/training/settings", json=body, headers=headers).status_code == 409
+    Worker(client.app.state.library).drain()
+    assert client.get(f"/api/activities/{id_}/training").json()["result"]["load"] == 20
+    assert len(client.get("/api/training/settings/history").json()) == 2
+    series = client.get("/api/training/series?start=2026-01-01&end=2026-01-03")
+    assert series.status_code == 200
+    assert series.json()["days"][0]["load"] == 20
+    assert series.json()["days"][1]["load"] == 0
+    assert client.get("/api/training/series?start=2026-01-02&end=2026-01-01").status_code == 422
