@@ -1,5 +1,6 @@
 import SwiftUI
 import Charts
+import MapKit
 import UniformTypeIdentifiers
 import SkritaCore
 
@@ -80,9 +81,18 @@ struct ActivitiesView: View {
 }
 
 struct ActivityView: View {
+    @EnvironmentObject var model: LibraryModel
     let activity: ActivitySummary
+    @State private var track: [CLLocationCoordinate2D] = []
+    @State private var trackLoaded = false
+    @State private var shared: SharedFile?
+    @State private var exporting: String?
+    @State private var exportError: String?
+
     var body: some View {
         List {
+            Section { header }
+                .listRowInsets(EdgeInsets())
             Section {
                 LabeledContent("Sport", value: sportName(activity.sport))
                 if let date = activity.startDate { LabeledContent("Started", value: date.formatted()) }
@@ -99,7 +109,77 @@ struct ActivityView: View {
                     Section("Data quality") { ForEach(analysis.warnings, id: \.self) { Text($0.replacingOccurrences(of: "_", with: " ")) } }
                 }
             } else { Text("The server has not finished processing this activity.") }
-        }.navigationTitle(activity.name).navigationBarTitleDisplayMode(.inline)
+        }
+        .navigationTitle(activity.name).navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            ToolbarItem(placement: .topBarTrailing) {
+                Menu {
+                    if model.exportFormats.isEmpty {
+                        Text(model.isDemo ? "Export needs a connected library" : "This server does not offer exports yet")
+                    } else {
+                        Menu {
+                            ForEach(model.exportFormats, id: \.self) { format in
+                                Button(exportLabel(format)) { Task { await export(format) } }
+                            }
+                        } label: { Label("Export track", systemImage: "square.and.arrow.up") }
+                    }
+                } label: {
+                    if exporting != nil { ProgressView() } else { Image(systemName: "ellipsis.circle") }
+                }
+                .accessibilityLabel("Activity actions")
+            }
+        }
+        .sheet(item: $shared) { file in ShareSheet(url: file.url) }
+        .alert("Export failed", isPresented: Binding(get: { exportError != nil }, set: { if !$0 { exportError = nil } })) {
+            Button("OK", role: .cancel) {}
+        } message: { Text(exportError ?? "") }
+        .task { await loadTrack() }
+    }
+
+    /// Swipeable header: the map first; photo pages will follow it.
+    @ViewBuilder private var header: some View {
+        TabView {
+            Group {
+                if track.count > 1 {
+                    Map(initialPosition: .automatic, interactionModes: [.pan, .zoom]) {
+                        MapPolyline(coordinates: track).stroke(.orange, lineWidth: 4)
+                        Annotation("Start", coordinate: track[0]) { Circle().fill(.green).frame(width: 12, height: 12).overlay(Circle().stroke(.white, lineWidth: 2)) }
+                        Annotation("Finish", coordinate: track[track.count - 1]) { Circle().fill(.red).frame(width: 12, height: 12).overlay(Circle().stroke(.white, lineWidth: 2)) }
+                    }
+                    .mapStyle(.standard(elevation: .realistic, pointsOfInterest: .excludingAll))
+                } else {
+                    ContentUnavailableView(trackLoaded ? "No GPS track" : "Loading map", systemImage: trackLoaded ? "map" : "hourglass")
+                }
+            }
+        }
+        .tabViewStyle(.page(indexDisplayMode: .automatic))
+        .frame(height: 300)
+    }
+
+    private func loadTrack() async {
+        guard !trackLoaded else { return }
+        let points = (try? await model.track(activity)) ?? []
+        track = points.map { CLLocationCoordinate2D(latitude: $0.latitude, longitude: $0.longitude) }
+        trackLoaded = true
+    }
+
+    private func export(_ format: String) async {
+        exporting = format
+        defer { exporting = nil }
+        do { shared = SharedFile(url: try await model.exportFile(activity, format: format)) }
+        catch { exportError = model.describe(error) }
+    }
+
+    private func exportLabel(_ format: String) -> String {
+        switch format {
+        case "gpx": return "GPX"
+        case "tcx": return "TCX (Garmin training)"
+        case "original": return "Original file"
+        case "kml": return "KML (Google Earth)"
+        case "geojson": return "GeoJSON"
+        case "csv": return "CSV (all samples)"
+        default: return format.uppercased()
+        }
     }
 
     @ViewBuilder private func metric(_ name: String, key: String, metrics: [String: Metric], format: (Double?) -> String) -> some View {
@@ -274,4 +354,15 @@ private func duration(_ value: Double?) -> String {
     let seconds = max(0, Int(value.rounded()))
     if seconds >= 3600 { return "\(seconds / 3600)h \((seconds % 3600) / 60)m" }
     return "\(seconds / 60)m \(seconds % 60)s"
+}
+
+struct SharedFile: Identifiable { let url: URL; var id: URL { url } }
+
+/// The system share sheet (Save to Files, AirDrop, other apps).
+struct ShareSheet: UIViewControllerRepresentable {
+    let url: URL
+    func makeUIViewController(context: Context) -> UIActivityViewController {
+        UIActivityViewController(activityItems: [url], applicationActivities: nil)
+    }
+    func updateUIViewController(_ controller: UIActivityViewController, context: Context) {}
 }

@@ -129,6 +129,27 @@ final class LibraryModel: ObservableObject {
         } catch { self.error = friendly(error) }
     }
 
+    var exportFormats: [String] { isDemo ? [] : snapshot?.library.capabilities.exportFormats ?? [] }
+
+    func track(_ activity: ActivitySummary) async throws -> [TrackCoordinate] {
+        guard let client else { return [] }
+        return try await client.track(activity.id)
+    }
+
+    /// Download an export into a fresh temporary folder and return its file URL for sharing.
+    func exportFile(_ activity: ActivitySummary, format: String) async throws -> URL {
+        guard let client else { throw APIError.unauthorized }
+        let file = try await client.export(activity.id, format: format)
+        let folder = FileManager.default.temporaryDirectory.appendingPathComponent("exports", isDirectory: true)
+        try? FileManager.default.removeItem(at: folder)
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        let url = folder.appendingPathComponent(file.filename)
+        try file.data.write(to: url, options: .atomic)
+        return url
+    }
+
+    func describe(_ error: Error) -> String { friendly(error) }
+
     func efforts(_ segment: SegmentSummary) async throws -> [SegmentEffort] {
         guard let client else { return [] }
         return try await client.segmentEfforts(segment.id)

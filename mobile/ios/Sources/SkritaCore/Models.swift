@@ -6,6 +6,21 @@ public struct Capabilities: Codable, Sendable {
     public let authenticationRequired: Bool
     public let features: [String]
     public let garminSync: Bool
+    /// Track export formats the server offers (absent on older servers).
+    public let exportFormats: [String]?
+}
+
+/// One map point of an activity track.
+public struct TrackCoordinate: Sendable, Hashable {
+    public let latitude: Double
+    public let longitude: Double
+    public init(latitude: Double, longitude: Double) { self.latitude = latitude; self.longitude = longitude }
+}
+
+/// A downloaded export: file bytes and the server's suggested file name.
+public struct ExportedFile: Sendable {
+    public let data: Data
+    public let filename: String
 }
 
 public struct Metric: Codable, Sendable {

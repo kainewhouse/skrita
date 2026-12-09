@@ -2,7 +2,7 @@ import Foundation
 
 public enum APIError: Error, LocalizedError, Equatable {
     case invalidEndpoint, insecureEndpoint, unauthorized, incompatibleVersion, invalidResponse
-    case http(Int), tooLarge, cancelled, unsupportedFormat
+    case http(Int), tooLarge, cancelled, unsupportedFormat, noTrack
 
     public var errorDescription: String? {
         switch self {
@@ -15,6 +15,7 @@ public enum APIError: Error, LocalizedError, Equatable {
         case .tooLarge: return "The response or recording exceeds the supported size limit."
         case .cancelled: return "The connection changed before this request completed."
         case .unsupportedFormat: return "Choose an uncompressed FIT, GPX, or TCX recording."
+        case .noTrack: return "This activity has no GPS track to export in that format."
         }
     }
 }
@@ -128,6 +129,60 @@ public struct APIClient: Sendable {
 
     public func trainingSeries(start: String, end: String) async throws -> TrainingSeries {
         try await request("api/training/series", query: [URLQueryItem(name: "start", value: start), URLQueryItem(name: "end", value: end)])
+    }
+
+    private struct StreamPage: Decodable {
+        struct Sample: Decodable { let latitude: Double?; let longitude: Double? }
+        let total: Int
+        let samples: [Sample]
+    }
+
+    /// The activity's GPS track, evenly thinned to at most `maxPoints` for drawing.
+    public func track(_ id: String, maxPoints: Int = 2000) async throws -> [TrackCoordinate] {
+        var points: [TrackCoordinate] = []
+        var offset = 0
+        while offset < 500_000 {
+            try Task.checkCancellation()
+            let page: StreamPage = try await request("api/activities/\(id)/stream", query: [
+                URLQueryItem(name: "offset", value: String(offset)), URLQueryItem(name: "limit", value: "10000")
+            ])
+            points += page.samples.compactMap { sample in
+                guard let lat = sample.latitude, let lon = sample.longitude else { return nil }
+                return TrackCoordinate(latitude: lat, longitude: lon)
+            }
+            offset += page.samples.count
+            if page.samples.isEmpty || offset >= page.total { break }
+        }
+        return Self.thin(points, to: maxPoints)
+    }
+
+    /// Keep every n-th item plus the last, so the shape and both ends survive.
+    public static func thin<T>(_ items: [T], to limit: Int) -> [T] {
+        guard limit > 1, items.count > limit else { return items }
+        let step = Double(items.count - 1) / Double(limit - 1)
+        return (0..<limit).map { items[Int((Double($0) * step).rounded())] }
+    }
+
+    /// Download an activity export (gpx, tcx, kml, geojson, csv or original).
+    public func export(_ id: String, format: String) async throws -> ExportedFile {
+        guard ["gpx", "tcx", "kml", "geojson", "csv", "original"].contains(format) else { throw APIError.unsupportedFormat }
+        var request = URLRequest(url: endpoint.appendingPathComponent("api/activities/\(id)/export/\(format)"))
+        if !token.isEmpty { request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization") }
+        let (data, response) = try await transport.send(request)
+        if response.statusCode == 401 || response.statusCode == 403 { throw APIError.unauthorized }
+        if response.statusCode == 409 { throw APIError.noTrack }
+        guard response.statusCode == 200 else { throw APIError.http(response.statusCode) }
+        guard data.count <= 200 * 1024 * 1024 else { throw APIError.tooLarge }
+        let disposition = response.value(forHTTPHeaderField: "Content-Disposition") ?? ""
+        return ExportedFile(data: data, filename: Self.filename(fromDisposition: disposition) ?? "activity.\(format)")
+    }
+
+    /// The plain `filename="…"` from a Content-Disposition header, reduced to a safe base name.
+    public static func filename(fromDisposition header: String) -> String? {
+        guard let range = header.range(of: #"filename="([^"]+)""#, options: .regularExpression) else { return nil }
+        let quoted = header[range].dropFirst("filename=\"".count).dropLast()
+        let name = (String(quoted) as NSString).lastPathComponent
+        return name.isEmpty || name.hasPrefix(".") ? nil : name
     }
 
     public func segmentEfforts(_ id: String) async throws -> [SegmentEffort] {
