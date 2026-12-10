@@ -52,7 +52,9 @@ def definition(
         "RunAtLoad": True,
         "KeepAlive": True,
         "ThrottleInterval": 30,
-        "ProcessType": "Background",
+        # Standard, not Background: Background throttles CPU/I/O and made
+        # interactive API reads (e.g. /api/home) 5-20x slower.
+        "ProcessType": "Standard",
         "WorkingDirectory": str(data_dir.resolve()),
         "StandardOutPath": str(logs / "server.log"),
         "StandardErrorPath": str(logs / "server.log"),

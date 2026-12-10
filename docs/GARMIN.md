@@ -25,7 +25,7 @@ Skrita imports activities automatically from Garmin Connect through Garmin's **P
    .venv/bin/skrita --data-dir data/personal service status
    ```
 
-   This installs a LaunchAgent (`~/Library/LaunchAgents/local.skrita.server.plist`) that runs `serve` in your login session, restarts it if it exits, and logs to `<library>/logs/server.log`. `service uninstall` removes it. Alternatively run `serve` or `worker` by hand. The server checks Garmin every 15 minutes. The first check backfills the full history; later checks fetch only new activities.
+   This installs a LaunchAgent (`~/Library/LaunchAgents/local.skrita.server.plist`) that runs `serve` in your login session, restarts it if it exits, and logs to `<library>/logs/server.log`. It runs at the standard process priority: the background priority throttled interactive API requests. `service uninstall` removes it. Alternatively run `serve` or `worker` by hand. The server checks Garmin every 15 minutes. The first check backfills the full history; later checks fetch only new activities.
 5. Record the key's expiry date so Skrita can warn 14 days ahead (Garmin does not report it through the API):
 
    ```sh
