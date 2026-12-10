@@ -22,6 +22,8 @@ from skrita.jobs import Queue
 from skrita.lap_stats import lap_stats
 from skrita.library import Library
 from skrita.metadata import SPORTS, ConflictError, MetadataPatch, effective_activity
+from skrita.photo_store import PhotoStore
+from skrita.photos import DERIVATIVE_LIMITS, MAX_ORIGINAL_BYTES
 from skrita.training import TrainingSettingsInput
 
 
@@ -34,6 +36,19 @@ class SegmentInput(BaseModel):
 
 class ExclusionInput(BaseModel):
     excluded: bool
+
+
+class PhotoOrderInput(BaseModel):
+    photo_ids: list[str] = Field(max_length=200)
+
+
+async def read_body(request: Request, limit: int, message: str) -> bytes:
+    data = bytearray()
+    async for chunk in request.stream():
+        if len(data) + len(chunk) > limit:
+            raise HTTPException(413, message)
+        data.extend(chunk)
+    return bytes(data)
 
 
 def create_app(settings: Settings | None = None, garmin_sync=None) -> FastAPI:
@@ -75,7 +90,7 @@ def create_app(settings: Settings | None = None, garmin_sync=None) -> FastAPI:
         response.headers["Referrer-Policy"] = "no-referrer"
         if request.url.path == "/":
             response.headers["Content-Security-Policy"] = (
-                "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'"
+                "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'"
             )
         return response
 
@@ -167,6 +182,7 @@ def create_app(settings: Settings | None = None, garmin_sync=None) -> FastAPI:
                 "activity_lap_stats",
                 "activity_search",
                 "home_cards",
+                "activity_photos",
                 *(["garmin_sync_now"] if garmin_sync is not None else []),
             ],
             "supported_formats": ["fit", "gpx", "tcx"],
@@ -376,6 +392,67 @@ def create_app(settings: Settings | None = None, garmin_sync=None) -> FastAPI:
         if not library.delete_activity(id_):
             raise HTTPException(404)
         return {"deleted": True, "original_retained": True}
+
+    # Activity photos (docs/ARCHITECTURE.md § Activity photos). Bodies are raw bytes.
+    photos = PhotoStore(library)
+
+    def image_response(data: bytes, media_type: str, disposition: str) -> Response:
+        return Response(
+            data,
+            media_type=media_type,
+            headers={
+                "Content-Disposition": disposition,
+                "Content-Security-Policy": "default-src 'none'; sandbox",
+            },
+        )
+
+    @app.get("/api/activities/{id_}/photos")
+    def list_photos(id_: str):
+        return photos.photos(id_)
+
+    @app.post("/api/activities/{id_}/photos")
+    async def add_photo(
+        id_: str, request: Request, captured_at: str | None = Query(None, max_length=64)
+    ):
+        from starlette.concurrency import run_in_threadpool
+
+        data = await read_body(request, MAX_ORIGINAL_BYTES, "Photo exceeds the 25 MiB limit")
+        photo, created = await run_in_threadpool(photos.add, id_, data, captured_at)
+        return JSONResponse(photo, status_code=201 if created else 200)
+
+    @app.put("/api/activities/{id_}/photos/order")
+    def reorder_photos(id_: str, body: PhotoOrderInput):
+        return photos.reorder(id_, body.photo_ids)
+
+    @app.put("/api/activities/{id_}/photos/{photo_id}/{variant}")
+    async def put_photo_derivative(id_: str, photo_id: str, variant: str, request: Request):
+        from starlette.concurrency import run_in_threadpool
+
+        if variant not in DERIVATIVE_LIMITS:
+            raise HTTPException(404, "Unknown photo variant")
+        limit = DERIVATIVE_LIMITS[variant][0]
+        data = await read_body(request, limit, f"The {variant} image exceeds {limit} bytes")
+        return await run_in_threadpool(photos.put_derivative, id_, photo_id, variant, data)
+
+    @app.get("/api/activities/{id_}/photos/{photo_id}/{variant}")
+    def photo_file(id_: str, photo_id: str, variant: str):
+        if variant not in {"display", "thumbnail", "original"}:
+            raise HTTPException(404, "Unknown photo variant")
+        data, media_type, extension = photos.read(id_, photo_id, variant)
+        if variant == "original":
+            disposition = f'attachment; filename="photo-{photo_id}{extension}"'
+        else:
+            disposition = f'inline; filename="photo-{photo_id}-{variant}.jpg"'
+        return image_response(data, media_type, disposition)
+
+    @app.post("/api/activities/{id_}/photos/{photo_id}/cover")
+    def cover_photo(id_: str, photo_id: str):
+        return photos.set_cover(id_, photo_id)
+
+    @app.delete("/api/activities/{id_}/photos/{photo_id}")
+    def delete_photo(id_: str, photo_id: str):
+        removed = photos.delete(id_, photo_id)
+        return {"deleted": True, "blobs_removed": removed}
 
     @app.get("/api/summary")
     def summary(timezone: str = "UTC", sport: str | None = None):

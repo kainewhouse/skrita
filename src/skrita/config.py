@@ -26,5 +26,5 @@ class Settings:
 
     def initialize(self) -> None:
         self.data_dir.mkdir(parents=True, exist_ok=True, mode=0o700)
-        for name in ("originals", "streams", "inbox"):
+        for name in ("originals", "streams", "inbox", "photos"):
             (self.data_dir / name).mkdir(exist_ok=True, mode=0o700)

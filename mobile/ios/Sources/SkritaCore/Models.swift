@@ -47,6 +47,9 @@ public struct ActivitySummary: Codable, Identifiable, Sendable {
     /// Current-library records held by this activity's best efforts (absent on older
     /// servers and caches). Not achievements as of the activity date.
     public let prCount: Int?
+    /// Attached photos and the first (cover) photo's ID (absent on older servers and caches).
+    public let photoCount: Int?
+    public let coverPhotoId: String?
 
     public var startDate: Date? { start.flatMap(APIJSON.date) }
 }

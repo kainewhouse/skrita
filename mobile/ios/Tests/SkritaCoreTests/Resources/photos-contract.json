@@ -1,0 +1,63 @@
+{
+  "activity_id": "13d1627a-5c5e-5ba0-aa10-1a7715817e08",
+  "limits": {
+    "display_bytes": 8388608,
+    "display_long_edge": 2048,
+    "original_bytes": 26214400,
+    "photos_per_activity": 200,
+    "thumbnail_bytes": 1048576,
+    "thumbnail_long_edge": 512
+  },
+  "photos": [
+    {
+      "activity_id": "13d1627a-5c5e-5ba0-aa10-1a7715817e08",
+      "captured_at": "2026-01-01T13:05:00+00:00",
+      "cover": true,
+      "created_at": "2026-01-02T00:00:00+00:00",
+      "display": {
+        "byte_count": 116,
+        "height": 1200,
+        "media_type": "image/jpeg",
+        "sha256": "646c4c768f5821713a0619485bafa878d42614d81e7e567f906d1538379dcf66",
+        "width": 1600
+      },
+      "height": 1200,
+      "id": "c4b249d6-e6b5-515e-b0b2-49199b7afd36",
+      "original": {
+        "byte_count": 116,
+        "height": 1200,
+        "media_type": "image/jpeg",
+        "sha256": "646c4c768f5821713a0619485bafa878d42614d81e7e567f906d1538379dcf66",
+        "width": 1600
+      },
+      "position": 0,
+      "thumbnail": {
+        "byte_count": 116,
+        "height": 300,
+        "media_type": "image/jpeg",
+        "sha256": "bfda4833edcb8deea6d3264d1d8fdd6485139ba05e9cc64d1a67a65837caabd7",
+        "width": 400
+      },
+      "width": 1600
+    },
+    {
+      "activity_id": "13d1627a-5c5e-5ba0-aa10-1a7715817e08",
+      "captured_at": null,
+      "cover": false,
+      "created_at": "2026-01-02T00:00:00+00:00",
+      "display": null,
+      "height": 600,
+      "id": "b360b810-11d2-5b6e-8c04-43bc19841d9f",
+      "original": {
+        "byte_count": 116,
+        "height": 600,
+        "media_type": "image/jpeg",
+        "sha256": "cbe5fbe2f7b9c75d16b438a00f94dc9f6a214bcb37f9f75cf4543d4e2522e195",
+        "width": 800
+      },
+      "position": 1,
+      "thumbnail": null,
+      "width": 800
+    }
+  ]
+}

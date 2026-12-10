@@ -52,6 +52,7 @@ struct ActivityView: View {
     @State private var exporting: String?
     @State private var exportError: String?
     @State private var fullMap = false
+    @StateObject private var photoState = ActivityPhotoState()
 
     var body: some View {
         List {
@@ -71,6 +72,16 @@ struct ActivityView: View {
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
                 Menu {
+                    if model.canEditPhotos {
+                        Button { photoState.pickerShown = true } label: { Label("Add photos", systemImage: "photo.badge.plus") }
+                        #if DEBUG
+                        if ProcessInfo.processInfo.arguments.contains("--uitest-synthetic-photo") {
+                            Button("Add synthetic test photo") { Task { await photoState.addSyntheticPhoto(to: activity, model: model) } }
+                        }
+                        #endif
+                    } else if model.supportsPhotos {
+                        Text("Adding photos needs a connected library")
+                    }
                     if model.exportFormats.isEmpty {
                         Text(model.isDemo ? "Export needs a connected library" : "This server does not offer exports yet")
                     } else {
@@ -88,7 +99,7 @@ struct ActivityView: View {
         }
         .fullScreenCover(isPresented: $fullMap) {
             NavigationStack {
-                mapContent
+                mapContent(interactive: true)
                     .navigationTitle("Activity map").navigationBarTitleDisplayMode(.inline)
                     .toolbar { Button("Done") { fullMap = false } }
             }
@@ -98,12 +109,14 @@ struct ActivityView: View {
             Button("OK", role: .cancel) {}
         } message: { Text(exportError ?? "") }
         .task(id: model.endpoint) { await loadDetails() }
+        .activityPhotos(activity, state: photoState)
     }
 
-    /// Swipeable header: the map first; photo pages will follow it.
+    /// Swipeable header: the map first, then the activity's photos (tap for the viewer).
     @ViewBuilder private var header: some View {
         TabView {
-            mapContent
+            // With photos, horizontal drags page the carousel; the full-screen map stays interactive.
+            mapContent(interactive: photoState.photos.isEmpty)
                 .simultaneousGesture(TapGesture().onEnded { if track.count > 1 { fullMap = true } })
                 .overlay(alignment: .bottomTrailing) {
                     if track.count > 1 {
@@ -111,15 +124,18 @@ struct ActivityView: View {
                             .accessibilityLabel("Open full-screen map").padding()
                     }
                 }
-
+            ForEach(photoState.photos) { photo in
+                PhotoPage(photo: photo).contentShape(Rectangle()).onTapGesture { photoState.viewing = photo.id }
+                    .accessibilityAddTraits(.isButton)
+            }
         }
         .tabViewStyle(.page(indexDisplayMode: .automatic))
         .frame(height: 300)
     }
 
-    @ViewBuilder private var mapContent: some View {
+    @ViewBuilder private func mapContent(interactive: Bool) -> some View {
         if track.count > 1 {
-            Map(initialPosition: .automatic, interactionModes: [.pan, .zoom]) {
+            Map(initialPosition: .automatic, interactionModes: interactive ? [.pan, .zoom] : []) {
                 if let charts = bundle?.charts {
                     ForEach(Array(trackSections(charts.points).enumerated()), id: \.offset) { _, section in
                         MapPolyline(coordinates: section).stroke(.green, lineWidth: 4)

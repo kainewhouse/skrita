@@ -42,7 +42,7 @@ Status: **done**, **partial**, **planned** (method documented, not built), **mis
 | Interactive charts | partial | Bounded aligned server streams; linked iPhone and web distance charts for elevation, pace/GAP, HR, cadence and power; selection highlights the track. | Same | yes |
 | Pace zones (GAP-based, six zones) | missing | Needs GAP. | | yes |
 | Calories | done (device value) | iPhone shows source calories when present; no inferred calorie formula. | | yes |
-| Photos on activities, swipeable with the map | missing | Owner requirement; see UI_SPEC § Activity detail. | | yes |
+| Photos on activities, swipeable with the map | partial | Native picker, map/photo carousel, full-screen viewer and cover ordering implemented; physical-phone validation/deployment pending. Cards retain map/track with photo badge. Web and Garmin media import remain. | | yes |
 | Export GPX and other track formats | done | `GET /api/activities/{id}/export/{gpx,tcx,kml,geojson,csv,original}`; web detail has an Export selector; iPhone ⋯ menu → Export track opens the share sheet. GPX/KML/GeoJSON need GPS (409 otherwise); GPX carries hr/cad but not power (TCX does). | | yes |
 | Edit actions: crop, split, correct elevation/distance, hide map ends | missing | Later. | | yes |
 

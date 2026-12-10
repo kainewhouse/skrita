@@ -62,6 +62,43 @@ def lap_recording():
     return bytes(encoder.close())
 
 
+def synthetic_jpeg(width: int, height: int) -> bytes:
+    """Structurally valid, metadata-free synthetic JPEG bytes (contract shape only)."""
+
+    def segment(marker: int, payload: bytes) -> bytes:
+        return bytes([0xFF, marker]) + (len(payload) + 2).to_bytes(2, "big") + payload
+
+    frame = b"\x08" + height.to_bytes(2, "big") + width.to_bytes(2, "big") + b"\x01\x01\x11\x00"
+    return (
+        b"\xff\xd8"
+        + segment(0xE0, b"JFIF\x00\x01\x01\x00\x00\x01\x00\x01\x00\x00")
+        + segment(0xDB, b"\x00" + bytes(range(64)))
+        + segment(0xC0, frame)
+        + segment(0xDA, b"\x01\x01\x00\x00\x3f\x00")
+        + b"\x12\x34\xff\xd9"
+    )
+
+
+def photos_contract(client: TestClient, activity_id: str) -> dict:
+    """Photo list contract: one complete photo and one without derivatives (added after
+    the demo library export so demo summaries stay photo-free)."""
+    headers = {"X-Skrita-Client": "local"}
+    path = f"/api/activities/{activity_id}/photos"
+    first = client.post(
+        path,
+        content=synthetic_jpeg(1600, 1200),
+        headers=headers,
+        params={"captured_at": "2026-01-01T13:05:00+00:00"},
+    ).json()
+    client.put(f"{path}/{first['id']}/display", content=synthetic_jpeg(1600, 1200), headers=headers)
+    client.put(f"{path}/{first['id']}/thumbnail", content=synthetic_jpeg(400, 300), headers=headers)
+    client.post(path, content=synthetic_jpeg(800, 600), headers=headers)
+    listing = client.get(path).json()
+    for photo in listing["photos"]:
+        photo["created_at"] = "2026-01-02T00:00:00+00:00"
+    return listing
+
+
 def main():
     with tempfile.TemporaryDirectory(prefix="skrita-mobile-fixture-") as temporary:
         app = create_app(Settings(Path(temporary)))
@@ -96,6 +133,7 @@ def main():
                 a["id"] for a in app.state.library.list_activities() if a["id"] not in details
             )
             lap_contract = client.get(f"/api/activities/{lap_id}/lap-stats").json()
+            photo_contract = photos_contract(client, wire["activities"][0]["id"])
         wire["capabilities"]["library_id"] = "synthetic-demo"
         segment_id = "8d7348de-23f6-5689-a5a1-300b87be7178"
         wire["segments"][0]["id"] = segment_id
@@ -137,6 +175,9 @@ def main():
         lap_path.write_text(json.dumps(lap_contract, indent=2, sort_keys=True) + "\n")
         lap_path.with_name("search-contract.json").write_text(
             json.dumps(search_contract, indent=2, sort_keys=True) + "\n"
+        )
+        lap_path.with_name("photos-contract.json").write_text(
+            json.dumps(photo_contract, indent=2, sort_keys=True) + "\n"
         )
         path.with_name("demo-home.json").write_text(
             json.dumps(home_fixture(), indent=1, sort_keys=True) + "\n"

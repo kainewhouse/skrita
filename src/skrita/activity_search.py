@@ -51,7 +51,11 @@ mine AS (
     )
     GROUP BY m.activity_id
 )
-SELECT page.*,coalesce(prs.pr_count,0) AS pr_count FROM page
+SELECT page.*,coalesce(prs.pr_count,0) AS pr_count,
+    (SELECT count(*) FROM activity_photos ph WHERE ph.activity_id=page.id) AS photo_count,
+    (SELECT ph.id FROM activity_photos ph WHERE ph.activity_id=page.id
+        ORDER BY ph.position,ph.id LIMIT 1) AS cover_photo_id
+FROM page
 LEFT JOIN prs ON prs.activity_id=page.id
 ORDER BY page.start DESC,page.id"""
 

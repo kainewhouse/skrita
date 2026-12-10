@@ -9,6 +9,7 @@ from pathlib import Path
 from skrita.config import Settings
 from skrita.jobs import now_iso
 from skrita.library import Library
+from skrita.photo_store import photo_blob_lock, referenced_photo_paths
 from skrita.storage import digest
 
 
@@ -19,20 +20,24 @@ def backup_library(library: Library, destination: Path) -> dict:
     destination.parent.mkdir(parents=True, exist_ok=True)
     staging = Path(tempfile.mkdtemp(prefix=".skrita-backup-", dir=destination.parent))
     try:
-        db_copy = staging / "library.sqlite3"
-        with library.db.connect() as source, sqlite3.connect(db_copy) as target:
-            source.backup(target)
-        with sqlite3.connect(db_copy) as db:
-            originals = [row[0] for row in db.execute("SELECT original_path FROM imports")]
-            streams = [row[0] for row in db.execute("SELECT stream_path FROM activities")]
-            streams.extend(
-                row[0] for row in db.execute("SELECT stream_path FROM canonical_revisions")
-            )
-        paths = ["library.sqlite3", *sorted(set(originals + streams))]
-        for relative in paths[1:]:
-            target_path = staging / relative
-            target_path.parent.mkdir(parents=True, exist_ok=True)
-            shutil.copyfile(library.archive.resolve(relative), target_path)
+        # Pin mutable photo retention before snapshotting. Cleanup in another
+        # process must not unlink files referenced by this snapshot while copying.
+        with photo_blob_lock(library):
+            db_copy = staging / "library.sqlite3"
+            with library.db.connect() as source, sqlite3.connect(db_copy) as target:
+                source.backup(target)
+            with sqlite3.connect(db_copy) as db:
+                originals = [row[0] for row in db.execute("SELECT original_path FROM imports")]
+                streams = [row[0] for row in db.execute("SELECT stream_path FROM activities")]
+                streams.extend(
+                    row[0] for row in db.execute("SELECT stream_path FROM canonical_revisions")
+                )
+                photos = referenced_photo_paths(db)
+            paths = ["library.sqlite3", *sorted(set(originals + streams + photos))]
+            for relative in paths[1:]:
+                target_path = staging / relative
+                target_path.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copyfile(library.archive.resolve(relative), target_path)
         manifest = {
             "format_version": 1,
             "created_at": now_iso(),
@@ -67,6 +72,7 @@ def verify_backup(source: Path) -> dict:
             required.update(
                 row[0] for row in db.execute("SELECT stream_path FROM canonical_revisions")
             )
+        required.update(referenced_photo_paths(db))
         if not required.issubset(manifest["files"]):
             raise ValueError("Backup is missing files referenced by the database")
     return manifest

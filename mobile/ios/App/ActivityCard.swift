@@ -53,9 +53,10 @@ struct ActivityCard: View {
                 }
             }
             previewMap
+                .accessibilityIdentifier("activityCardMap")
+                .overlay(alignment: .topTrailing) { CardPhotoBadge(activity: activity) }
                 .frame(height: 180)
                 .clipShape(RoundedRectangle(cornerRadius: 10))
-                .accessibilityIdentifier("activityCardMap")
         }
         .padding(.vertical, 8)
         .task(id: model.previewEpoch) {

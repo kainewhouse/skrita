@@ -92,6 +92,27 @@ public struct APIClient: Sendable {
         catch { throw APIError.invalidResponse }
     }
 
+    /// Authenticated raw request for endpoint extensions in other files of this module.
+    /// Writes carry the local-client header; 401/403 map to `unauthorized`.
+    func send(_ method: String, _ path: String, query: [URLQueryItem] = [], body: Data? = nil,
+              contentType: String? = nil, accept: String? = nil) async throws -> (Data, HTTPURLResponse) {
+        var parts = URLComponents(url: endpoint.appendingPathComponent(path), resolvingAgainstBaseURL: false)!
+        if !query.isEmpty {
+            parts.queryItems = query
+            parts.percentEncodedQuery = parts.percentEncodedQuery?.replacingOccurrences(of: "+", with: "%2B")
+        }
+        var request = URLRequest(url: parts.url!)
+        request.httpMethod = method
+        request.httpBody = body
+        if let contentType { request.setValue(contentType, forHTTPHeaderField: "Content-Type") }
+        if let accept { request.setValue(accept, forHTTPHeaderField: "Accept") }
+        if method != "GET" { request.setValue("local", forHTTPHeaderField: "X-Skrita-Client") }
+        if !token.isEmpty { request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization") }
+        let (data, response) = try await transport.send(request)
+        if response.statusCode == 401 || response.statusCode == 403 { throw APIError.unauthorized }
+        return (data, response)
+    }
+
     /// Authenticated JSON GET for endpoint extensions in other files of this module.
     func get<T: Decodable>(_ path: String, query: [URLQueryItem] = []) async throws -> T {
         try await request(path, query: query)

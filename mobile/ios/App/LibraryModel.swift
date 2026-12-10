@@ -25,6 +25,11 @@ final class LibraryModel: ObservableObject {
     }
     private var previewTasks: [String: PreviewWork] = [:]
     private var activePreviewRequests = 0
+    /// Photo counts/covers changed on this phone since the summaries were loaded
+    /// (roadmap item 10; the rest lives in ActivityPhotos.swift).
+    @Published var photoOverrides: [String: PhotoCardInfo] = [:]
+    var photoClient: APIClient? { client }
+    var photoGeneration: UUID { generation }
 
     // Activities list: server keyset pages when advertised, otherwise the same filters
     // over the summaries already on the phone (demo, offline cache, older servers).
@@ -128,6 +133,8 @@ final class LibraryModel: ObservableObject {
         previewEpoch = UUID()
         for work in previewTasks.values { work.task.cancel() }
         previewTasks.removeAll(); previewCache.removeAll(); previewOrder.removeAll()
+        photoOverrides.removeAll()
+        PhotoImageCache.shared.removeAllObjects()
     }
 
     // Only visible cards request previews. A small bounded queue avoids a burst while scrolling.

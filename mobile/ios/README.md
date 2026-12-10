@@ -6,6 +6,7 @@ Native iPhone foundation, selected by the user on December 6, 2026. SwiftUI scre
 
 - Typed API models, capability/version handshake, stable server library identity.
 - Activities with keyword/sport/date search and progressive server pages (capability `activity_search`), their available metrics/quality flags, personal records, segment list and connected effort history, processing/sync status, and a provisional Training chart backed by the server's versioned daily series.
+- Activity photo picker, metadata-free previews, map/photo carousel and cover ordering (capability `activity_photos`); photo bytes stay in memory. Physical picker/upload verification remains pending.
 - Fictional bundled demo generated from the real backend API.
 - Atomic, versioned offline snapshot of the activity list/metrics, records, segments and status. Refresh failures retain the last complete snapshot and display its timestamp. Segment effort history currently needs a connection.
 - Keychain storage for the personal-server access token; no Garmin credentials enter this app.
@@ -13,7 +14,7 @@ Native iPhone foundation, selected by the user on December 6, 2026. SwiftUI scre
 - Foreground Files import into the backend's existing original archive and job pipeline. Uploads are capped at 100 MiB and accept uncompressed FIT/GPX/TCX. Imports do not imply processing has completed; refresh to see results.
 - Cache-generation checks prevent an old connection's request from refilling a disconnected cache. Switching connections clears the prior cache. Cache files contain no credential and are excluded from device backups.
 
-Not implemented: GPS recording, Apple Watch companion, HealthKit, background upload/download scheduling, push, native sport-edit UI, interactive maps, local segment matching, offline write queue, pairing QR codes, App Store/TestFlight distribution, or Android. Garmin Connect sync is still unconfigured on the backend. Importing from Files has transport coverage but still needs a real device/provider-file-picker exercise.
+Not implemented: GPS recording, Apple Watch companion, HealthKit, background upload/download scheduling, push, native sport-edit UI, local segment matching, offline write queue, pairing QR codes, App Store/TestFlight distribution, or Android. Garmin Connect sync is configured on the private backend. Importing from Files has transport coverage but still needs a real device/provider-file-picker exercise.
 
 ## Open and build
 
@@ -27,7 +28,7 @@ xcodebuild -project Skrita.xcodeproj -scheme Skrita \
   -derivedDataPath DerivedData CODE_SIGN_IDENTITY=- build
 ```
 
-Deployment target is iOS 17. The local build uses Xcode 26.6 / Swift 6.3.3 and Swift language mode 5. Simulator builds use local ad-hoc signing (`CODE_SIGN_IDENTITY=-`) so Keychain works; do not disable code signing for runtime tests. This does not require an Apple account. No third-party Swift dependencies are needed. `SkritaCore` is a local Swift package. A physical-device build requires selecting the user's development team/signing identity in Xcode; none has been selected here.
+Deployment target is iOS 17. The local build uses Xcode 26.6 / Swift 6.3.3 and Swift language mode 5. Simulator builds use local ad-hoc signing (`CODE_SIGN_IDENTITY=-`) so Keychain works; do not disable code signing for runtime tests. This does not require an Apple account. No third-party Swift dependencies are needed. `SkritaCore` is a local Swift package. A physical-device build requires selecting the user's development team/signing identity in Xcode; pass the existing team locally; never commit signing identifiers.
 
 ## Simulator backend
 
@@ -43,9 +44,9 @@ The app starts in a clearly labeled fictional demo until connected. It restores 
 
 ## Physical-phone connection boundary
 
-The current desktop library defaults to loopback. Do not enter a Mac LAN address and expect it to work automatically. A physical-phone path needs an authenticated HTTPS endpoint the phone can reach, with a certificate trusted by iOS. No network deployment, tunnel, certificate, Apple account, or user phone was configured during this work.
+The current desktop library defaults to loopback. Do not enter a Mac LAN address and expect it to work automatically. A physical-phone path needs an authenticated HTTPS endpoint the phone can reach, with a certificate trusted by iOS. The owner’s existing installation uses authenticated tailnet HTTPS; physical connection review remains pending for the latest app build.
 
-The backend now supports a private access token and either direct TLS with explicit allowed hosts or a separately configured TLS reverse proxy to loopback. See the [mobile architecture and connection plan](../../docs/MOBILE.md). Connection setup and a physical-device verification are the next integration milestone.
+The backend now supports a private access token and either direct TLS with explicit allowed hosts or a separately configured TLS reverse proxy to loopback. See the [mobile architecture and connection plan](../../docs/MOBILE.md). Physical-device verification of the latest build remains an integration milestone.
 
 ## Tests
 

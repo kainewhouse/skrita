@@ -137,6 +137,87 @@ final class SkritaUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["0 activities"].waitForExistence(timeout: 10))
     }
 
+    /// Page the activity header until a photo page is on screen.
+    @MainActor
+    private func swipeToPhoto(_ app: XCUIApplication) -> XCUIElement {
+        let photo = app.descendants(matching: .any)["activityPhoto"].firstMatch
+        for _ in 0..<12 {
+            if photo.exists && photo.isHittable { break }
+            let header = app.maps.firstMatch
+            if header.exists { header.swipeLeft() } else { app.swipeLeft() }
+            _ = photo.waitForExistence(timeout: 2)
+        }
+        return photo
+    }
+
+    @MainActor
+    func testDemoPhotoCarouselAndViewer() throws {
+        let app = XCUIApplication()
+        app.launchArguments = ["--uitest-demo"]
+        app.launch()
+        app.tabBars.buttons["Activities"].tap()
+        XCTAssertTrue(app.staticTexts["3 activities"].waitForExistence(timeout: 10))
+        // The card keeps its map and adds a photo count (programmatically drawn demo photos).
+        let badge = app.descendants(matching: .any)["activityCardPhotos"].firstMatch
+        for _ in 0..<3 where !badge.waitForExistence(timeout: 5) { app.swipeUp() }
+        XCTAssertEqual(badge.label, "3 photos")
+        XCTAssertTrue(app.descendants(matching: .any)["activityCardMap"].firstMatch.exists)
+        app.staticTexts["Demo ride 5 — synthetic"].tap()
+        XCTAssertTrue(app.descendants(matching: .any)["activityHeadline"].waitForExistence(timeout: 10))
+        let photo = swipeToPhoto(app)
+        XCTAssertTrue(photo.isHittable)
+        photo.tap()
+        XCTAssertTrue(app.navigationBars["1 of 3 · Cover"].waitForExistence(timeout: 10))
+        app.swipeLeft()
+        XCTAssertTrue(app.navigationBars["2 of 3"].waitForExistence(timeout: 10))
+        app.buttons["Photo actions"].tap()
+        XCTAssertTrue(app.staticTexts["Demo photos cannot be changed"].waitForExistence(timeout: 5)
+            || app.buttons["Demo photos cannot be changed"].exists)
+        app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+        app.buttons["Done"].firstMatch.tap()
+        XCTAssertTrue(app.descendants(matching: .any)["activityHeadline"].waitForExistence(timeout: 10))
+    }
+
+    @MainActor
+    func testSimulatorAddsViewsAndDeletesPhoto() throws {
+        // Synthetic server only (TEST_RUNNER_SKRITA_UITEST_URL). The system photo picker runs
+        // out of process, so a debug hook uploads a drawn image through the same pipeline.
+        let server = ProcessInfo.processInfo.environment["SKRITA_UITEST_URL"] ?? "http://127.0.0.1:8765"
+        let app = XCUIApplication()
+        app.launchArguments = ["--uitest-server", server, "--uitest-synthetic-photo"]
+        app.launch()
+        XCTAssertTrue(app.staticTexts["Connected"].waitForExistence(timeout: 30))
+        app.tabBars.buttons["Activities"].tap()
+        XCTAssertTrue(app.staticTexts["3 activities"].waitForExistence(timeout: 10))
+        let badge = app.descendants(matching: .any)["activityCardPhotos"].firstMatch
+        XCTAssertFalse(badge.exists)
+        app.staticTexts["Demo ride 5 — synthetic"].tap()
+        XCTAssertTrue(app.descendants(matching: .any)["activityHeadline"].waitForExistence(timeout: 15))
+        app.buttons["Activity actions"].tap()
+        app.buttons["Add synthetic test photo"].tap()
+        let photo = swipeToPhoto(app)
+        XCTAssertTrue(photo.isHittable)
+        // Back on the list, the card shows the new photo without a full refresh.
+        app.navigationBars.buttons.element(boundBy: 0).tap()
+        XCTAssertTrue(badge.waitForExistence(timeout: 10))
+        XCTAssertEqual(badge.label, "1 photo")
+        app.staticTexts["Demo ride 5 — synthetic"].tap()
+        let again = swipeToPhoto(app)
+        XCTAssertTrue(again.isHittable)
+        again.tap()
+        XCTAssertTrue(app.navigationBars["1 of 1 · Cover"].waitForExistence(timeout: 10))
+        app.buttons["Photo actions"].tap()
+        app.buttons["Delete photo"].firstMatch.tap()
+        let confirm = app.sheets.buttons["Delete photo"].exists ? app.sheets.buttons["Delete photo"] : app.buttons["Delete photo"].firstMatch
+        XCTAssertTrue(confirm.waitForExistence(timeout: 5))
+        confirm.tap()
+        XCTAssertTrue(app.descendants(matching: .any)["activityHeadline"].waitForExistence(timeout: 15))
+        XCTAssertFalse(app.navigationBars["1 of 1 · Cover"].exists)
+        app.navigationBars.buttons.element(boundBy: 0).tap()
+        XCTAssertTrue(app.staticTexts["3 activities"].waitForExistence(timeout: 10))
+        XCTAssertFalse(badge.waitForExistence(timeout: 3))
+    }
+
     @MainActor
     func testSimulatorConnectsToRunningDemoServer() throws {
         // Run with an isolated synthetic backend (default port 8765; override with

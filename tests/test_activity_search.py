@@ -129,6 +129,8 @@ def test_legacy_list_shape_and_offset_paging_unchanged(client):
         "analysis",
         "analysis_version",
         "pr_count",
+        "photo_count",
+        "cover_photo_id",
     }
     assert "splits" not in first[0]["analysis"]
     assert [a["id"] for a in client.get("/api/activities?sport=cycling").json()] == ["id4", "id2"]
