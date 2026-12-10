@@ -88,6 +88,11 @@ public struct APIClient: Sendable {
         catch { throw APIError.invalidResponse }
     }
 
+    /// Authenticated JSON GET for endpoint extensions in other files of this module.
+    func get<T: Decodable>(_ path: String, query: [URLQueryItem] = []) async throws -> T {
+        try await request(path, query: query)
+    }
+
     public func fetchSnapshot() async throws -> LibrarySnapshot {
         let caps: Capabilities = try await request("api/capabilities")
         guard caps.apiVersion == 1 else { throw APIError.incompatibleVersion }

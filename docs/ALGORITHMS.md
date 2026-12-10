@@ -119,3 +119,44 @@ Full-activity accepted distance edges, timer union, filtered altitude, centred m
 HR/cadence/power means integrate left-held valid sensor intervals independently of GPS. Zero HR is absent; measured zero cadence/power is valid. No exposure yields null, never invented zero. Coverage uses exact event-active time when known, otherwise the explicit lap wall-clock span. A source lap timer total is preserved and labelled but cannot locate pauses; unknown pause locations are warned, observed means are not extrapolated. Known fully paused windows may produce zero derived movement/distance.
 
 This is an on-demand calculation with its own version and the underlying analysis version; no stored personal records or original lap totals are replaced, and no library rebuild/migration is required. Typical consecutive laps visit intersecting prepared intervals using binary search; entirely overlapping source windows can still require samples × laps work. Full canonical streams remain subject to the existing memory caps.
+
+
+## Home cards and progress (home method 1.0.0)
+
+**Status: specified December 9, 2026 before implementation (roadmap item 9).** `GET /api/home` and `GET /api/progress` (capability `home_cards`) aggregate stored results only: activity rows, the stored analysis metrics, stored per-activity `hr_zone_load` results and stored best efforts. They never read canonical streams. These are Skrita's own definitions; no Strava number is reproduced or claimed.
+
+**Inputs per activity.** Effective sport (`activities.sport`, which includes overrides), start instant, and four stored analysis values: `distance_m`, filtered `elevation_gain_m`, `moving_time_s` and `elapsed_s`. An activity whose analysis is pending, or an older analysis lacking a metric, contributes to the activity count but not to that metric's sum; each sum reports how many counted activities lacked the value (`missing`). Missing values are never treated as zero. Deleted activities are excluded. Activities without a start time are excluded and counted (`undated_count`).
+
+**Local days and weeks.** The request names an IANA timezone (`tz`; default: the training reporting timezone). An activity belongs to the local calendar date of its start instant in that timezone; the whole activity counts on that date, including overnight activities (the same rule as `/api/summary` and training load). Weeks start on **Monday** and run Monday–Sunday in local dates (ISO weeks); DST changes do not matter because only local dates are compared. `as_of` (default: today in `tz`) is the reference date: activities dated after it are ignored by every date-based card, so a fixed `as_of` reproduces a historical view. The week start is fixed to Monday in this version.
+
+**This week.** Totals for the week containing `as_of` (distance, elevation gain, moving time, count), plus the same totals for that week and the 11 preceding weeks (12 weekly values, oldest first) for the card chart.
+
+**Progress ranges.** Each range is an inclusive window of local dates ending on `as_of`:
+
+| Range | Window start | Buckets |
+| --- | --- | --- |
+| 7D | `as_of − 6 days` | daily |
+| 1M | one calendar month before `as_of`, plus one day (day clamped to month length) | daily |
+| 3M / 6M | three / six calendar months before, plus one day | Monday weeks |
+| YTD | 1 January of `as_of`'s year | Monday weeks |
+| 1Y | one calendar year before, plus one day | Monday weeks |
+
+Weekly buckets are clipped to the window, so the first and last bucket may be partial; each bucket reports its own start and end date. The **prior equal range** is the same number of days immediately before the window, except YTD, whose prior range is 1 January to the same month and day of the previous year (29 February maps to 28 February). **% change** = 100 × (current − prior) / prior for each metric; it is null when the prior total is zero (no meaningful percentage), and both totals carry their `missing` counts. Count has no missing values.
+
+**Streak (weeks).** A week is active when it contains at least one dated activity on or before `as_of` (matching the sport filter); analysis completeness does not matter. The **current streak** is the number of consecutive active weeks ending at the current week if it is active, otherwise ending at the previous week — the in-progress week cannot break a streak until it ends (`current_includes_this_week` says which). If neither the current nor previous week is active the current streak is 0. The **longest streak** is the longest run of consecutive active weeks in all history up to `as_of`; ties choose the most recent run. The drill-down lists the 10 most recent runs.
+
+**Training log mini.** The current and previous week, Monday–Sunday, with each day's activities (start order) carrying sport and a duration: `moving_time_s` when known, else `elapsed_s` (`duration_basis`). Clients colour dots by sport and size them by duration. At most 40 activities per week are listed; a `truncated` count reports the rest.
+
+**Fitness.** The existing training method (42-/7-day recurrences, missing-data and warm-up flags) applied to the stored per-activity loads, filtered by sport when requested, exactly as `/api/training/series`. Training days use the **training reporting timezone**, not `tz`. The card window is `as_of − 89 days … as_of`; current fitness is the value on `as_of`; the 30-day change is fitness on `as_of` minus fitness 30 days earlier, null when either is null.
+
+**Weekly load and usual range.** Labelled *Skrita HRR zone load*, never Strava Relative Effort. Each activity is **scored** (current stored result with a load), **unscored** (current result whose load is null: missing profile, insufficient heart-rate coverage, unlocated pauses or invalid timing) or **pending** (no current result for the active settings/method/input). A week's total is the sum of scored loads in `tz` weeks; counts of unscored and pending activities are reported, and unscored activities add nothing (the total describes scored training only). The **usual range** comes from the 12 complete weeks immediately before the current week, restricted to weeks on or after the week of the first dated activity matching the filter, and excluding any week with a pending activity; weeks with no activities count as zero. With at least 4 such weeks and at least one scored activity among them, the band is the 25th–75th percentile of those weekly totals using linear interpolation between order statistics (`(n − 1)·p` position); otherwise the band is null with a reason (`insufficient_history`, `no_scored_activities`). Status compares the week-to-date total: `below` (< low), `within`, `above` (> high) or `unknown`; early in a week a low reading is expected. The card also returns the day-by-day cumulative total for this week (null after `as_of`) and last week, last week's total, the 12 weekly totals for the drill-down chart, and this week's activities with their loads (at most 40).
+
+**Training zones.** Time in each of the five HRR zones plus below-zone time over the last 30 local days (`as_of − 29 … as_of`) and the 30 days before, summed from current stored results that had a heart-rate profile (including partial coverage; observed exposure is not scaled). Other activities are counted as `excluded`. The top zone is the zone with most time (null when there is none); its change is current minus prior seconds.
+
+**Best efforts.** The most recent five rank-1 efforts per sport/kind/target in the **current library** — the same ranking as `/api/records` (eligible, not excluded, non-deleted; ties earliest start then ID) — sorted by effort start, newest first. These are current-library ranks, not a timeline of records as they stood when set; `as_of` does not filter them.
+
+**Monthly.** The calendar month containing `as_of` (day 1 through `as_of`) and the whole previous calendar month, in `tz`. For each metric, a daily cumulative series: the value on day *d* is the sum of the metric over local dates 1…*d* of that month. The headline compares this month to date with the previous month to the same day of month (clamped to its length) and also gives the previous month's full total.
+
+**Sport filter.** `sport` restricts every card, including fitness, load, zones and best efforts, to the effective sport category. `sports` lists the categories present (with counts) for the filter chips, independent of the filter.
+
+**Cost.** One SQL statement extracts the four metric values (SQLite JSON functions) and training state for all non-deleted activities; best efforts use the existing ranking query. Everything else is a single pass in Python plus the daily fitness recurrence from the first activity. Responses are bounded (12 weeks, ≤ 2 × 40 log entries, 90 fitness days, 5 efforts, ≤ 62 monthly days, ≤ 54 progress buckets).

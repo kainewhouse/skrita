@@ -7,15 +7,14 @@ import SkritaCore
 struct RootView: View {
     @EnvironmentObject var model: LibraryModel
     var body: some View {
+        // UI_SPEC navigation: Home · Activities · Training · Settings; Records and Segments open from Home.
         TabView {
+            NavigationStack { HomeView() }
+                .tabItem { Label("Home", systemImage: "house") }
             NavigationStack { ActivitiesView() }
                 .tabItem { Label("Activities", systemImage: "figure.run") }
-            NavigationStack { RecordsView() }
-                .tabItem { Label("Records", systemImage: "chart.bar") }
             NavigationStack { TrainingView() }
                 .tabItem { Label("Training", systemImage: "chart.xyaxis.line") }
-            NavigationStack { SegmentsView() }
-                .tabItem { Label("Segments", systemImage: "point.topleft.down.to.point.bottomright.curvepath") }
             NavigationStack { ConnectionView() }
                 .tabItem { Label("Settings", systemImage: "gearshape") }
         }

@@ -16,6 +16,7 @@ from skrita.activity_context import activity_context
 from skrita.activity_preview import activity_preview
 from skrita.activity_stats import chart_stream
 from skrita.config import Settings
+from skrita.home import RANGES, HomeService
 from skrita.jobs import Queue
 from skrita.lap_stats import lap_stats
 from skrita.library import Library
@@ -163,6 +164,7 @@ def create_app(settings: Settings | None = None, garmin_sync=None) -> FastAPI:
                 "activity_context",
                 "activity_preview",
                 "activity_lap_stats",
+                "home_cards",
                 *(["garmin_sync_now"] if garmin_sync is not None else []),
             ],
             "supported_formats": ["fit", "gpx", "tcx"],
@@ -364,6 +366,31 @@ def create_app(settings: Settings | None = None, garmin_sync=None) -> FastAPI:
     def summary(timezone: str = "UTC", sport: str | None = None):
         try:
             return library.summary(timezone, sport or None)
+        except ZoneInfoNotFoundError:
+            raise HTTPException(422, "Unknown reporting timezone") from None
+
+    home_service = HomeService(library)
+
+    @app.get("/api/home")
+    def home(
+        tz: str | None = Query(None, max_length=64),
+        sport: str | None = Query(None, max_length=64),
+        as_of: date | None = None,
+    ):
+        try:
+            return home_service.home(tz or None, sport or None, as_of)
+        except ZoneInfoNotFoundError:
+            raise HTTPException(422, "Unknown reporting timezone") from None
+
+    @app.get("/api/progress")
+    def progress(
+        range_: str = Query("1M", alias="range", pattern="^(" + "|".join(RANGES) + ")$"),
+        tz: str | None = Query(None, max_length=64),
+        sport: str | None = Query(None, max_length=64),
+        as_of: date | None = None,
+    ):
+        try:
+            return home_service.progress(range_, tz or None, sport or None, as_of)
         except ZoneInfoNotFoundError:
             raise HTTPException(422, "Unknown reporting timezone") from None
 
