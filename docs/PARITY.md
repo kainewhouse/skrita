@@ -51,7 +51,7 @@ Status: **done**, **partial**, **planned** (method documented, not built), **mis
 | Strava feature | Status | Skrita today / plan | Method | Used |
 | --- | --- | --- | --- | --- |
 | Weekly, monthly, yearly, all-time totals | partial | `/api/summary`; iPhone Home this-week totals with 12-week chart and monthly totals (`/api/home`). No yearly/all-time screen yet. | [ALGORITHMS § Home cards](ALGORITHMS.md#home-cards-and-progress-home-method-100) | yes |
-| Training log calendar | missing | | | yes |
+| Training log calendar | partial | Stored-result weekly/day and year/month API plus native view; missing metrics explicit, sport filters. Tag model and device UI verification remain. | [ALGORITHMS](ALGORITHMS.md#training-log-and-calendar-method-100) | yes |
 | Goals | missing | | | shown, low priority |
 | Progress over a range with % vs prior period and compare range | partial | `/api/progress` and iPhone Progress drill-down: 7D/1M/3M/6M/YTD/1Y, four metrics, % vs prior equal range. Compare-date-range overlay missing. | [ALGORITHMS § Home cards](ALGORITHMS.md#home-cards-and-progress-home-method-100) | yes |
 | Monthly cumulative, this month vs last | done | iPhone Home card and drill-down; time, distance, elevation, count; sport filter. | [ALGORITHMS § Home cards](ALGORITHMS.md#home-cards-and-progress-home-method-100) | yes |

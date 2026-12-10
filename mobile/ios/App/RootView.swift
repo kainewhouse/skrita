@@ -259,6 +259,12 @@ struct TrainingView: View {
     var body: some View {
         List {
             Section { ConnectionBanner() }
+            Section {
+                NavigationLink { TrainingLogView() } label: {
+                    Label("Training log and calendar", systemImage: "calendar")
+                }.accessibilityIdentifier("trainingLogLink")
+            }
+
             if let series = model.snapshot?.library.training {
                 Section("Training trends") {
                     Chart(Array(series.days.enumerated()), id: \.element.id) { index, day in

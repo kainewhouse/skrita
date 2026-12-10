@@ -174,3 +174,11 @@ Weekly buckets are clipped to the window, so the first and last bucket may be pa
 **Sport filter.** `sport` restricts every card, including fitness, load, zones and best efforts, to the effective sport category. `sports` lists the categories present (with counts) for the filter chips, independent of the filter.
 
 **Cost.** One SQL statement extracts the four metric values (SQLite JSON functions) and training state for all non-deleted activities; best efforts use the existing ranking query. Everything else is a single pass in Python plus the daily fitness recurrence from the first activity. Responses are bounded (12 weeks, ≤ 2 × 40 log entries, 90 fitness days, 5 efforts, ≤ 62 monthly days, ≤ 54 progress buckets).
+
+## Training log and calendar (method 1.0.0)
+
+The log and calendar use stored activity summaries and analyses in one SQLite read snapshot; they never parse tracks or calculate new effort records. Whole activities belong to their start date in the requested IANA timezone (default: training reporting timezone). Undated activities are excluded from calendar cells and counted explicitly. Deleted activities are excluded. Sport filters use effective activity metadata.
+
+Weeks run Monday–Sunday. A month log includes complete overlapping weeks, with `in_month` on each day; its headline totals cover only the selected month, while weekly totals include the displayed adjacent-month days. Per-day activity lists are bounded (default 40, maximum 100); `truncated` reports omitted rows, but totals include them all. The annual calendar returns every day of all 12 months, including leap days and empty days.
+
+Duration uses stored moving time when available, otherwise elapsed time, with `duration_basis` on each activity. Distance, duration and moving-time totals sum known values and report missing-value counts; an empty day's zero is distinct from activities with unknown measurements. PR counts mean best efforts currently ranked first in the eligible library, matching the Activities list; they are not achievements as of the recording date. This view introduces no parser, analysis, matching or training-load version change. Tag filtering is unavailable until a tag model exists.

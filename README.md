@@ -135,6 +135,8 @@ Activity photos: capability `activity_photos` supports private originals, metada
 
 Client capabilities and library identity: `/api/capabilities`. Metadata: `GET/PATCH /api/activities/{id}/metadata` (PATCH requires `expected_revision`; absent fields stay unchanged, null clears). History: `/api/activities/{id}/history`. Reparse one original: `POST /api/imports/{hash}/reparse`. Available override categories: `/api/sports`.
 
+Training calendar: `GET /api/training/log?year=2026&month=12` and `GET /api/training/calendar?year=2026` (capability `training_log`) return stored-result weekly/day and annual/month totals with optional `tz` and `sport` filters. The iPhone Training tab opens the weekly log and year view. Missing-value counts and current-library PR semantics remain explicit.
+
 Training settings: `GET/PUT /api/training/settings`; revision history: `/api/training/settings/history`; individual load/coverage/zones: `/api/activities/{id}/training`; daily trends: `/api/training/series?start=2026-01-01&end=2026-02-01`. See [training configuration](docs/TRAINING.md) for the JSON input and missing-data rules. No personal heart-rate values are configured by default.
 
 Creating a segment uses a name, activity ID, and zero-based inclusive start/end sample indices. Stream pagination returns the offset and total count. The browser displays at most the first 10,000 samples; API pagination exposes the rest. Segment creation from visual track selection is future work.

@@ -25,6 +25,7 @@ from skrita.metadata import SPORTS, ConflictError, MetadataPatch, effective_acti
 from skrita.photo_store import PhotoStore
 from skrita.photos import DERIVATIVE_LIMITS, MAX_ORIGINAL_BYTES
 from skrita.training import TrainingSettingsInput
+from skrita.training_log import TrainingLogService
 
 
 class SegmentInput(BaseModel):
@@ -182,6 +183,7 @@ def create_app(settings: Settings | None = None, garmin_sync=None) -> FastAPI:
                 "activity_lap_stats",
                 "activity_search",
                 "home_cards",
+                "training_log",
                 "activity_photos",
                 *(["garmin_sync_now"] if garmin_sync is not None else []),
             ],
@@ -257,6 +259,32 @@ def create_app(settings: Settings | None = None, garmin_sync=None) -> FastAPI:
     @app.get("/api/training/series")
     def training_series(start: date, end: date, sport: str | None = None):
         return library.training.series(start, end, sport or None)
+
+    training_log_service = TrainingLogService(library)
+
+    @app.get("/api/training/log")
+    def training_log(
+        year: int = Query(..., ge=2, le=9998),
+        month: int = Query(..., ge=1, le=12),
+        tz: str | None = None,
+        sport: str | None = None,
+        limit: int = Query(40, ge=1, le=100),
+    ):
+        try:
+            return training_log_service.log(year, month, tz or None, sport or None, limit)
+        except ZoneInfoNotFoundError:
+            raise HTTPException(422, "Unknown reporting timezone") from None
+
+    @app.get("/api/training/calendar")
+    def training_calendar(
+        year: int = Query(..., ge=2, le=9998),
+        tz: str | None = None,
+        sport: str | None = None,
+    ):
+        try:
+            return training_log_service.calendar(year, tz or None, sport or None)
+        except ZoneInfoNotFoundError:
+            raise HTTPException(422, "Unknown reporting timezone") from None
 
     @app.get("/api/activities/{id_}/metadata")
     def metadata(id_: str):

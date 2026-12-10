@@ -373,6 +373,29 @@ final class LibraryModel: ObservableObject {
         return ActivityBundle(detail: detail, charts: charts, training: training, context: context, lapStats: lapStats)
     }
 
+    // MARK: Training calendar (stored server results, foreground only)
+
+    var connectionGeneration: UUID { generation }
+    var supportsTrainingLog: Bool { !isDemo && snapshot?.library.capabilities.features.contains("training_log") == true }
+
+    func trainingLog(year: Int, month: Int, sport: String?) async throws -> TrainingLogResponse {
+        let current = generation
+        guard let client, supportsTrainingLog else { throw APIError.unauthorized }
+        let result = try await client.trainingLog(year: year, month: month, timezone: TimeZone.current.identifier, sport: sport)
+        try Task.checkCancellation()
+        guard generation == current else { throw APIError.cancelled }
+        return result
+    }
+
+    func trainingCalendar(year: Int, sport: String?) async throws -> TrainingCalendarResponse {
+        let current = generation
+        guard let client, supportsTrainingLog else { throw APIError.unauthorized }
+        let result = try await client.trainingCalendar(year: year, timezone: TimeZone.current.identifier, sport: sport)
+        try Task.checkCancellation()
+        guard generation == current else { throw APIError.cancelled }
+        return result
+    }
+
     // MARK: Home cards (foreground reads; not cached offline)
 
     /// Demo mode uses a bundled fictional multi-sport sample; servers must advertise `home_cards`.

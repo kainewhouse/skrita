@@ -1,0 +1,190 @@
+import SwiftUI
+import SkritaCore
+
+/// Foreground presentation of the server's calendar buckets; dates are never rebucketed on device.
+struct TrainingLogView: View {
+    @EnvironmentObject var model: LibraryModel
+    @State private var year = Calendar.current.component(.year, from: Date())
+    @State private var month = Calendar.current.component(.month, from: Date())
+    @State private var yearInput = ""
+    @State private var sport: String?
+    @State private var showYear = false
+    @State private var byTime = false
+    @State private var log: TrainingLogResponse?
+    @State private var calendar: TrainingCalendarResponse?
+    @State private var error: String?
+    @State private var loading = false
+    @State private var request = UUID()
+
+    private var reloadKey: String {
+        "\(model.connectionGeneration)|\(year)|\(month)|\(sport ?? "all")|\(showYear)"
+    }
+
+    var body: some View {
+        List {
+            if model.isDemo {
+                Section { Text("The training calendar is available when connected to a compatible server. The demo has no calendar data.").foregroundStyle(.secondary) }
+            } else if !model.supportsTrainingLog {
+                Section { ContentUnavailableView("Training log needs a newer server", systemImage: "calendar", description: Text("Connect to an updated Skrita server to browse the calendar.")) }
+            } else {
+                Section {
+                    Picker("View", selection: $showYear) {
+                        Text("Weeks").tag(false); Text("Year").tag(true)
+                    }.pickerStyle(.segmented)
+                    HStack {
+                        Button { year = max(2, year - 1) } label: { Image(systemName: "chevron.left") }
+                            .accessibilityLabel("Previous year")
+                        Spacer()
+                        Text(String(year)).font(.headline).monospacedDigit()
+                        Spacer()
+                        Button { year = min(9998, year + 1) } label: { Image(systemName: "chevron.right") }
+                            .accessibilityLabel("Next year")
+                    }
+                    HStack {
+                        TextField("Jump to year", text: $yearInput).keyboardType(.numberPad)
+                        Button("Go") {
+                            if let target = Int(yearInput), (2...9998).contains(target) { year = target; yearInput = "" }
+                        }.disabled(Int(yearInput).map { !(2...9998).contains($0) } ?? true)
+                    }
+                    if !showYear {
+                        Picker("Month", selection: $month) {
+                            ForEach(1...12, id: \.self) { value in Text(Calendar.current.monthSymbols[value - 1]).tag(value) }
+                        }
+                        Picker("Bubble size", selection: $byTime) {
+                            Text("Distance").tag(false); Text("Time").tag(true)
+                        }.pickerStyle(.segmented)
+                    }
+                    let sports = showYear ? calendar?.sports : log?.sports
+                    if let sports, !sports.isEmpty {
+                        Picker("Sport", selection: $sport) {
+                            Text("All sports").tag(nil as String?)
+                            ForEach(sports) { Text(sportName($0.sport)).tag(Optional($0.sport)) }
+                        }
+                    }
+                } footer: { Text("Tag filters are not available yet.") }
+                if let error { Section { Text(error).font(.caption).foregroundStyle(.orange) } }
+                if loading { Section { ProgressView("Loading calendar") } }
+                if showYear, let calendar {
+                    annual(calendar)
+                } else if !showYear, let log {
+                    weekly(log)
+                }
+            }
+        }
+        .navigationTitle("Training log")
+        .task(id: reloadKey) { await load() }
+    }
+
+    @ViewBuilder private func weekly(_ data: TrainingLogResponse) -> some View {
+        Section {
+            totals(data.totals)
+            notes(data.totals, timezone: data.timezone, pending: data.pendingAnalysisCount, undated: data.excludedUndatedCount)
+        } header: { Text("Month totals") } footer: { Text("Week totals include the full Monday–Sunday week, including days outside this month. PRs reflect the current library.") }
+        ForEach(data.weeks) { week in
+            Section {
+                ScrollView(.horizontal, showsIndicators: false) {
+                    HStack(alignment: .top, spacing: 8) {
+                        ForEach(week.days) { day in dayColumn(day) }
+                    }
+                }
+            } header: {
+                Text("\(dayRange(week.start, week.end)) · \(homeValue(byTime ? .time : .distance, byTime ? week.totals.durationS : week.totals.distanceM))")
+            }
+        }
+    }
+
+    private func dayColumn(_ day: TrainingLogDay) -> some View {
+        VStack(spacing: 5) {
+            Text(shortDate(day.date)).font(.caption2.bold())
+            ForEach(day.activities) { activity in
+                let amount = byTime ? activity.durationS : activity.distanceM
+                let size = CGFloat(min(35, max(12, 12 + sqrt(max(0, amount ?? 0)) / (byTime ? 4 : 8))))
+                VStack(spacing: 2) {
+                    Circle().fill(sportColor(activity.sport)).frame(width: size, height: size)
+                    Text(activity.name).font(.caption2).lineLimit(3)
+                    if amount == nil { Text("Unknown").font(.caption2).foregroundStyle(.secondary) }
+                    if byTime && activity.durationBasis == "elapsed" { Text("Elapsed").font(.caption2).foregroundStyle(.secondary) }
+                }
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel("\(activity.name), \(sportName(activity.sport)), \(homeValue(byTime ? .time : .distance, amount))\(byTime && activity.durationBasis == "elapsed" ? ", elapsed" : "")")
+            }
+            if day.truncated > 0 { Text("+\(day.truncated) more").font(.caption2) }
+            if day.activities.isEmpty { Text("–").foregroundStyle(.secondary) }
+        }
+        .frame(width: 75, alignment: .top)
+        .opacity(day.inMonth ? 1 : 0.5)
+    }
+
+    @ViewBuilder private func annual(_ data: TrainingCalendarResponse) -> some View {
+        Section("Year totals") {
+            totals(data.totals)
+            notes(data.totals, timezone: data.timezone, pending: data.pendingAnalysisCount, undated: data.excludedUndatedCount)
+            Text("PRs are best efforts in the current library, not achievements at activity time.").font(.caption).foregroundStyle(.secondary)
+        }
+        Section("Months") {
+            LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 12) {
+                ForEach(data.months) { item in
+                    Button {
+                        month = item.month; showYear = false
+                    } label: {
+                        VStack(alignment: .leading, spacing: 7) {
+                            Text(Calendar.current.monthSymbols[item.month - 1]).font(.headline)
+                            Text(homeValue(.time, item.totals.durationS)).font(.subheadline)
+                            let maxValue = max(1, item.days.map { $0.totals.durationS }.max() ?? 0)
+                            HStack(alignment: .bottom, spacing: 1) {
+                                ForEach(item.days) { day in
+                                    Rectangle().fill(day.totals.count > 0 ? Color.green : Color.secondary.opacity(0.2))
+                                        .frame(maxWidth: .infinity).frame(height: max(2, CGFloat(day.totals.durationS / maxValue) * 32))
+                                }
+                            }.frame(height: 32, alignment: .bottom).accessibilityHidden(true)
+                        }.frame(maxWidth: .infinity, alignment: .leading).padding(8)
+                    }.buttonStyle(.plain)
+                    .accessibilityLabel("\(Calendar.current.monthSymbols[item.month - 1]), \(homeValue(.time, item.totals.durationS)), \(item.totals.count) activities")
+                }
+            }
+        } footer: { Text("Bars show daily time. Tap a month for its weekly log.") }
+    }
+
+    private func totals(_ total: TrainingLogTotals) -> some View {
+        HStack {
+            stat("Time", homeValue(.time, total.durationS))
+            stat("Distance", homeValue(.distance, total.distanceM))
+            stat("Activities", String(total.count))
+            stat("PRs", String(total.prCount))
+        }
+    }
+
+    @ViewBuilder private func notes(_ total: TrainingLogTotals, timezone: String, pending: Int, undated: Int) -> some View {
+        Text("Days in \(timezone). Time uses moving time when available, otherwise elapsed time.").font(.caption).foregroundStyle(.secondary)
+        if total.missing.distanceM > 0 || total.missing.durationS > 0 {
+            Text("Totals include known values only; \(total.missing.distanceM) activities lack distance and \(total.missing.durationS) lack time.").font(.caption).foregroundStyle(.secondary)
+        }
+        if pending > 0 || undated > 0 {
+            Text("\(pending) activities await analysis; \(undated) undated activities are excluded.").font(.caption).foregroundStyle(.secondary)
+        }
+    }
+
+    private func load() async {
+        let token = UUID(); request = token
+        guard !model.isDemo, model.supportsTrainingLog else { log = nil; calendar = nil; loading = false; return }
+        loading = true; error = nil
+        // Clear old values so a previous filter or connection cannot be mistaken for this request.
+        log = nil; calendar = nil
+        do {
+            if showYear {
+                let result = try await model.trainingCalendar(year: year, sport: sport)
+                guard request == token, !Task.isCancelled else { return }
+                calendar = result
+            } else {
+                let result = try await model.trainingLog(year: year, month: month, sport: sport)
+                guard request == token, !Task.isCancelled else { return }
+                log = result
+            }
+        } catch {
+            guard request == token, !Task.isCancelled else { return }
+            if case APIError.cancelled = error { return }
+            self.error = model.describe(error)
+        }
+        if request == token { loading = false }
+    }
+}

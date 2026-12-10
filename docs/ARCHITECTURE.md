@@ -194,3 +194,9 @@ Implemented for roadmap item 10; physical-phone picker validation remains pendin
 **Clients.** The iPhone makes derivatives with ImageIO (`CGImageSourceCreateThumbnailAtIndex` with the transform applied, so only pixels are carried over), encodes JPEG without properties, then removes every APPn segment other than APP0/APP2-ICC/APP14 and all comments before upload, so the server check passes by construction. The native activity header offers a photo/map carousel and full-screen photo viewer, with cover/reorder/delete actions. List cards retain the requested map and track, with a cover thumbnail/count badge. Photo bytes are held in memory, not the offline snapshot. Web photo presentation and upload are not implemented.
 
 **Garmin.** The Personal API calls observed in [GARMIN.md](GARMIN.md) (activity list and original file download) expose no photo files, and Garmin's Personal API documentation lists no media endpoint. Garmin photo import is not implemented.
+
+## Training log and annual calendar
+
+Capability `training_log` exposes read-only `GET /api/training/log?year=2026&month=12&tz=America/Denver&sport=running&limit=40` and `GET /api/training/calendar?year=2026&tz=America/Denver&sport=running`. Year is 2–9998, month 1–12, and the log limit is 1–100 activities per day. Invalid timezones return 422. Timezone and sport are optional. `TrainingLogService` owns grouping and totals separately from HTTP and native presentation.
+
+The log returns month totals and full overlapping weeks/days with bounded activity rows. The calendar returns year totals and 12 month tiles with daily totals. Both carry method version, timezone, sport counts, undated/pending counts, explicit missing metric counts and `tag_filter_available: false`. See ALGORITHMS for date, duration and PR semantics. The iPhone loads these views in the foreground; no calendar offline cache or tag model is implied.
