@@ -4,9 +4,10 @@ import XCTest
 
 private actor FixtureTransport: HTTPTransport {
     let fixture: LibrarySnapshot
+    let features: [String]
     var failure: Int?
     var requests: [URLRequest] = []
-    init() throws { fixture = try APIJSON.demo() }
+    init(features: [String] = []) throws { fixture = try APIJSON.demo(); self.features = features }
     func setFailure(_ code: Int?) { failure = code }
     func seenRequests() -> [URLRequest] { requests }
 
@@ -17,8 +18,17 @@ private actor FixtureTransport: HTTPTransport {
         let data: Data
         switch request.url!.path {
         case "/api/capabilities":
-            data = try encoder.encode(Capabilities(apiVersion: 1, libraryId: "test-library", authenticationRequired: true, features: [], garminSync: false, exportFormats: nil))
+            data = try encoder.encode(Capabilities(apiVersion: 1, libraryId: "test-library", authenticationRequired: true, features: features, garminSync: false, exportFormats: nil))
         case "/api/activities": data = try encoder.encode(fixture.library.activities)
+        case "/api/activities/search":
+            // Emulates server keyset pages ("v1." cursors) over the fixture summaries.
+            let items = URLComponents(url: request.url!, resolvingAgainstBaseURL: false)?.queryItems ?? []
+            let value = { (name: String) in items.first { $0.name == name }?.value }
+            let cursor = value("cursor").map { "local:" + $0.dropFirst(3) }
+            let page = LocalActivitySearch.page(fixture.library.activities, query: ActivitySearchQuery(keyword: value("q") ?? "", sport: value("sport")),
+                                                cursor: cursor, limit: Int(value("limit") ?? "50") ?? 50)
+            data = try encoder.encode(ActivitySearchPage(items: page.items, total: page.total,
+                nextCursor: page.nextCursor.map { "v1." + $0.dropFirst(6) }, limit: page.limit, sports: page.sports))
         case "/api/records": data = try encoder.encode(fixture.library.records)
         case "/api/segments": data = try encoder.encode(fixture.library.segments)
         case "/api/status": data = try encoder.encode(fixture.library.status)
@@ -115,6 +125,81 @@ final class CoreTests: XCTestCase {
             XCTAssertEqual(lap.metrics["average_power_w"]?.value, 0)
             XCTAssertEqual(lap.metrics["average_gap_pace_s_per_km"]?.value, 200)
         }
+    }
+
+    func testSearchContractFixtureFromSyntheticServer() throws {
+        let url = try XCTUnwrap(Bundle.module.url(forResource: "search-contract", withExtension: "json"))
+        let page = try APIJSON.decoder().decode(ActivitySearchPage.self, from: Data(contentsOf: url))
+        XCTAssertEqual(page.items.count, 2)
+        XCTAssertEqual(page.total, 3)
+        XCTAssertEqual(page.limit, 2)
+        XCTAssertEqual(page.order, "start_desc_id_asc")
+        XCTAssertEqual(page.prCountBasis, "current_library")
+        XCTAssertTrue(page.nextCursor?.hasPrefix("v1.") == true)
+        XCTAssertEqual(page.sports, [SportCount(sport: "cycling", count: 3)])
+        XCTAssertNil(page.items.first?.analysis?.splits)
+        let demo = try APIJSON.demo().library.activities
+        XCTAssertEqual(page.items.map(\.id), Array(demo.prefix(2)).map(\.id))
+        XCTAssertEqual(page.items.map(\.prCount), Array(demo.prefix(2)).map(\.prCount))
+        XCTAssertGreaterThan(try XCTUnwrap(demo.first?.prCount), 0)
+        XCTAssertEqual(demo.compactMap(\.prCount).reduce(0, +), try APIJSON.demo().library.records.count)
+    }
+
+    func testLegacySummaryWithoutPRCountDecodes() throws {
+        let json = #"{"id":"a","name":"Old","sport":"cycling","start":null,"end":null,"analysis":null}"#
+        let summary = try APIJSON.decoder().decode(ActivitySummary.self, from: Data(json.utf8))
+        XCTAssertNil(summary.prCount)
+    }
+
+    func testLocalSearchMatchesServerOrderAndFilters() throws {
+        let activities = try APIJSON.demo().library.activities
+        var seen: [String] = []
+        var cursor: String?
+        repeat {
+            let page = LocalActivitySearch.page(activities.reversed(), query: ActivitySearchQuery(), cursor: cursor, limit: 1)
+            XCTAssertEqual(page.total, 3)
+            seen += page.items.map(\.id)
+            cursor = page.nextCursor
+        } while cursor != nil
+        XCTAssertEqual(seen, activities.map(\.id))
+        XCTAssertEqual(LocalActivitySearch.page(activities, query: ActivitySearchQuery(keyword: "  RIDE   3 ")).items.map(\.name), ["Demo ride 3 — synthetic"])
+        XCTAssertEqual(LocalActivitySearch.page(activities, query: ActivitySearchQuery(sport: "running")).total, 0)
+        // 2026-01-03 15:00 UTC is 08:00 in Denver; 2026-01-05 15:00 UTC is 5 January.
+        let denver = ActivitySearchQuery(startFrom: "2026-01-02", startTo: "2026-01-04", timezone: "America/Denver")
+        XCTAssertEqual(LocalActivitySearch.page(activities, query: denver).items.map(\.name), ["Demo ride 3 — synthetic"])
+        XCTAssertEqual(LocalActivitySearch.page(activities, query: ActivitySearchQuery(startTo: "2025-12-31", timezone: "UTC")).total, 0)
+        XCTAssertFalse(ActivitySearchQuery(startFrom: "2026-02-01", startTo: "2026-01-01").isValid)
+        XCTAssertFalse(ActivitySearchQuery(startFrom: "2026-02-30").isValid)
+        XCTAssertFalse(ActivitySearchQuery(keyword: "a b c d e f g h i").isValid)
+    }
+
+    func testSearchRequestEncodingAndKeysetSnapshot() async throws {
+        let transport = try FixtureTransport(features: ["activity_search"])
+        let client = try APIClient(endpoint: "https://library.example", token: String(repeating: "t", count: 43), transport: transport)
+        let query = ActivitySearchQuery(keyword: " c++  ride ", sport: "cycling", startFrom: "2026-01-01", startTo: "2026-01-31", timezone: "America/Denver")
+        _ = try await client.searchActivities(query, cursor: "v1.abc", limit: 25)
+        let first = await transport.seenRequests()
+        let sent = try XCTUnwrap(first.last?.url)
+        XCTAssertEqual(sent.path, "/api/activities/search")
+        XCTAssertTrue(sent.absoluteString.contains("q=c%2B%2B%20ride"), sent.absoluteString)
+        let items = Dictionary(uniqueKeysWithValues: (URLComponents(url: sent, resolvingAgainstBaseURL: false)?.queryItems ?? []).map { ($0.name, $0.value ?? "") })
+        XCTAssertEqual(items, ["q": "c++ ride", "sport": "cycling", "start_from": "2026-01-01", "start_to": "2026-01-31",
+                               "timezone": "America/Denver", "limit": "25", "cursor": "v1.abc"])
+        let before = await transport.seenRequests().count
+        for (bad, cursor, limit) in [(ActivitySearchQuery(), "local:1", 10), (ActivitySearchQuery(), nil, 0), (ActivitySearchQuery(), nil, 201),
+                                     (ActivitySearchQuery(startFrom: "2026-02-01", startTo: "2026-01-01"), nil, 10)] as [(ActivitySearchQuery, String?, Int)] {
+            do { _ = try await client.searchActivities(bad, cursor: cursor, limit: limit); XCTFail("Expected rejection") }
+            catch let error as APIError { XCTAssertEqual(error, .invalidResponse) }
+        }
+        let after = await transport.seenRequests().count
+        XCTAssertEqual(before, after)
+        // A server advertising activity_search fills the offline snapshot with keyset pages.
+        let snapshot = try await client.fetchSnapshot()
+        XCTAssertEqual(snapshot.library.activities.count, 3)
+        XCTAssertFalse(snapshot.truncated)
+        let paths = await transport.seenRequests().map { $0.url!.path }
+        XCTAssertTrue(paths.contains("/api/activities/search"))
+        XCTAssertFalse(paths.contains("/api/activities"))
     }
 
     func testPreviewRejectsInvalidBounds() async throws {
@@ -242,5 +327,31 @@ final class CoreTests: XCTestCase {
         let segment = try XCTUnwrap(snapshot.library.segments.first)
         let efforts = try await client.segmentEfforts(segment.id)
         XCTAssertEqual(efforts.count, 3)
+        guard snapshot.library.capabilities.features.contains("activity_search") else {
+            XCTAssertTrue(snapshot.library.activities.allSatisfy { $0.prCount == nil || $0.prCount! >= 0 })
+            return
+        }
+        var paged: [ActivitySummary] = []
+        var cursor: String?
+        repeat {
+            let page = try await client.searchActivities(ActivitySearchQuery(), cursor: cursor, limit: 1)
+            XCTAssertEqual(page.total, 3)
+            XCTAssertEqual(page.prCountBasis, "current_library")
+            paged += page.items
+            cursor = page.nextCursor
+        } while cursor != nil
+        XCTAssertEqual(paged.map(\.id), snapshot.library.activities.map(\.id))
+        XCTAssertEqual(paged.map(\.prCount), snapshot.library.activities.map(\.prCount))
+        XCTAssertEqual(paged.compactMap(\.prCount).reduce(0, +), snapshot.library.records.count)
+        let keyword = try await client.searchActivities(ActivitySearchQuery(keyword: "RIDE 3"))
+        XCTAssertEqual(keyword.items.map(\.name), ["Demo ride 3 — synthetic"])
+        let dated = try await client.searchActivities(ActivitySearchQuery(sport: "cycling", startFrom: "2026-01-02", startTo: "2026-01-04", timezone: "America/Denver"))
+        XCTAssertEqual(dated.items.map(\.name), ["Demo ride 3 — synthetic"])
+        XCTAssertEqual(dated.sports.first?.count, 3)
+        // Server and phone-side filters agree on the same summaries.
+        for query in [ActivitySearchQuery(keyword: "ride 5"), ActivitySearchQuery(startTo: "2026-01-02", timezone: "UTC")] {
+            let remote = try await client.searchActivities(query)
+            XCTAssertEqual(remote.items.map(\.id), LocalActivitySearch.page(snapshot.library.activities, query: query).items.map(\.id))
+        }
     }
 }

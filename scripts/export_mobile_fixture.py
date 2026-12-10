@@ -82,6 +82,8 @@ def main():
                 }
                 for activity in wire["activities"]
             }
+            # Keyset search contract: two of the three demo rides plus a cursor.
+            search_contract = client.get("/api/activities/search?limit=2").json()
             wire["training"] = client.get(
                 "/api/training/series?start=2026-01-01&end=2026-02-15"
             ).json()
@@ -132,6 +134,9 @@ def main():
         lap_path = path.parents[3] / "Tests/SkritaCoreTests/Resources/lap-contract.json"
         lap_path.parent.mkdir(parents=True, exist_ok=True)
         lap_path.write_text(json.dumps(lap_contract, indent=2, sort_keys=True) + "\n")
+        lap_path.with_name("search-contract.json").write_text(
+            json.dumps(search_contract, indent=2, sort_keys=True) + "\n"
+        )
         print(f"Wrote synthetic mobile fixtures: {path.parent}")
 
 

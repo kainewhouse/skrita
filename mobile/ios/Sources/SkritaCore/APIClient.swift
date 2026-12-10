@@ -76,7 +76,11 @@ public struct APIClient: Sendable {
 
     private func request<T: Decodable>(_ path: String, query: [URLQueryItem] = []) async throws -> T {
         var parts = URLComponents(url: endpoint.appendingPathComponent(path), resolvingAgainstBaseURL: false)!
-        if !query.isEmpty { parts.queryItems = query }
+        if !query.isEmpty {
+            parts.queryItems = query
+            // URLComponents leaves "+" literal, which servers decode as a space.
+            parts.percentEncodedQuery = parts.percentEncodedQuery?.replacingOccurrences(of: "+", with: "%2B")
+        }
         var request = URLRequest(url: parts.url!)
         request.setValue("application/json", forHTTPHeaderField: "Accept")
         if !token.isEmpty { request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization") }
@@ -96,14 +100,27 @@ public struct APIClient: Sendable {
         var activities: [ActivitySummary] = []
         var seen = Set<String>()
         var truncated = false
-        for page in 0..<25 {
-            try Task.checkCancellation()
-            let batch: [ActivitySummary] = try await request("api/activities", query: [
-                URLQueryItem(name: "limit", value: "200"), URLQueryItem(name: "offset", value: String(page * 200))
-            ])
-            activities.append(contentsOf: batch.filter { seen.insert($0.id).inserted })
-            if batch.count < 200 { break }
-            if page == 24 { truncated = true }
+        if caps.features.contains("activity_search") {
+            // Keyset pages cannot skip or repeat rows when activities arrive mid-refresh.
+            var cursor: String?
+            for page in 0..<25 {
+                try Task.checkCancellation()
+                let batch = try await searchActivities(ActivitySearchQuery(), cursor: cursor, limit: 200)
+                activities.append(contentsOf: batch.items.filter { seen.insert($0.id).inserted })
+                cursor = batch.nextCursor
+                if cursor == nil { break }
+                if page == 24 { truncated = true }
+            }
+        } else {
+            for page in 0..<25 {
+                try Task.checkCancellation()
+                let batch: [ActivitySummary] = try await request("api/activities", query: [
+                    URLQueryItem(name: "limit", value: "200"), URLQueryItem(name: "offset", value: String(page * 200))
+                ])
+                activities.append(contentsOf: batch.filter { seen.insert($0.id).inserted })
+                if batch.count < 200 { break }
+                if page == 24 { truncated = true }
+            }
         }
         let records: [PersonalRecord] = try await request("api/records")
         let segments: [SegmentSummary] = try await request("api/segments")
@@ -125,6 +142,17 @@ public struct APIClient: Sendable {
         return LibrarySnapshot(endpoint: endpoint.absoluteString,
             library: WireLibrary(capabilities: caps, activities: activities, records: records, segments: segments, status: status, training: training),
             truncated: truncated)
+    }
+
+    /// One keyset page of filtered summaries. Requires capability `activity_search`.
+    public func searchActivities(_ query: ActivitySearchQuery, cursor: String? = nil, limit: Int = 50) async throws -> ActivitySearchPage {
+        guard (1...200).contains(limit), query.isValid, cursor.map({ $0.hasPrefix("v1.") && $0.count <= 512 }) ?? true else {
+            throw APIError.invalidResponse
+        }
+        var items = query.queryItems()
+        items.append(URLQueryItem(name: "limit", value: String(limit)))
+        if let cursor { items.append(URLQueryItem(name: "cursor", value: cursor)) }
+        return try await request("api/activities/search", query: items)
     }
 
     public func activityDetail(_ id: String) async throws -> ActivityDetail {

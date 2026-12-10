@@ -5,7 +5,7 @@ Native iPhone foundation, selected by the user on December 6, 2026. SwiftUI scre
 ## Current scope
 
 - Typed API models, capability/version handshake, stable server library identity.
-- Activities and their available metrics/quality flags, personal records, segment list and connected effort history, processing/sync status, and a provisional Training chart backed by the server's versioned daily series.
+- Activities with keyword/sport/date search and progressive server pages (capability `activity_search`), their available metrics/quality flags, personal records, segment list and connected effort history, processing/sync status, and a provisional Training chart backed by the server's versioned daily series.
 - Fictional bundled demo generated from the real backend API.
 - Atomic, versioned offline snapshot of the activity list/metrics, records, segments and status. Refresh failures retain the last complete snapshot and display its timestamp. Segment effort history currently needs a connection.
 - Keychain storage for the personal-server access token; no Garmin credentials enter this app.
@@ -63,7 +63,7 @@ xcodebuild -project Skrita.xcodeproj -scheme Skrita \
   -derivedDataPath DerivedData CODE_SIGN_IDENTITY=- test
 ```
 
-The UI suite expects the synthetic three-activity server on port 8765. It does not connect to Garmin. Tests use debug launch arguments to select the demo or simulator backend; these hooks are excluded from release builds.
+The UI suite expects the synthetic three-activity server on port 8765; to target another isolated synthetic server, prefix the command with `TEST_RUNNER_SKRITA_UITEST_URL=http://127.0.0.1:<port>`. A server without `activity_search` exercises the saved-summary fallback. It does not connect to Garmin. Tests use debug launch arguments to select the demo or simulator backend; these hooks are excluded from release builds.
 
 Regenerate the deterministic synthetic contract fixture after API changes, from the repository root:
 
@@ -81,6 +81,8 @@ Do not replace the fixture with personal recordings or production API output. Te
 - `App/KeychainStore.swift`: credential persistence.
 - `App/LibraryModel.swift`: foreground app state and connection lifecycle.
 - `App/RootView.swift`: replaceable SwiftUI inspection screens.
+- `App/ActivitiesView.swift`, `App/ActivityCard.swift`: Activities search/filters, infinite scroll and cards (map preview, current-library PR trophy).
+- `Sources/SkritaCore/ActivitySearch.swift`: search query/page DTOs and the saved-summary filter used offline, in the demo and with older servers.
 - `Tests/SkritaCoreTests/`: deterministic native tests and optional live contract test.
 - `UITests/`: simulator UI/integration tests.
 - `AppTests/`: real simulator Keychain create/read/rotate/delete checks.

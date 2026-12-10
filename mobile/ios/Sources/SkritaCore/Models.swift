@@ -44,6 +44,9 @@ public struct ActivitySummary: Codable, Identifiable, Sendable {
     public let start: String?
     public let end: String?
     public let analysis: Analysis?
+    /// Current-library records held by this activity's best efforts (absent on older
+    /// servers and caches). Not achievements as of the activity date.
+    public let prCount: Int?
 
     public var startDate: Date? { start.flatMap(APIJSON.date) }
 }

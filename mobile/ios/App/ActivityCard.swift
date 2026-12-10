@@ -29,8 +29,18 @@ struct ActivityCard: View {
         VStack(alignment: .leading, spacing: 12) {
             VStack(alignment: .leading, spacing: 4) {
                 Text(activity.name).font(.headline).foregroundStyle(.primary)
-                Text("\(sportName(activity.sport)) · \(activity.startDate?.formatted(date: .abbreviated, time: .shortened) ?? "Date unavailable")")
-                    .font(.caption).foregroundStyle(.secondary)
+                HStack(spacing: 8) {
+                    Text("\(sportName(activity.sport)) · \(activity.startDate?.formatted(date: .abbreviated, time: .shortened) ?? "Date unavailable")")
+                        .font(.caption).foregroundStyle(.secondary)
+                    Spacer(minLength: 0)
+                    if let records = activity.prCount, records > 0, activity.analysis != nil {
+                        Label("\(records)", systemImage: "trophy.fill")
+                            .font(.caption).fontWeight(.semibold).foregroundStyle(.orange)
+                            .accessibilityElement(children: .ignore)
+                            .accessibilityLabel(records == 1 ? "1 current library record" : "\(records) current library records")
+                            .accessibilityIdentifier("activityCardPRs")
+                    }
+                }
             }
             HStack(alignment: .top, spacing: 12) {
                 stat("Distance", distance(metrics["distance_m"]?.value))

@@ -26,6 +26,104 @@ final class LibraryModel: ObservableObject {
     private var previewTasks: [String: PreviewWork] = [:]
     private var activePreviewRequests = 0
 
+    // Activities list: server keyset pages when advertised, otherwise the same filters
+    // over the summaries already on the phone (demo, offline cache, older servers).
+    enum ListSource: Equatable { case server, saved, demo }
+    @Published private(set) var query = ActivitySearchQuery()
+    @Published private(set) var listed: [ActivitySummary] = []
+    @Published private(set) var listTotal = 0
+    @Published private(set) var listSource = ListSource.demo
+    @Published private(set) var listLoading = false
+    @Published private(set) var listError: String?
+    @Published private(set) var listLoaded = false
+    /// The filters the shown rows were loaded with.
+    @Published private(set) var listedQuery: ActivitySearchQuery?
+    @Published private(set) var serverSports: [SportCount] = []
+    private var listCursor: String?
+    private var listToken = UUID()
+    var pageSize = 50
+    var canLoadMore: Bool { listCursor != nil }
+
+    /// Sports for the filter picker: the server's library-wide counts, else the saved summaries'.
+    var sportChoices: [String] {
+        let fromServer = serverSports.map(\.sport)
+        if !fromServer.isEmpty { return fromServer }
+        return LocalActivitySearch.page(snapshot?.library.activities ?? [], query: ActivitySearchQuery(), limit: 1).sports.map(\.sport)
+    }
+
+    func search(_ next: ActivitySearchQuery) async {
+        query = next
+        await reloadList()
+    }
+
+    /// `savedOnly` shows this phone's saved summaries without waiting for the network.
+    func reloadList(savedOnly: Bool = false) async {
+        let token = UUID()
+        listToken = token
+        listCursor = nil
+        await loadPage(token: token, append: false, savedOnly: savedOnly)
+    }
+
+    /// Infinite scroll: fetch the next page once a row near the end appears.
+    func loadMoreIfNeeded(after activity: ActivitySummary?) {
+        guard listCursor != nil, !listLoading else { return }
+        if let activity {
+            guard let index = listed.firstIndex(where: { $0.id == activity.id }), index >= listed.count - 10 else { return }
+        }
+        let token = listToken
+        listLoading = true
+        Task { await loadPage(token: token, append: true) }
+    }
+
+    private var searchesServer: Bool {
+        !isDemo && client != nil && snapshot?.library.capabilities.features.contains("activity_search") == true
+    }
+
+    private func loadPage(token: UUID, append: Bool, savedOnly: Bool = false) async {
+        let current = generation
+        let cursor = append ? listCursor : nil
+        listLoading = true
+        defer { if listToken == token { listLoading = false } }
+        if append && cursor == nil { return }
+        listError = nil
+        let page: ActivitySearchPage
+        let source: ListSource
+        // Saved-summary pages continue locally; only server cursors go to the server.
+        if searchesServer, !savedOnly, let client, cursor?.hasPrefix("local:") != true {
+            do {
+                page = try await client.searchActivities(query, cursor: cursor, limit: pageSize)
+                source = .server
+            } catch {
+                guard listToken == token, generation == current, !Task.isCancelled else { return }
+                // A first page falls back to this phone's saved summaries; a failed
+                // later page keeps what is shown and offers a retry.
+                guard !append, !(error is CancellationError) else {
+                    if !(error is CancellationError) { listError = friendly(error) }
+                    return
+                }
+                listError = "Showing saved summaries. " + friendly(error)
+                page = LocalActivitySearch.page(snapshot?.library.activities ?? [], query: query, limit: pageSize)
+                source = .saved
+            }
+        } else {
+            page = LocalActivitySearch.page(snapshot?.library.activities ?? [], query: query, cursor: cursor, limit: pageSize)
+            source = isDemo ? .demo : .saved
+        }
+        guard listToken == token, generation == current else { return }
+        if append {
+            let seen = Set(listed.map(\.id))
+            listed += page.items.filter { !seen.contains($0.id) }
+        } else {
+            listed = page.items
+        }
+        listTotal = page.total
+        listCursor = page.nextCursor
+        listSource = source
+        serverSports = source == .server ? page.sports : []
+        listedQuery = query
+        listLoaded = true
+    }
+
     private func clearPreviews() {
         previewEpoch = UUID()
         for work in previewTasks.values { work.task.cancel() }
@@ -138,6 +236,8 @@ final class LibraryModel: ObservableObject {
         started = true
         #if DEBUG
         let arguments = ProcessInfo.processInfo.arguments
+        if let index = arguments.firstIndex(of: "--uitest-page-size"), arguments.count > index + 1,
+           let size = Int(arguments[index + 1]), (1...200).contains(size) { pageSize = size }
         if arguments.contains("--uitest-demo") { await useDemo(); return }
         if let index = arguments.firstIndex(of: "--uitest-server"), arguments.count > index + 1 {
             await connect(url: arguments[index + 1], token: "")
@@ -148,6 +248,7 @@ final class LibraryModel: ObservableObject {
             // A first-launch demo has no credential dependency. Keychain may be
             // unavailable while a device is locked, but bundled data still works.
             loadDemo()
+            await reloadList()
             return
         }
         do {
@@ -159,6 +260,7 @@ final class LibraryModel: ObservableObject {
             self.repository = repository
             do { snapshot = try await repository.cached() }
             catch { try? await cache.clear() }
+            await reloadList(savedOnly: true)
             await refresh()
         } catch {
             self.error = friendly(error)
@@ -191,6 +293,7 @@ final class LibraryModel: ObservableObject {
             clearPreviews()
             isDemo = false
             message = "Connected"
+            await reloadList()
         } catch { if generation == current { self.error = friendly(error) } }
     }
 
@@ -206,10 +309,12 @@ final class LibraryModel: ObservableObject {
             snapshot = result
             clearPreviews()
             message = "Connected"
+            await reloadList()
         } catch {
             guard generation == current else { return }
             self.error = friendly(error)
             message = snapshot == nil ? "Library unavailable" : "Showing saved data"
+            if !listLoaded { await reloadList(savedOnly: true) }
         }
     }
 
@@ -229,6 +334,7 @@ final class LibraryModel: ObservableObject {
             endpoint = ""
             loadDemo()
             clearPreviews()
+            await reloadList()
         } catch {
             guard generation == current else { return }
             clearPreviews()

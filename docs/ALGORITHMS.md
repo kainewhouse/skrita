@@ -40,6 +40,20 @@ Only complete valid windows yield efforts. An activity may have a valid effort o
 
 Personal records use the minimum eligible distance time or maximum eligible power for each sport/kind/target. Ties use earliest effort timestamp then stable ID. Exclusions and activity tombstones are applied at query time. Annual rankings are not yet exposed, but timestamps and individual effort rows support them.
 
+### Current-library PR count (activity lists)
+
+Designed and documented on 2026-12-09 before implementation (roadmap item 8). Every activity summary returned by `GET /api/activities` and `GET /api/activities/search` carries an integer `pr_count`, defined as:
+
+> the number of this activity's stored `best_efforts` rows that are eligible (`eligible=1`), not excluded (`excluded=0`), and **currently rank 1** among all eligible, non-excluded efforts from non-deleted activities with the same effective sport, kind and target, using exactly the personal-records ordering above (ascending elapsed time for distance targets, descending watts for power durations, then earlier effort start, then effort ID).
+
+This is the same ranking as `/api/records` and the `rank` in `/api/activities/{id}/context`: an activity's `pr_count` equals the number of `/api/records` rows whose `activity_id` is that activity. Properties and limits:
+
+- It is a **current-library** count, not the number of achievements the activity earned on the day it was recorded. Importing an older, faster activity, deleting or excluding a faster effort, or changing a sport override can raise or lower the count of earlier activities. A historical-achievement timeline would need stored per-date rankings and is not implemented.
+- Ties never produce two PRs for one target: the earlier effort (then lower ID) wins, as in `/api/records`.
+- Activities whose analysis is pending, ineligible for records (for example unclassified `other` sports), or without timed GPS/power have `pr_count` 0. Clients should not imply "no PRs" for an activity whose `analysis` is still null.
+- Segment efforts are not included; only distance and power best efforts count.
+- No new calculation, version or persisted cache is introduced. The count is derived at query time inside the list query from stored rows, so exclusions and tombstones apply immediately. No canonical stream is read.
+
 ## Whole routes
 
 Route grouping requires continuous timed GPS, no parser warnings, at least three points, and at least 100 m. Candidate routes share sport, similar distance, and start/finish proximity. Length must agree within 8%; endpoints within 35 m. Uniformly resampled paths use monotonic discrete Fréchet reachability at 35 m tolerance to preserve order and direction.

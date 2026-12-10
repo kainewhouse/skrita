@@ -242,6 +242,7 @@
       "end": "2026-01-05T15:09:30+00:00",
       "id": "13d1627a-5c5e-5ba0-aa10-1a7715817e08",
       "name": "Demo ride 5 \u2014 synthetic",
+      "pr_count": 4,
       "sport": "cycling",
       "start": "2026-01-05T15:00:00+00:00"
     },
@@ -487,6 +488,7 @@
       "end": "2026-01-03T15:11:00+00:00",
       "id": "1c775187-bfc0-5abd-b53a-ba9915d17400",
       "name": "Demo ride 3 \u2014 synthetic",
+      "pr_count": 3,
       "sport": "cycling",
       "start": "2026-01-03T15:00:00+00:00"
     },
@@ -732,6 +734,7 @@
       "end": "2026-01-01T15:10:00+00:00",
       "id": "4270b0cb-1611-5d19-bc80-b9b4461d6c7b",
       "name": "Demo ride 1 \u2014 synthetic",
+      "pr_count": 0,
       "sport": "cycling",
       "start": "2026-01-01T15:00:00+00:00"
     }
@@ -762,7 +765,8 @@
       "activity_charts",
       "activity_context",
       "activity_preview",
-      "activity_lap_stats"
+      "activity_lap_stats",
+      "activity_search"
     ],
     "garmin_sync": true,
     "library_id": "synthetic-demo",

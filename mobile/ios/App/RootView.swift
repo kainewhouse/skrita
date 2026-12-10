@@ -41,36 +41,6 @@ struct ConnectionBanner: View {
     }
 }
 
-struct ActivitiesView: View {
-    @EnvironmentObject var model: LibraryModel
-    @State private var importing = false
-    var body: some View {
-        List {
-            Section { ConnectionBanner() }
-            if let snapshot = model.snapshot {
-                Section("\(snapshot.library.activities.count) activities") {
-                    ForEach(snapshot.library.activities) { activity in
-                        NavigationLink { ActivityView(activity: activity) } label: {
-                            ActivityCard(activity: activity)
-                        }
-                    }
-                }
-                if snapshot.truncated { Text("Showing the most recent 5,000 activities.").font(.caption) }
-            } else { ContentUnavailableView("No library loaded", systemImage: "figure.run", description: Text("Connect in Settings or explore the demo.")) }
-        }
-        .navigationTitle("Activities")
-        .refreshable { await model.refresh() }
-        .toolbar {
-            if !model.isDemo {
-                Button { importing = true } label: { Label("Import file", systemImage: "square.and.arrow.down") }
-            }
-        }
-        .fileImporter(isPresented: $importing, allowedContentTypes: [.data], allowsMultipleSelection: false) { result in
-            if case .success(let urls) = result, let url = urls.first { Task { await model.importFile(url) } }
-        }
-    }
-}
-
 struct ActivityView: View {
     @EnvironmentObject var model: LibraryModel
     let activity: ActivitySummary

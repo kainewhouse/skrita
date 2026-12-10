@@ -4,6 +4,7 @@ from pathlib import Path
 from uuid import NAMESPACE_URL, uuid4, uuid5
 from zoneinfo import ZoneInfo
 
+from skrita import activity_search
 from skrita.analysis import ANALYSIS_VERSION, analyze, location, valid_dt
 from skrita.config import Settings
 from skrita.db import Database
@@ -611,19 +612,13 @@ class Library:
         self, limit: int = 100, offset: int = 0, sport: str | None = None
     ) -> list[dict]:
         with self.db.connect() as c:
-            rows = c.execute(
-                """SELECT id,name,sport,start,end,analysis_json,analysis_version FROM activities
-                WHERE deleted_at IS NULL AND (? IS NULL OR sport=?) ORDER BY start DESC,id LIMIT ? OFFSET ?""",
-                (sport, sport, limit, offset),
-            ).fetchall()
-        result = []
-        for row in rows:
-            item = dict(row)
-            item["analysis"] = json.loads(item.pop("analysis_json") or "null")
-            if item["analysis"] is not None:
-                item["analysis"].pop("splits", None)
-            result.append(item)
-        return result
+            return activity_search.list_page(c, limit, offset, sport)
+
+    def search_activities(
+        self, filters: activity_search.SearchFilters, limit: int = 50, cursor: str | None = None
+    ) -> dict:
+        with self.db.connect() as c:
+            return activity_search.search(c, filters, limit, cursor)
 
     def records(self, sport: str | None = None) -> list[dict]:
         with self.db.connect() as c:

@@ -133,6 +133,25 @@ Analysis 1.3.0 shares accepted distance edges with `activity_stats.py`; that mod
 Each effort collection has an independent 1–200 limit and total count. Route history is limited to 10 recent active summaries with stored analysis version, metrics and warnings. Splits and detailed effort arrays are omitted. This read model introduces no persistent cache, migration or method-version change. Rankings are current-library positions, not a historical achievement timeline. Cross-endpoint detail/chart/context requests are separate snapshots; edits between those requests can require a refresh.
 
 
+## Activity search and pagination
+
+Designed on 2026-12-09 before implementation (roadmap item 8). `GET /api/activities` keeps its existing plain-list response, `limit`/`offset`/`sport` parameters and `start DESC, id ASC` order for existing clients; its items gain the additive integer `pr_count` (see [ALGORITHMS § Current-library PR count](ALGORITHMS.md#current-library-pr-count-activity-lists)). New clients use `GET /api/activities/search`, advertised by capability `activity_search`:
+
+| Parameter | Meaning |
+| --- | --- |
+| `q` | Optional keyword text, at most 200 characters. Split on whitespace into at most 8 terms; every term must occur in the effective activity name (current name override or source name). Matching is a substring match that is case-insensitive for ASCII letters only (SQLite `LIKE`, with `%`, `_` and `\` escaped). |
+| `sport` | Optional exact effective sport (for example `running`). |
+| `start_from`, `start_to` | Optional inclusive calendar dates `YYYY-MM-DD`. Each date is interpreted in `timezone` and converted to a UTC instant range `[start_from 00:00, day after start_to 00:00)`, compared against the stored UTC `start`. Activities with an unknown start are excluded whenever either bound is present. `start_from` later than `start_to` is a 422. |
+| `timezone` | IANA zone for the date bounds, default `UTC`. Unknown zones are a 422. |
+| `limit` | 1–200, default 50. |
+| `cursor` | Opaque `next_cursor` from the previous page. Malformed cursors are a 422. |
+
+Response: `{"items": [...], "total": n, "next_cursor": "…" | null, "limit": n, "order": "start_desc_id_asc", "pr_count_basis": "current_library", "sports": [{"sport": "cycling", "count": 3}, …]}`. Items have the same shape as `GET /api/activities` items (summary, analysis without splits, `pr_count`). `total` counts every activity matching the filters, ignoring the cursor. `sports` counts all non-deleted activities by effective sport, independent of the filters, so clients can offer a stable sport picker.
+
+Pagination is keyset, not offset: rows are ordered newest first by stored UTC `start`, ties broken by ascending activity ID, and activities without a start come last (also ordered by ID). The cursor encodes the last returned `(start, id)`; the next page returns rows strictly after that position. This keeps pages free of duplicates and gaps when newer activities are imported between requests. Each request (page, total, PR counts and sport counts) reads one SQLite snapshot; different pages are different snapshots, so an edit, deletion or reparse between page requests can change `total` or move an activity, and clients still deduplicate by ID. A cursor is only a position and is not bound to the filters; reusing it with other filters returns that filter's rows after the position. Search and counts use the stored `activities` columns and `best_efforts` rows only; no canonical stream is read. The existing `activities_start_sport` index serves the order; keyword search scans names, which is acceptable at personal-library scale (measured in VALIDATION when implemented), so no migration is added.
+
+Device names are not part of the summary: the FIT `file_id` manufacturer/product is not stored in the canonical activity, so exposing it would need a parser change and library reparse. Place names (reverse geocoding would send coordinates to a third party; owner decision pending), tags (no tag model) and photos (roadmap item 10) are also not in the summary.
+
 ## List geometry and on-demand lap detail
 
 `activity_preview.py` is a pure geometry projection independent of chart/analysis calculation. `/api/activities/{id}/preview?max_points=256` advertises `activity_preview`, accepts 2–512 points, and returns original sample indices, continuity block IDs, preview version 1.0.0 and stream/metadata provenance. Missing GPS, part changes, mixed/non-increasing timestamps and timed gaps over 30 s split blocks; entirely untimed geometry can remain continuous. Point thinning spans the recording with first/last endpoints. When the budget cannot represent all blocks, whole blocks are omitted and IDs stay distinct. `truncated` means valid GPS points were omitted, not that the recording was modified. No archive points are reordered. The endpoint still reads the full immutable canonical stream; response bounds do not bound decode memory.

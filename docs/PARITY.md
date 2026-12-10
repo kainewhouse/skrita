@@ -55,8 +55,8 @@ Status: **done**, **partial**, **planned** (method documented, not built), **mis
 | Goals | missing | | | shown, low priority |
 | Progress over a range with % vs prior period and compare range | missing | UI_SPEC § Home. | | yes |
 | Monthly cumulative, this month vs last | missing | UI_SPEC § Home. | | yes |
-| Recent PR and achievement list | partial | Activity detail shows current best/segment effort ranks and native top-three cards. No historical-achievement timeline. | | yes |
-| Activity search and filters (keyword, sport, tags) | partial | Sport filter only. | | yes |
+| Recent PR and achievement list | partial | Activity detail shows current best/segment effort ranks and native top-three cards; list cards and web rows show a current-library PR count. No historical-achievement timeline. | [ALGORITHMS § Current-library PR count](ALGORITHMS.md#current-library-pr-count-activity-lists) | yes |
+| Activity search and filters (keyword, sport, tags) | partial | Keyword, sport and date-range search with keyset pages (`/api/activities/search`), iPhone infinite scroll and web “Load more”. No tags (no tag model). | [ARCHITECTURE § Activity search](ARCHITECTURE.md#activity-search-and-pagination) | yes |
 | Streaks | missing | | | yes |
 | Personal heatmap | missing | | | |
 | Weather | missing | Needs an external provider. | | yes |

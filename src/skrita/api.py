@@ -14,6 +14,7 @@ from skrita import __version__
 from skrita import export as track_export
 from skrita.activity_context import activity_context
 from skrita.activity_preview import activity_preview
+from skrita.activity_search import MAX_QUERY_LENGTH, SearchFilters
 from skrita.activity_stats import chart_stream
 from skrita.config import Settings
 from skrita.jobs import Queue
@@ -163,6 +164,7 @@ def create_app(settings: Settings | None = None, garmin_sync=None) -> FastAPI:
                 "activity_context",
                 "activity_preview",
                 "activity_lap_stats",
+                "activity_search",
                 *(["garmin_sync_now"] if garmin_sync is not None else []),
             ],
             "supported_formats": ["fit", "gpx", "tcx"],
@@ -200,6 +202,19 @@ def create_app(settings: Settings | None = None, garmin_sync=None) -> FastAPI:
         sport: str | None = None,
     ):
         return library.list_activities(limit, offset, sport or None)
+
+    @app.get("/api/activities/search")
+    def search_activities(
+        q: str | None = Query(None, max_length=MAX_QUERY_LENGTH),
+        sport: str | None = None,
+        start_from: date | None = None,
+        start_to: date | None = None,
+        timezone: str = "UTC",
+        limit: int = Query(50, ge=1, le=200),
+        cursor: str | None = Query(None, max_length=512),
+    ):
+        filters = SearchFilters(q or None, sport or None, start_from, start_to, timezone)
+        return library.search_activities(filters, limit, cursor or None)
 
     @app.get("/api/sports")
     def sports():
