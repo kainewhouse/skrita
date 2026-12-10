@@ -2,7 +2,7 @@
 
 import json
 import tempfile
-from datetime import UTC, datetime, timedelta
+from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
 from uuid import UUID, uuid5
 
@@ -10,7 +10,8 @@ from fastapi.testclient import TestClient
 
 from skrita.api import create_app
 from skrita.config import Settings
-from skrita.demo import seed
+from skrita.demo import seed, seed_home
+from skrita.home import RANGES
 from skrita.worker import Worker
 
 
@@ -137,7 +138,35 @@ def main():
         lap_path.with_name("search-contract.json").write_text(
             json.dumps(search_contract, indent=2, sort_keys=True) + "\n"
         )
+        path.with_name("demo-home.json").write_text(
+            json.dumps(home_fixture(), indent=1, sort_keys=True) + "\n"
+        )
         print(f"Wrote synthetic mobile fixtures: {path.parent}")
+
+
+HOME_AS_OF = "2026-04-15"
+HOME_TIMEZONE = "America/Denver"
+
+
+def home_fixture() -> dict:
+    """Home cards from a separate fictional multi-sport library at a fixed date."""
+    with tempfile.TemporaryDirectory(prefix="skrita-home-fixture-") as temporary:
+        app = create_app(Settings(Path(temporary)))
+        seed_home(app.state.library, date.fromisoformat(HOME_AS_OF))
+        params = {"tz": HOME_TIMEZONE, "as_of": HOME_AS_OF}
+        with TestClient(app) as client:
+            overall = client.get("/api/home", params=params).json()
+            sports = [None, *(s["sport"] for s in overall["sports"])]
+            result = {"as_of": HOME_AS_OF, "timezone": HOME_TIMEZONE, "home": {}, "progress": {}}
+            for sport in sports:
+                key = sport or "all"
+                query = params | ({"sport": sport} if sport else {})
+                result["home"][key] = client.get("/api/home", params=query).json()
+                result["progress"][key] = {
+                    range_: client.get("/api/progress", params=query | {"range": range_}).json()
+                    for range_ in RANGES
+                }
+    return result
 
 
 if __name__ == "__main__":

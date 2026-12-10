@@ -9,7 +9,7 @@ Status: **done**, **partial**, **planned** (method documented, not built), **mis
 | Strava feature | Status | Skrita today / plan | Method | Used |
 | --- | --- | --- | --- | --- |
 | Fitness & Freshness (fitness, fatigue, form) | done (synthetic only) | Independent configurable 42-/7-day recurrence, missing-data flags, API and provisional iPhone chart; not numeric Strava parity. | [ALGORITHMS § Training load and fitness](ALGORITHMS.md#training-load-and-fitness-proposed) | yes |
-| Relative Effort | done (synthetic only) | Independent HRR zone-weighted score, versioned settings and coverage; not labelled Strava Relative Effort. | Same section | yes |
+| Relative Effort | done (synthetic only) | Independent HRR zone-weighted score, versioned settings and coverage; not labelled Strava Relative Effort. iPhone Home weekly load vs usual range (25th–75th percentile of 12 prior weeks) with cumulative lines. | Same section; [ALGORITHMS § Home cards](ALGORITHMS.md#home-cards-and-progress-home-method-100) | yes |
 | Training zones (heart rate, power, pace) | partial | Dated library-wide HRR profiles, five configurable zones, time in zones. Sport-specific HR, power and pace zones remain missing. | [TRAINING.md](TRAINING.md) | yes |
 | Power: weighted average power, intensity, training load, FTP | missing | Measured power and work are stored. | | yes (rides) |
 | Power curve | partial | Best power at 5 s, 30 s, 1 min, 5 min, 20 min only. | [ALGORITHMS § Best efforts](ALGORITHMS.md#best-efforts-and-records) | yes (rides) |
@@ -50,14 +50,14 @@ Status: **done**, **partial**, **planned** (method documented, not built), **mis
 
 | Strava feature | Status | Skrita today / plan | Method | Used |
 | --- | --- | --- | --- | --- |
-| Weekly, monthly, yearly, all-time totals | partial | `/api/summary` with explicit timezone. No UI comparisons. | | yes |
+| Weekly, monthly, yearly, all-time totals | partial | `/api/summary`; iPhone Home this-week totals with 12-week chart and monthly totals (`/api/home`). No yearly/all-time screen yet. | [ALGORITHMS § Home cards](ALGORITHMS.md#home-cards-and-progress-home-method-100) | yes |
 | Training log calendar | missing | | | yes |
 | Goals | missing | | | shown, low priority |
-| Progress over a range with % vs prior period and compare range | missing | UI_SPEC § Home. | | yes |
-| Monthly cumulative, this month vs last | missing | UI_SPEC § Home. | | yes |
-| Recent PR and achievement list | partial | Activity detail shows current best/segment effort ranks and native top-three cards; list cards and web rows show a current-library PR count. No historical-achievement timeline. | [ALGORITHMS § Current-library PR count](ALGORITHMS.md#current-library-pr-count-activity-lists) | yes |
+| Progress over a range with % vs prior period and compare range | partial | `/api/progress` and iPhone Progress drill-down: 7D/1M/3M/6M/YTD/1Y, four metrics, % vs prior equal range. Compare-date-range overlay missing. | [ALGORITHMS § Home cards](ALGORITHMS.md#home-cards-and-progress-home-method-100) | yes |
+| Monthly cumulative, this month vs last | done | iPhone Home card and drill-down; time, distance, elevation, count; sport filter. | [ALGORITHMS § Home cards](ALGORITHMS.md#home-cards-and-progress-home-method-100) | yes |
+| Recent PR and achievement list | partial | Activity detail shows current best/segment effort ranks and native top-three cards; Home lists the five most recent current-library rank-1 best efforts; list cards and web rows show a current-library PR count. No historical-achievement timeline. | [ALGORITHMS § Current-library PR count](ALGORITHMS.md#current-library-pr-count-activity-lists) | yes |
 | Activity search and filters (keyword, sport, tags) | partial | Keyword, sport and date-range search with keyset pages (`/api/activities/search`), iPhone infinite scroll and web “Load more”. No tags (no tag model). | [ARCHITECTURE § Activity search](ARCHITECTURE.md#activity-search-and-pagination) | yes |
-| Streaks | missing | | | yes |
+| Streaks | done | Weekly streak (Monday weeks in the requested timezone): current, longest and recent runs on iPhone Home. | [ALGORITHMS § Home cards](ALGORITHMS.md#home-cards-and-progress-home-method-100) | yes |
 | Personal heatmap | missing | | | |
 | Weather | missing | Needs an external provider. | | yes |
 | Athlete Intelligence (AI summaries) | out of scope | | | no |

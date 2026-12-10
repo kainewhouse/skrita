@@ -7,7 +7,23 @@ final class SkritaUITests: XCTestCase {
         app.launchArguments = ["--uitest-demo"]
         app.launch()
         XCTAssertTrue(app.staticTexts["Fictional demo"].waitForExistence(timeout: 10))
-        XCTAssertTrue(app.staticTexts["3 activities"].exists)
+        // Home is the first tab; its cards come from the bundled fictional multi-sport sample.
+        XCTAssertTrue(app.navigationBars["Home"].exists)
+        let thisWeek = app.descendants(matching: .any)["homeThisWeekCard"].firstMatch
+        XCTAssertTrue(thisWeek.waitForExistence(timeout: 10))
+        thisWeek.tap()
+        XCTAssertTrue(app.navigationBars["Progress"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.staticTexts["progressTotal"].waitForExistence(timeout: 10))
+        app.segmentedControls["progressRange"].buttons["1Y"].tap()
+        XCTAssertTrue(app.staticTexts["progressTotal"].waitForExistence(timeout: 10))
+        app.navigationBars.buttons.element(boundBy: 0).tap()
+        for _ in 0..<8 {
+            if app.staticTexts["Recent best efforts"].exists || app.staticTexts["RECENT BEST EFFORTS"].exists { break }
+            app.swipeUp()
+        }
+        XCTAssertTrue(app.staticTexts["Recent best efforts"].exists || app.staticTexts["RECENT BEST EFFORTS"].exists)
+        app.tabBars.buttons["Activities"].tap()
+        XCTAssertTrue(app.staticTexts["3 activities"].waitForExistence(timeout: 10))
         // The filter rows push the first card's map toward the tab bar; reveal it.
         let cardMap = app.descendants(matching: .any)["activityCardMap"].firstMatch
         for _ in 0..<3 where !cardMap.waitForExistence(timeout: 5) { app.swipeUp() }
@@ -35,16 +51,23 @@ final class SkritaUITests: XCTestCase {
         }
         XCTAssertTrue(app.descendants(matching: .any)["activityChart_altitude"].exists)
         app.navigationBars.buttons.element(boundBy: 0).tap()
-        app.tabBars.buttons["Records"].tap()
-        XCTAssertTrue(app.navigationBars["Records"].exists)
         app.tabBars.buttons["Training"].tap()
         XCTAssertTrue(app.navigationBars["Training"].exists)
         XCTAssertTrue(app.descendants(matching: .any)["trainingChart"].exists)
-        app.tabBars.buttons["Segments"].tap()
-        XCTAssertTrue(app.navigationBars["Segments"].exists)
+        // Records and Segments moved inside Home (UI_SPEC navigation).
+        app.tabBars.buttons["Home"].tap()
+        for _ in 0..<10 {
+            if app.buttons["homeRecordsLink"].isHittable { break }
+            app.swipeUp()
+        }
+        app.buttons["homeRecordsLink"].tap()
+        XCTAssertTrue(app.navigationBars["Records"].waitForExistence(timeout: 10))
+        app.navigationBars.buttons.element(boundBy: 0).tap()
+        app.buttons["homeSegmentsLink"].tap()
+        XCTAssertTrue(app.navigationBars["Segments"].waitForExistence(timeout: 10))
         app.tabBars.buttons["Settings"].tap()
-        XCTAssertTrue(app.textFields["serverURL"].exists)
-        XCTAssertTrue(app.secureTextFields["serverToken"].exists)
+        XCTAssertTrue(app.textFields["serverURL"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.secureTextFields["serverToken"].waitForExistence(timeout: 10))
     }
 
     /// Type into the list's search field (iOS may place it in the navigation bar or tab bar).
@@ -94,6 +117,7 @@ final class SkritaUITests: XCTestCase {
         // One summary per page exercises infinite scroll over the three fictional rides.
         app.launchArguments = ["--uitest-demo", "--uitest-page-size", "1"]
         app.launch()
+        app.tabBars.buttons["Activities"].tap()
         XCTAssertTrue(app.staticTexts["3 activities"].waitForExistence(timeout: 10))
         let oldest = app.staticTexts["Demo ride 1 — synthetic"]
         for _ in 0..<6 where !oldest.exists { app.swipeUp() }
@@ -122,7 +146,11 @@ final class SkritaUITests: XCTestCase {
         app.launchArguments = ["--uitest-server", server, "--uitest-page-size", "2"]
         app.launch()
         XCTAssertTrue(app.staticTexts["Connected"].waitForExistence(timeout: 30))
-        XCTAssertTrue(app.staticTexts["3 activities"].exists)
+        // Home loads from the server when it advertises home_cards, otherwise explains the fallback.
+        XCTAssertTrue(app.descendants(matching: .any)["homeThisWeekCard"].firstMatch.waitForExistence(timeout: 30)
+            || app.staticTexts["Home needs a newer server"].exists)
+        app.tabBars.buttons["Activities"].tap()
+        XCTAssertTrue(app.staticTexts["3 activities"].waitForExistence(timeout: 10))
         let oldest = app.staticTexts["Demo ride 1 — synthetic"]
         for _ in 0..<6 where !oldest.exists { app.swipeUp() }
         XCTAssertTrue(oldest.waitForExistence(timeout: 10))
@@ -134,12 +162,15 @@ final class SkritaUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["3 activities"].waitForExistence(timeout: 10))
         dismissSystemPrompts()
         app.tabBars.buttons["Settings"].tap()
-        XCTAssertTrue(app.staticTexts["Garmin sync: not connected"].waitForExistence(timeout: 10))
+        let garmin = app.staticTexts["Garmin sync: not connected"]
+        for _ in 0..<3 where !garmin.waitForExistence(timeout: 5) { app.swipeUp() }
+        XCTAssertTrue(garmin.exists)
         app.terminate()
         // A new process restores connection credentials/configuration and cached data.
         app.launchArguments = []
         app.launch()
         XCTAssertTrue(app.staticTexts["Connected"].waitForExistence(timeout: 30))
-        XCTAssertTrue(app.staticTexts["3 activities"].exists)
+        app.tabBars.buttons["Activities"].tap()
+        XCTAssertTrue(app.staticTexts["3 activities"].waitForExistence(timeout: 10))
     }
 }

@@ -766,7 +766,8 @@
       "activity_context",
       "activity_preview",
       "activity_lap_stats",
-      "activity_search"
+      "activity_search",
+      "home_cards"
     ],
     "garmin_sync": true,
     "library_id": "synthetic-demo",

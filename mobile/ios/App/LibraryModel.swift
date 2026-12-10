@@ -366,6 +366,40 @@ final class LibraryModel: ObservableObject {
         return ActivityBundle(detail: detail, charts: charts, training: training, context: context, lapStats: lapStats)
     }
 
+    // MARK: Home cards (foreground reads; not cached offline)
+
+    /// Demo mode uses a bundled fictional multi-sport sample; servers must advertise `home_cards`.
+    var supportsHome: Bool { isDemo || snapshot?.library.capabilities.features.contains("home_cards") == true }
+
+    func homeCards(sport: String?) async throws -> HomeCards {
+        let current = generation
+        if isDemo {
+            guard let cards = try APIJSON.demoHome().cards(sport: sport) else { throw APIError.invalidResponse }
+            return cards
+        }
+        guard let client, supportsHome else { throw APIError.unauthorized }
+        let cards = try await client.home(timezone: TimeZone.current.identifier, sport: sport)
+        guard generation == current else { throw APIError.cancelled }
+        return cards
+    }
+
+    func homeProgress(range: String, sport: String?) async throws -> HomeProgress {
+        let current = generation
+        if isDemo {
+            guard let progress = try APIJSON.demoHome().progress(range: range, sport: sport) else { throw APIError.invalidResponse }
+            return progress
+        }
+        guard let client, supportsHome else { throw APIError.unauthorized }
+        let progress = try await client.progress(range: range, timezone: TimeZone.current.identifier, sport: sport)
+        guard generation == current else { throw APIError.cancelled }
+        return progress
+    }
+
+    /// Activities named by Home cards open only when the loaded snapshot contains them.
+    func activity(id: String) -> ActivitySummary? {
+        snapshot?.library.activities.first { $0.id == id }
+    }
+
     func track(_ activity: ActivitySummary) async throws -> [TrackCoordinate] {
         guard let client else { return [] }
         return try await client.track(activity.id)
