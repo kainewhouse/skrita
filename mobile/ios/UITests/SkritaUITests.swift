@@ -117,6 +117,7 @@ final class SkritaUITests: XCTestCase {
         // One summary per page exercises infinite scroll over the three fictional rides.
         app.launchArguments = ["--uitest-demo", "--uitest-page-size", "1"]
         app.launch()
+        XCTAssertTrue(app.descendants(matching: .any)["homeThisWeekCard"].firstMatch.waitForExistence(timeout: 20))
         app.tabBars.buttons["Activities"].tap()
         XCTAssertTrue(app.staticTexts["3 activities"].waitForExistence(timeout: 10))
         let oldest = app.staticTexts["Demo ride 1 — synthetic"]
@@ -155,7 +156,14 @@ final class SkritaUITests: XCTestCase {
         let app = XCUIApplication()
         app.launchArguments = ["--uitest-demo"]
         app.launch()
-        app.tabBars.buttons["Activities"].tap()
+        // Wait for demo initialization before changing tabs: useDemo clears and reloads
+        // the model asynchronously after the root view first appears.
+        XCTAssertTrue(app.descendants(matching: .any)["homeThisWeekCard"].firstMatch.waitForExistence(timeout: 20))
+        let activitiesTab = app.tabBars.buttons["Activities"]
+        XCTAssertTrue(activitiesTab.isHittable)
+        activitiesTab.tap()
+        XCTAssertTrue(app.navigationBars["Activities"].waitForExistence(timeout: 10))
+        XCTAssertTrue(activitiesTab.isSelected)
         XCTAssertTrue(app.staticTexts["3 activities"].waitForExistence(timeout: 10))
         // The card keeps its map and adds a photo count (programmatically drawn demo photos).
         let badge = app.descendants(matching: .any)["activityCardPhotos"].firstMatch

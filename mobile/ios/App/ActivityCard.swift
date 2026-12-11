@@ -52,7 +52,9 @@ struct ActivityCard: View {
                     stat("Speed", number(metrics["average_moving_speed_mps"]?.value.map { $0 * 3.6 }, suffix: "km/h"))
                 }
             }
-            previewMap
+            ZStack { previewMap }
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(preview == nil ? "Activity map preview unavailable or loading" : preview?.points.isEmpty == true ? "No GPS track" : "Activity route preview")
                 .accessibilityIdentifier("activityCardMap")
                 .overlay(alignment: .topTrailing) { CardPhotoBadge(activity: activity) }
                 .frame(height: 180)
