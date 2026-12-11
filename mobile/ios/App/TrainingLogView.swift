@@ -121,7 +121,7 @@ struct TrainingLogView: View {
             notes(data.totals, timezone: data.timezone, pending: data.pendingAnalysisCount, undated: data.excludedUndatedCount)
             Text("PRs are best efforts in the current library, not achievements at activity time.").font(.caption).foregroundStyle(.secondary)
         }
-        Section("Months") {
+        Section {
             LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 12) {
                 ForEach(data.months) { item in
                     Button {
@@ -133,8 +133,7 @@ struct TrainingLogView: View {
                             let maxValue = max(1, item.days.map { $0.totals.durationS }.max() ?? 0)
                             HStack(alignment: .bottom, spacing: 1) {
                                 ForEach(item.days) { day in
-                                    Rectangle().fill(day.totals.count > 0 ? Color.green : Color.secondary.opacity(0.2))
-                                        .frame(maxWidth: .infinity).frame(height: max(2, CGFloat(day.totals.durationS / maxValue) * 32))
+                                    dailyBar(day, maximum: maxValue)
                                 }
                             }.frame(height: 32, alignment: .bottom).accessibilityHidden(true)
                         }.frame(maxWidth: .infinity, alignment: .leading).padding(8)
@@ -142,7 +141,13 @@ struct TrainingLogView: View {
                     .accessibilityLabel("\(Calendar.current.monthSymbols[item.month - 1]), \(homeValue(.time, item.totals.durationS)), \(item.totals.count) activities")
                 }
             }
-        } footer: { Text("Bars show daily time. Tap a month for its weekly log.") }
+        } header: { Text("Months") } footer: { Text("Bars show daily time. Tap a month for its weekly log.") }
+    }
+
+    private func dailyBar(_ day: TrainingCalendarResponse.Day, maximum: Double) -> some View {
+        let color: Color = day.totals.count > 0 ? .green : .secondary.opacity(0.2)
+        let height: CGFloat = max(2, CGFloat(day.totals.durationS / maximum) * 32)
+        return Rectangle().fill(color).frame(maxWidth: .infinity).frame(height: height)
     }
 
     private func totals(_ total: TrainingLogTotals) -> some View {
