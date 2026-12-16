@@ -67,16 +67,6 @@ def ordered_close(a: list[Point], b: list[Point], tolerance_m: float) -> bool:
     return previous[-1]
 
 
-def project_fraction(point: Point, a: Point, b: Point) -> tuple[float, float]:
-    """Nearest point on a short edge, returns fraction and separation in metres."""
-    scale = cos(radians(point[0]))
-    ax, ay = ((a[1] - point[1] + 180) % 360 - 180) * scale, a[0] - point[0]
-    bx, by = ((b[1] - point[1] + 180) % 360 - 180) * scale, b[0] - point[0]
-    dx, dy = bx - ax, by - ay
-    fraction = max(0.0, min(1.0, -(ax * dx + ay * dy) / (dx * dx + dy * dy))) if dx or dy else 0.0
-    return fraction, haversine(point, interpolate(a, b, fraction))
-
-
 def gate_crossing(
     endpoint: Point, direction_a: Point, direction_b: Point, a: Point, b: Point
 ) -> tuple[float, float] | None:

@@ -1,6 +1,6 @@
 # Skrita initial specification
 
-Status: Product target v0.1 · December 5, 2026. Foundation implementation began December 6; see [PROGRESS.md](PROGRESS.md) and [README.md](README.md) for actual behavior and remaining gates.
+Status: Product target v0.1 · December 5, 2026. Foundation implementation began December 6; see [PROGRESS.md](PROGRESS.md) and [README.md](../../README.md) for actual behavior and remaining gates.
 
 Build a private application that automatically imports Garmin activities, reports useful statistics, and compares personal performance over time and on selected segments. Keep the Garmin recording workflow and eliminate the need for a Strava subscription for these functions.
 
@@ -164,7 +164,7 @@ Target common filtered views within two seconds on the chosen host after indexin
 
 ## Decisions to resolve before implementation
 
-Confirmed December 6, 2026: **iPhone first**; configurable five-zone heart-rate-reserve load with weights 1–5 and 42-/7-day trend periods. The user authorized those defaults without providing personal maximum/resting HR values. Implementation details and input limitations are in [docs/TRAINING.md](docs/TRAINING.md).
+Confirmed December 6, 2026: **iPhone first**; configurable five-zone heart-rate-reserve load with weights 1–5 and 42-/7-day trend periods. The user authorized those defaults without providing personal maximum/resting HR values. Implementation details and input limitations are in [docs/TRAINING.md](../TRAINING.md).
 
 - Which sports, Garmin devices, and sensors need first-class support?
 - Are personal segment records sufficient, or are other athletes' Strava rankings essential?

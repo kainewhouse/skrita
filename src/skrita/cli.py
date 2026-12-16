@@ -11,6 +11,7 @@ from skrita.backup import backup_library, restore_library, verify_backup
 from skrita.config import Settings
 from skrita.library import Library
 from skrita.metadata import SPORTS, MetadataPatch
+from skrita.power import FtpProfile, PowerSettingsInput
 from skrita.training import TrainingSettingsInput
 from skrita.worker import Worker
 
@@ -56,7 +57,24 @@ def parser() -> argparse.ArgumentParser:
         "garmin", help="Automatic Garmin Connect sync (key read from macOS Keychain)"
     )
     garmin.add_argument(
-        "action", choices=["connect", "sync", "status", "disconnect", "key-expiry", "compare"]
+        "action",
+        choices=[
+            "connect",
+            "sync",
+            "status",
+            "disconnect",
+            "key-expiry",
+            "compare",
+            "archive",
+            "data",
+        ],
+    )
+    garmin.add_argument(
+        "--limit", type=int, default=30, help="With archive: most requests to make now"
+    )
+    garmin.add_argument("--dataset", help="With data: which stored Garmin data set to print")
+    garmin.add_argument(
+        "--key", default="-", help="With data: day, window start or activity ID (default: '-')"
     )
     garmin.add_argument(
         "--expires-on", type=date.fromisoformat, help="With key-expiry: the key's expiry date"
@@ -110,6 +128,31 @@ def parser() -> argparse.ArgumentParser:
         "--file", type=Path, help="JSON with expected_revision and plan; personal values stay local"
     )
     training.add_argument("--no-process", action="store_true")
+    power = commands.add_parser(
+        "power-settings", help="Inspect dated FTP settings, add one FTP, or replace them (JSON)"
+    )
+    power_input = power.add_mutually_exclusive_group()
+    power_input.add_argument(
+        "--file", type=Path, help="JSON with expected_revision and plan; personal values stay local"
+    )
+    power_input.add_argument("--ftp", type=float, help="Your known FTP in watts")
+    power.add_argument("--from", dest="effective_from", type=date.fromisoformat)
+    power.add_argument("--group", choices=("cycling", "running"), default="cycling")
+    physiology = commands.add_parser(
+        "physiology", help="FTP and heart-rate profiles from your Garmin data; saves with --apply"
+    )
+    physiology.add_argument("--apply", action="store_true", help="Save them as your settings")
+    physiology.add_argument("--max-hr", type=float, help="Your maximum heart rate (required once)")
+    automatic = physiology.add_mutually_exclusive_group()
+    automatic.add_argument(
+        "--auto", action="store_true", help="With --apply: also add later changes after each sync"
+    )
+    automatic.add_argument("--no-auto", action="store_true", help="With --apply: stop doing so")
+    physiology.add_argument("--no-process", action="store_true")
+    curve = commands.add_parser("power-curve", help="Export the library power curve as JSON")
+    curve.add_argument("--sport")
+    curve.add_argument("--start", type=date.fromisoformat)
+    curve.add_argument("--end", type=date.fromisoformat)
     series = commands.add_parser(
         "training-series", help="Export daily load and training trends as JSON"
     )
@@ -212,6 +255,14 @@ def execute(args) -> dict | None:
             from skrita.validation import compare_garmin
 
             return compare_garmin(library)
+        if args.action == "data":
+            if args.dataset is None:
+                return sync.archive.status()
+            return sync.archive.get(args.dataset, args.key)
+        if args.action == "archive":
+            if not sync.enabled():
+                raise ValueError("Garmin sync is not connected for this library")
+            return sync.sync_archive(args.limit)
         result = sync.run(full=args.full, retry_failed=args.retry_failed)
         if not args.no_process:
             result["jobs_processed"] = worker.drain()
@@ -339,6 +390,28 @@ def execute(args) -> dict | None:
         if not args.no_process:
             worker.drain()
         return result
+    elif args.command == "power-settings":
+        if args.file is not None:
+            return library.power.update_settings(
+                PowerSettingsInput.model_validate_json(args.file.read_text())
+            )
+        if args.ftp is None:
+            return library.power.settings()
+        if args.effective_from is None:
+            raise ValueError("Pass --from YYYY-MM-DD, the day this FTP took effect")
+        return library.power.set_ftp(
+            FtpProfile(effective_from=args.effective_from, group=args.group, ftp_w=args.ftp)
+        )
+    elif args.command == "physiology":
+        if not args.apply:
+            return library.physiology.suggestion(args.max_hr)
+        auto = True if args.auto else False if args.no_auto else None
+        result = library.physiology.apply(args.max_hr, auto)
+        if not args.no_process:
+            worker.drain()
+        return result
+    elif args.command == "power-curve":
+        return library.power.curve(args.sport, args.start, args.end)
     elif args.command == "training-series":
         return library.training.series(args.start, args.end, args.sport)
     elif args.command == "backup":

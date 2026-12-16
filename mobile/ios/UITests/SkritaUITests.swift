@@ -138,17 +138,43 @@ final class SkritaUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["0 activities"].waitForExistence(timeout: 10))
     }
 
-    /// Page the activity header until a photo page is on screen.
+    /// Photos sit in a strip below the map; the map stays on screen and interactive.
     @MainActor
-    private func swipeToPhoto(_ app: XCUIApplication) -> XCUIElement {
+    private func firstPhoto(_ app: XCUIApplication) -> XCUIElement {
         let photo = app.descendants(matching: .any)["activityPhoto"].firstMatch
-        for _ in 0..<12 {
-            if photo.exists && photo.isHittable { break }
-            let header = app.maps.firstMatch
-            if header.exists { header.swipeLeft() } else { app.swipeLeft() }
-            _ = photo.waitForExistence(timeout: 2)
-        }
+        XCTAssertTrue(photo.waitForExistence(timeout: 20))
+        let map = app.maps.firstMatch
+        XCTAssertTrue(map.exists && map.isHittable)
+        map.swipeLeft()
+        XCTAssertTrue(map.exists && map.isHittable, "dragging the map must pan it, not page it away")
+        XCTAssertLessThanOrEqual(map.frame.maxY, photo.frame.minY + 1)
         return photo
+    }
+
+    /// Imperial is the default; Settings switches every screen to metric and back.
+    @MainActor
+    func testDemoUnitsSetting() throws {
+        let app = XCUIApplication()
+        app.launchArguments = ["--uitest-demo"]
+        app.launch()
+        XCTAssertTrue(app.descendants(matching: .any)["homeThisWeekCard"].firstMatch.waitForExistence(timeout: 20))
+        func choose(_ name: String) {
+            app.tabBars.buttons["Settings"].tap()
+            let option = app.segmentedControls["unitsPicker"].buttons[name]
+            for _ in 0..<4 where !(option.exists && option.isHittable) { app.swipeUp() }
+            option.tap()
+            app.tabBars.buttons["Activities"].tap()
+        }
+        app.tabBars.buttons["Activities"].tap()
+        XCTAssertTrue(app.staticTexts["1.93 mi"].firstMatch.waitForExistence(timeout: 10))
+        XCTAssertFalse(app.staticTexts["3.11 km"].exists)
+        choose("Metric")
+        XCTAssertTrue(app.staticTexts["3.11 km"].firstMatch.waitForExistence(timeout: 10))
+        choose("Imperial")
+        XCTAssertTrue(app.staticTexts["1.93 mi"].firstMatch.waitForExistence(timeout: 10))
+        app.staticTexts["Demo ride 5 — synthetic"].tap()
+        XCTAssertTrue(app.descendants(matching: .any)["activityHeadline"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.staticTexts["196 ft"].firstMatch.exists)
     }
 
     @MainActor
@@ -172,7 +198,7 @@ final class SkritaUITests: XCTestCase {
         XCTAssertTrue(app.descendants(matching: .any)["activityCardMap"].firstMatch.exists)
         app.staticTexts["Demo ride 5 — synthetic"].tap()
         XCTAssertTrue(app.descendants(matching: .any)["activityHeadline"].waitForExistence(timeout: 10))
-        let photo = swipeToPhoto(app)
+        let photo = firstPhoto(app)
         XCTAssertTrue(photo.isHittable)
         photo.tap()
         XCTAssertTrue(app.navigationBars["1 of 3 · Cover"].waitForExistence(timeout: 10))
@@ -203,14 +229,14 @@ final class SkritaUITests: XCTestCase {
         XCTAssertTrue(app.descendants(matching: .any)["activityHeadline"].waitForExistence(timeout: 15))
         app.buttons["Activity actions"].tap()
         app.buttons["Add synthetic test photo"].tap()
-        let photo = swipeToPhoto(app)
+        let photo = firstPhoto(app)
         XCTAssertTrue(photo.isHittable)
         // Back on the list, the card shows the new photo without a full refresh.
         app.navigationBars.buttons.element(boundBy: 0).tap()
         XCTAssertTrue(badge.waitForExistence(timeout: 10))
         XCTAssertEqual(badge.label, "1 photo")
         app.staticTexts["Demo ride 5 — synthetic"].tap()
-        let again = swipeToPhoto(app)
+        let again = firstPhoto(app)
         XCTAssertTrue(again.isHittable)
         again.tap()
         XCTAssertTrue(app.navigationBars["1 of 1 · Cover"].waitForExistence(timeout: 10))
@@ -261,5 +287,121 @@ final class SkritaUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["Connected"].waitForExistence(timeout: 30))
         app.tabBars.buttons["Activities"].tap()
         XCTAssertTrue(app.staticTexts["3 activities"].waitForExistence(timeout: 10))
+    }
+
+    /// Weekly training log and year calendar against the synthetic server. Its three rides are
+    /// fixed on 2026-01-01, -03 and -05, so the test jumps to that month instead of using today.
+    @MainActor
+    func testSimulatorTrainingLogAndCalendar() throws {
+        let server = ProcessInfo.processInfo.environment["SKRITA_UITEST_URL"] ?? "http://127.0.0.1:8765"
+        let app = XCUIApplication()
+        app.launchArguments = ["--uitest-server", server]
+        app.launch()
+        XCTAssertTrue(app.staticTexts["Connected"].waitForExistence(timeout: 30))
+        app.tabBars.buttons["Training"].tap()
+        let entry = app.buttons["trainingLogLink"].firstMatch
+        XCTAssertTrue(entry.waitForExistence(timeout: 15))
+        // Let the tab's first server refresh settle (trend section present) before navigating.
+        XCTAssertTrue(app.staticTexts["Training trends"].waitForExistence(timeout: 15))
+        XCTAssertTrue(entry.isHittable)
+        entry.tap()
+        XCTAssertTrue(app.navigationBars["Training log"].waitForExistence(timeout: 10))
+        let any = app.descendants(matching: .any)
+        let year = any["trainingYear"].firstMatch
+        XCTAssertTrue(year.waitForExistence(timeout: 15))
+        // Jump to 2026 and January.
+        let field = app.textFields["trainingYearField"]
+        field.tap()
+        dismissSystemPrompts()
+        // The first-use dictation alert can steal focus; focus the field again if so.
+        if !app.keyboards.firstMatch.waitForExistence(timeout: 5) { field.tap() }
+        XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: 10))
+        field.typeText("2026")
+        app.buttons["trainingYearGo"].tap()
+        dismissSystemPrompts()
+        XCTAssertTrue(app.staticTexts["trainingYear"].waitForExistence(timeout: 5))
+        XCTAssertEqual(app.staticTexts["trainingYear"].label, "2026")
+        let monthPicker = app.buttons["trainingMonthPicker"].exists ? app.buttons["trainingMonthPicker"] : any["trainingMonthPicker"].firstMatch
+        XCTAssertTrue(monthPicker.waitForExistence(timeout: 5))
+        monthPicker.tap()
+        let january = app.buttons["January"].firstMatch
+        XCTAssertTrue(january.waitForExistence(timeout: 5))
+        january.tap()
+        // January 2026 totals from the server: 3 rides, 31 minutes, 5.8 mi, 7 current-library PRs.
+        func total(_ key: String) -> XCUIElement { any["trainingTotal_\(key)"].firstMatch }
+        XCTAssertTrue(total("activities").waitForExistence(timeout: 15))
+        XCTAssertEqual(total("activities").label, "Activities, 3")
+        XCTAssertEqual(total("time").label, "Time, 0h 31m")
+        XCTAssertEqual(total("distance").label, "Distance, 5.8 mi")
+        XCTAssertEqual(total("prs").label, "PRs, 7")
+        // Tap only the ride 5 bubble; its detail screen opens.
+        let bubble = any.matching(NSPredicate(format: "identifier BEGINSWITH 'trainingBubble_' AND label BEGINSWITH 'Demo ride 5'")).firstMatch
+        for _ in 0..<8 where !(bubble.exists && bubble.isHittable) { app.swipeUp() }
+        XCTAssertTrue(bubble.isHittable)
+        bubble.tap()
+        XCTAssertTrue(any["activityHeadline"].waitForExistence(timeout: 15))
+        XCTAssertTrue(app.staticTexts["Demo ride 5 — synthetic"].exists || any["activityHeadline"].label.contains("ride 5"))
+        app.navigationBars.buttons.element(boundBy: 0).tap()
+        XCTAssertTrue(app.navigationBars["Training log"].waitForExistence(timeout: 10))
+        // Year view: same totals, then a month tile returns to that month's weekly log.
+        for _ in 0..<8 where !app.segmentedControls["trainingViewPicker"].isHittable { app.swipeDown() }
+        app.segmentedControls["trainingViewPicker"].buttons["Year"].tap()
+        XCTAssertTrue(total("activities").waitForExistence(timeout: 15))
+        XCTAssertEqual(total("activities").label, "Activities, 3")
+        XCTAssertEqual(total("time").label, "Time, 0h 31m")
+        XCTAssertEqual(total("distance").label, "Distance, 5.8 mi")
+        XCTAssertEqual(total("prs").label, "PRs, 7")
+        let tile = any["trainingMonth_1"].firstMatch
+        for _ in 0..<8 where !(tile.exists && tile.isHittable) { app.swipeUp() }
+        XCTAssertTrue(tile.isHittable)
+        XCTAssertTrue(tile.label.hasPrefix("January, 0h 31m, 3 activities"))
+        tile.tap()
+        for _ in 0..<8 where !app.segmentedControls["trainingViewPicker"].isHittable { app.swipeDown() }
+        let weeks = app.segmentedControls["trainingViewPicker"].buttons["Weeks"]
+        _ = weeks.waitForExistence(timeout: 3)
+        let selected = XCTNSPredicateExpectation(predicate: NSPredicate(format: "isSelected == true"), object: weeks)
+        XCTAssertEqual(XCTWaiter().wait(for: [selected], timeout: 10), .completed, "tile tap did not return to the weekly log")
+        XCTAssertTrue(any["trainingMonthPicker"].firstMatch.waitForExistence(timeout: 10))
+        XCTAssertTrue(app.buttons["trainingMonthPicker"].label.contains("January") || app.buttons["trainingMonthPicker"].value as? String == "January")
+        XCTAssertTrue(total("activities").waitForExistence(timeout: 15))
+        XCTAssertEqual(total("activities").label, "Activities, 3")
+        // List rows below the fold are not instantiated; scroll until the ride 5 bubble appears.
+        for _ in 0..<8 where !bubble.exists { app.swipeUp() }
+        XCTAssertTrue(bubble.exists)
+    }
+
+    /// Library power curve and the activity's power section, from the synthetic server
+    /// (three rides with power and a fictional 220 W cycling FTP).
+    @MainActor
+    func testSimulatorPowerCurveAndActivitySection() throws {
+        let server = ProcessInfo.processInfo.environment["SKRITA_UITEST_URL"] ?? "http://127.0.0.1:8765"
+        let app = XCUIApplication()
+        app.launchArguments = ["--uitest-server", server]
+        app.launch()
+        XCTAssertTrue(app.staticTexts["Connected"].waitForExistence(timeout: 30))
+        let any = app.descendants(matching: .any)
+        app.tabBars.buttons["Training"].tap()
+        XCTAssertTrue(app.staticTexts["Training trends"].waitForExistence(timeout: 15))
+        let link = app.buttons["powerLink"].firstMatch
+        for _ in 0..<6 where !(link.exists && link.isHittable) { app.swipeUp() }
+        XCTAssertTrue(link.isHittable)
+        link.tap()
+        XCTAssertTrue(app.navigationBars["Power"].waitForExistence(timeout: 10))
+        XCTAssertTrue(any["powerCurveChart"].firstMatch.waitForExistence(timeout: 15))
+        let curve = XCTAttachment(screenshot: app.screenshot()); curve.name = "power-curve"; curve.lifetime = .keepAlways; add(curve)
+        let ftp = any.matching(NSPredicate(format: "label CONTAINS '220 W'")).firstMatch
+        for _ in 0..<6 where !ftp.exists { app.swipeUp() }
+        XCTAssertTrue(ftp.exists)
+        app.tabBars.buttons["Activities"].tap()
+        XCTAssertTrue(app.staticTexts["3 activities"].waitForExistence(timeout: 10))
+        app.staticTexts["Demo ride 5 — synthetic"].tap()
+        XCTAssertTrue(any["activityHeadline"].waitForExistence(timeout: 15))
+        let weighted = any["weightedPower"].firstMatch
+        for _ in 0..<15 where !(weighted.exists && weighted.isHittable) { app.swipeUp() }
+        XCTAssertTrue(weighted.exists)
+        app.swipeUp()
+        let section = XCTAttachment(screenshot: app.screenshot()); section.name = "power-section"; section.lifetime = .keepAlways; add(section)
+        let zone = any.matching(NSPredicate(format: "label BEGINSWITH 'Zone 1'")).firstMatch
+        XCTAssertTrue(zone.waitForExistence(timeout: 5))
     }
 }

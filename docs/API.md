@@ -1,0 +1,42 @@
+# HTTP API
+
+The server's contract with the iPhone app, the web interface and scripts. Design background is in [ARCHITECTURE.md](ARCHITECTURE.md).
+
+Open `/docs` for generated OpenAPI documentation. API requests never need a third-party map service. The minimal UI uses a local SVG track outline.
+
+All writes require `X-Skrita-Client: local`, and browser writes must originate from the same host/port. The default server binds to loopback. Optional private token-file authentication protects API reads/writes/downloads and documentation; non-loopback CLI binding additionally requires TLS and an explicit allowed hostname. Both the iPhone app and the web interface support the token. See [docs/MOBILE.md](MOBILE.md) before configuring phone access.
+
+Example file import:
+
+```sh
+curl -X POST 'http://127.0.0.1:8765/api/imports?filename=activity.fit' \
+  -H 'X-Skrita-Client: local' \
+  -H 'Content-Type: application/octet-stream' \
+  --data-binary @activity.fit
+```
+
+Useful reads: `/api/status`, `/api/activities`, `/api/activities/{id}`, `/api/activities/{id}/stream`, `/api/records`, `/api/routes`, `/api/segments`, `/api/segments/{id}/efforts`, `/api/summary?timezone=America/Denver`, `/api/jobs`, `/api/imports`.
+
+Track export: `GET /api/activities/{id}/export/{gpx|tcx|kml|geojson|csv|original}` returns a download with a sanitized `Content-Disposition` filename (`original` is the archived file byte-for-byte; GPX/KML/GeoJSON return 409 for an activity without GPS). Supported formats are listed as `export_formats` in capabilities (feature `activity_export`); `GET /api/activities/{id}/export` remains the canonical JSON.
+
+Activity charts: `GET /api/activities/{id}/charts?axis=distance&max_points=2000` (also `axis=time`, 2–2,000 points). Rows share sample indices, block IDs and distance/time axes; clients must break lines between blocks and at null values. Calculation version and source provenance accompany the response. Full detail contains `analysis.splits.km` and `.mile`; list responses omit splits.
+
+Activity context: `GET /api/activities/{id}/context?limit=50` (1–200 per effort collection, capability `activity_context`) returns stored best efforts and current-definition segment efforts with eligible-library ranks, total counts, and up to 10 recent matched-route activities. One SQLite read snapshot keeps ranks and exclusions consistent; no recording is reparsed. Route summaries carry analysis version, metrics and warnings, omitting splits. The iPhone and web detail screens consume this contract; ranks describe the current library, not achievements as of the original activity date.
+
+Activity search: `GET /api/activities/search?q=trail&sport=running&start_from=2026-01-01&start_to=2026-03-31&timezone=America/Denver&limit=50` (capability `activity_search`) returns `{items, total, next_cursor, limit, order, pr_count_basis, sports}`. Pass `next_cursor` back as `cursor` for the next page; order is newest stored start first, ties by ID, unknown starts last. Keyword terms must all occur in the effective name (ASCII case-insensitive). Date bounds are inclusive calendar days in `timezone`. `GET /api/activities` keeps its plain-list, offset-paged contract. Items from both carry `pr_count`: the activity's best efforts that are records in the **current** library (the `/api/records` ranking), not achievements as of the activity date. See [ARCHITECTURE § Activity search](ARCHITECTURE.md#activity-search-and-pagination) and [ALGORITHMS § Current-library PR count](ALGORITHMS.md#current-library-pr-count-activity-lists).
+
+Activity-card map previews: `GET /api/activities/{id}/preview?max_points=256` (2–512 points; `activity_preview`). Original sample indices and block IDs preserve continuity; clients must never join different blocks. Derived device-lap statistics: `GET /api/activities/{id}/lap-stats` (`activity_lap_stats`), with unchanged source totals, independently versioned calculations, coverage, warnings and stream/metadata provenance.
+
+Home cards: `GET /api/home?tz=America/Denver&sport=running&as_of=2026-12-09` (capability `home_cards`; `tz` defaults to the training reporting timezone, `as_of` to today there, `sport` is optional) returns this week's totals with a 12-week series, streak in weeks, two-week training log, fitness trend, weekly Skrita HRR zone load with usual range, 30-day zone time, five most recent current-library best efforts and this-month vs last-month cumulative series. `GET /api/progress?range=7D|1M|3M|6M|YTD|1Y&tz=…&sport=…&as_of=…` returns distance, elevation gain, moving time and count totals, buckets and % change against the prior equal range. Both read stored analysis/training/effort results in one SQLite snapshot and never read recordings; weeks start Monday in `tz`. Methods: [ALGORITHMS § Home cards](ALGORITHMS.md#home-cards-and-progress-home-method-100).
+
+Activity photos: capability `activity_photos` supports private originals, metadata-free display/thumbnail JPEGs, ordering and cover selection via `/api/activities/{id}/photos`. The iPhone supplies derivatives and preserves the map/track on list cards. Photos are included in backups; see [storage and privacy contract](ARCHITECTURE.md#activity-photos). The web activity page can view, add, order, set the cover and delete. Garmin offers no photo files to import.
+
+Client capabilities and library identity: `/api/capabilities`. Metadata: `GET/PATCH /api/activities/{id}/metadata` (PATCH requires `expected_revision`; absent fields stay unchanged, null clears). History: `/api/activities/{id}/history`. Reparse one original: `POST /api/imports/{hash}/reparse`. Available override categories: `/api/sports`.
+
+Training calendar: `GET /api/training/log?year=2026&month=12` and `GET /api/training/calendar?year=2026` (capability `training_log`) return stored-result weekly/day and annual/month totals with optional `tz` and `sport` filters. The iPhone Training tab opens the weekly log and year view. Missing-value counts and current-library PR semantics remain explicit.
+
+Power analysis: capability `power_analysis`; settings `GET/PUT /api/power/settings`, per activity `/api/activities/{id}/power`, library curve `/api/power/curve`, FTP history `/api/power/ftp`. Enter FTP in the web Power tab or with `skrita power-settings`; see [docs/TRAINING.md](TRAINING.md#functional-threshold-power-ftp).
+
+Training settings: `GET/PUT /api/training/settings`; revision history: `/api/training/settings/history`; individual load/coverage/zones: `/api/activities/{id}/training`; daily trends: `/api/training/series?start=2026-01-01&end=2026-02-01`. See [training configuration](TRAINING.md) for the JSON input and missing-data rules. No personal heart-rate values are configured by default.
+
+Creating a segment uses a name, activity ID, and zero-based inclusive start/end sample indices. Stream pagination returns the offset and total count. The browser displays at most the first 10,000 samples; API pagination exposes the rest. Segment creation from visual track selection is future work.

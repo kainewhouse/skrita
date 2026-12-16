@@ -125,7 +125,7 @@ struct HomeView: View {
                         stat("Activities", String(totals.count))
                     }
                     Chart(Array(cards.thisWeek.weeks.enumerated()), id: \.offset) { index, week in
-                        BarMark(x: .value("Week", index), y: .value(metric.title, metric.value(week)), width: .fixed(12))
+                        BarMark(x: .value("Week", index), y: .value(metric.title, plotValue(metric, metric.value(week))), width: .fixed(12))
                             .foregroundStyle(index == cards.thisWeek.weeks.count - 1 ? Color.green : Color.green.opacity(0.45))
                             .cornerRadius(3)
                     }
@@ -324,7 +324,7 @@ struct HomeView: View {
         HStack(alignment: .top) {
             Image(systemName: "medal.fill").foregroundStyle(.yellow)
             VStack(alignment: .leading, spacing: 3) {
-                LabeledContent(effort.kind == "power" ? "\(duration(effort.target)) power" : distance(effort.target),
+                LabeledContent(effort.kind == "power" ? "\(duration(effort.target)) power" : UnitSystem.saved().targetText(effort.target),
                                value: effort.kind == "power" ? number(effort.value, suffix: "W") : duration(effort.value))
                     .font(.subheadline)
                 Text("\(sportName(effort.sport)) · \(shortDate(effort.date)) · \(effort.activityName)").font(.caption).foregroundStyle(.secondary)
@@ -377,8 +377,8 @@ extension HomeMetric {
 func homeValue(_ metric: HomeMetric, _ value: Double?) -> String {
     guard let value else { return "Unknown" }
     switch metric {
-    case .distance: return String(format: "%.1f km", value / 1000)
-    case .elevation: return String(format: "%.0f m", value)
+    case .distance: return UnitSystem.saved().distanceText(value, digits: 1)
+    case .elevation: return UnitSystem.saved().elevationText(value)
     case .time:
         let minutes = Int((value / 60).rounded())
         return "\(minutes / 60)h \(minutes % 60)m"
@@ -386,10 +386,18 @@ func homeValue(_ metric: HomeMetric, _ value: Double?) -> String {
     }
 }
 
+/// Distance and elevation are plotted in display units so axis ticks stay round.
+func plotValue(_ metric: HomeMetric, _ value: Double) -> Double {
+    switch metric {
+    case .distance: return UnitSystem.saved().distance(value)
+    case .elevation: return UnitSystem.saved().elevation(value)
+    case .time, .count: return value
+    }
+}
+
 func axisValue(_ metric: HomeMetric, _ value: Double?) -> String {
     guard let value else { return "" }
     switch metric {
-    case .distance: return String(format: "%.0f", value / 1000)
     case .time: return String(format: "%.0fh", value / 3600)
     default: return String(format: "%.0f", value)
     }
@@ -499,7 +507,7 @@ struct ProgressDetailView: View {
                             .font(.caption).foregroundStyle(.secondary)
                     }
                     Chart(Array(progress.buckets.enumerated()), id: \.offset) { index, bucket in
-                        BarMark(x: .value("Period", index), y: .value(metric.title, metric.value(bucket)), width: .fixed(CGFloat(max(2, 220 / max(1, progress.buckets.count)))))
+                        BarMark(x: .value("Period", index), y: .value(metric.title, plotValue(metric, metric.value(bucket))), width: .fixed(CGFloat(max(2, 220 / max(1, progress.buckets.count)))))
                             .foregroundStyle(.green).cornerRadius(2)
                     }
                     .chartXAxis { weekAxis(progress.buckets.map(\.start)) }.chartXScale(domain: indexDomain(progress.buckets.count))
@@ -598,25 +606,8 @@ struct FitnessDetailView: View {
     var body: some View {
         List {
             Section {
-                Chart {
-                    ForEach(fitness.days) { day in
-                        if let value = day.fitness, let date = APIJSON.day(day.date) {
-                            LineMark(x: .value("Day", date), y: .value("Value", value), series: .value("Series", "Fitness"))
-                                .foregroundStyle(by: .value("Series", "Fitness"))
-                        }
-                        if let value = day.fatigue, let date = APIJSON.day(day.date) {
-                            LineMark(x: .value("Day", date), y: .value("Value", value), series: .value("Series", "Fatigue"))
-                                .foregroundStyle(by: .value("Series", "Fatigue"))
-                        }
-                    }
-                }
-                .chartForegroundStyleScale(["Fitness": Color.green, "Fatigue": Color.orange])
-                .frame(height: 220).accessibilityIdentifier("fitnessChart")
-                Chart(fitness.days) { day in
-                    if let value = day.form, let date = APIJSON.day(day.date) {
-                        LineMark(x: .value("Day", date), y: .value("Form", value)).foregroundStyle(.secondary)
-                    }
-                }.frame(height: 100)
+                TrainingTrendChart(days: fitness.days.map { .init($0.date, fitness: $0.fitness, fatigue: $0.fatigue, form: $0.form, load: $0.load) }, showsForm: true)
+                    .accessibilityIdentifier("fitnessChart")
                 Text("Form (yesterday's fitness minus fatigue)").font(.caption).foregroundStyle(.secondary)
             }
             Section {
@@ -695,11 +686,11 @@ struct MonthlyChart: View {
     var body: some View {
         Chart {
             ForEach(Array(monthly.lastMonth.days.enumerated()), id: \.offset) { index, day in
-                LineMark(x: .value("Day of month", index + 1), y: .value(metric.title, day.value(metric)), series: .value("Month", "Last month"))
+                LineMark(x: .value("Day of month", index + 1), y: .value(metric.title, plotValue(metric, day.value(metric))), series: .value("Month", "Last month"))
                     .foregroundStyle(by: .value("Month", "Last month")).lineStyle(StrokeStyle(lineWidth: 2, dash: [4, 3]))
             }
             ForEach(Array(monthly.thisMonth.days.enumerated()), id: \.offset) { index, day in
-                LineMark(x: .value("Day of month", index + 1), y: .value(metric.title, day.value(metric)), series: .value("Month", "This month"))
+                LineMark(x: .value("Day of month", index + 1), y: .value(metric.title, plotValue(metric, day.value(metric))), series: .value("Month", "This month"))
                     .foregroundStyle(by: .value("Month", "This month")).lineStyle(StrokeStyle(lineWidth: 2))
             }
         }
@@ -729,5 +720,116 @@ struct MonthlyDetailView: View {
                 missingNote(monthly.thisMonthTotals, metric: metric)
             } footer: { Text("Cumulative day by day. Use the sport filter on Home to compare one sport.") }
         }.navigationTitle("Monthly")
+    }
+}
+
+// MARK: Training trend
+
+/// Fitness and fatigue by day. Touch and hold, then slide, to read any day.
+struct TrainingTrendChart: View {
+    struct Day: Identifiable {
+        let date: Date?
+        let fitness, fatigue, form, load: Double?
+        let id: String
+        init(_ day: String, fitness: Double?, fatigue: Double?, form: Double?, load: Double?) {
+            id = day; date = APIJSON.day(day)
+            self.fitness = fitness; self.fatigue = fatigue; self.form = form; self.load = load
+        }
+    }
+
+    private let days: [(date: Date, day: Day)]
+    private let showsForm: Bool
+    @State private var selection: Date?
+
+    init(days: [Day], showsForm: Bool = false) {
+        self.days = days.compactMap { day in day.date.map { ($0, day) } }
+        self.showsForm = showsForm
+    }
+
+    private var selected: (date: Date, day: Day)? {
+        guard let selection else { return nil }
+        return days.min { abs($0.date.timeIntervalSince(selection)) < abs($1.date.timeIntervalSince(selection)) }
+    }
+
+    var body: some View {
+        let selected = selected
+        VStack(alignment: .leading, spacing: 8) {
+            Chart {
+                ForEach(days, id: \.day.id) { item in
+                    if let value = item.day.fatigue {
+                        LineMark(x: .value("Day", item.date), y: .value("Value", value), series: .value("Series", "Fatigue"))
+                            .foregroundStyle(by: .value("Series", "Fatigue")).lineStyle(StrokeStyle(lineWidth: 1))
+                    }
+                    if let value = item.day.fitness {
+                        LineMark(x: .value("Day", item.date), y: .value("Value", value), series: .value("Series", "Fitness"))
+                            .foregroundStyle(by: .value("Series", "Fitness")).lineStyle(StrokeStyle(lineWidth: 2.5))
+                    }
+                }
+                if let selected {
+                    RuleMark(x: .value("Selected day", selected.date)).foregroundStyle(Color.gray).lineStyle(StrokeStyle(lineWidth: 1))
+                        .annotation(position: .top, spacing: 4, overflowResolution: .init(x: .fit(to: .chart), y: .disabled)) { tip(selected) }
+                    if let value = selected.day.fatigue { PointMark(x: .value("Selected day", selected.date), y: .value("Value", value)).foregroundStyle(.orange) }
+                    if let value = selected.day.fitness { PointMark(x: .value("Selected day", selected.date), y: .value("Value", value)).foregroundStyle(.green) }
+                }
+            }
+            .chartForegroundStyleScale(["Fitness": Color.green, "Fatigue": Color.orange])
+            .modifier(TrendAxis(domain: domain, selection: $selection))
+            .frame(height: 220)
+            .padding(.top, 44) // room for the data tip, so the chart never moves while reading it
+            .overlay(alignment: .topLeading) {
+                if selected == nil { Text("Touch and hold, then slide to read a day").font(.caption).foregroundStyle(.secondary) }
+            }
+            if showsForm {
+                Chart {
+                    ForEach(days, id: \.day.id) { item in
+                        if let value = item.day.form {
+                            LineMark(x: .value("Day", item.date), y: .value("Form", value)).foregroundStyle(.secondary)
+                        }
+                    }
+                    if let selected { RuleMark(x: .value("Selected day", selected.date)).foregroundStyle(Color.gray).lineStyle(StrokeStyle(lineWidth: 1)) }
+                }
+                .modifier(TrendAxis(domain: domain, selection: $selection))
+                .frame(height: 110)
+            }
+        }
+    }
+
+    private var domain: ClosedRange<Date> {
+        let first = days.first?.date ?? .now, last = days.last?.date ?? .now
+        return first...max(last, first.addingTimeInterval(86_400))
+    }
+
+    private func tip(_ item: (date: Date, day: Day)) -> some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text(item.date.formatted(.dateTime.weekday(.abbreviated).month(.abbreviated).day().year())).font(.caption).bold()
+            Text("Fitness \(value(item.day.fitness)) · Fatigue \(value(item.day.fatigue)) · Form \(value(item.day.form)) · Load \(value(item.day.load))")
+                .font(.caption2).monospacedDigit()
+        }
+        .fixedSize()
+        .padding(.horizontal, 8).padding(.vertical, 4)
+        .foregroundStyle(Color(uiColor: .label))
+        .background(Color(uiColor: .systemGray5), in: RoundedRectangle(cornerRadius: 8)) // materials draw black in charts
+        .accessibilityElement(children: .combine)
+        .accessibilityIdentifier("trendTip")
+    }
+
+    private func value(_ value: Double?) -> String { value.map { String(format: "%.0f", $0) } ?? "—" }
+}
+
+/// Shared date axis and hold-to-read selection for the trend charts.
+private struct TrendAxis: ViewModifier {
+    let domain: ClosedRange<Date>
+    @Binding var selection: Date?
+    func body(content: Content) -> some View {
+        let long = domain.upperBound.timeIntervalSince(domain.lowerBound) > 400 * 86_400
+        content
+            .chartXScale(domain: domain)
+            .chartXAxis {
+                AxisMarks(values: .automatic(desiredCount: 4)) { _ in
+                    AxisGridLine()
+                    AxisValueLabel(format: long ? .dateTime.month(.abbreviated).year(.twoDigits) : .dateTime.month(.abbreviated).day())
+                }
+            }
+            .chartXSelection(value: $selection)
     }
 }

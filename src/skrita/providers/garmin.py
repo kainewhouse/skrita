@@ -19,7 +19,7 @@ import json
 import time
 import zipfile
 from collections.abc import Callable
-from datetime import UTC, datetime, timedelta
+from datetime import UTC, date, datetime, timedelta
 
 import httpx
 
@@ -29,6 +29,8 @@ HOST = "https://personal.connectapi.garmin.com"
 TOKEN_URL = HOST + "/personalapitoken-service/personal-api/personal-api-key/token"
 LIST_PATH = "/activitylist-service/activities/search/activities"
 DOWNLOAD_PATH = "/download-service/files/activity"
+DAILY_PATH = "/usersummary-service/v2/dailysummaries"
+DAILY_MAX_DAYS = 365
 SUPPORTED_SUFFIXES = (".fit", ".tcx", ".gpx")
 MAX_OFFSET = 10_000
 PAGE_SIZE = 100
@@ -186,6 +188,55 @@ class GarminProvider:
         if not isinstance(body, list):
             raise RuntimeError("Unexpected Garmin activity list response")
         return body
+
+    def raw(self, path: str, **params) -> tuple[int, bytes | None]:
+        """One unmodified answer as (status, body); a data set may be refused or absent.
+
+        An expired key, rate limit or outage still raises, because it affects
+        every request and not just this one.
+        """
+        for attempt in range(2):
+            try:
+                response = self._client.get(
+                    HOST + path,
+                    params=params or None,
+                    headers={"Authorization": f"Bearer {self.tokens.token()}"},
+                )
+            except httpx.HTTPError:
+                raise GarminRetryableError(60) from None
+            if response.status_code == 401 and attempt == 0:
+                self.tokens.invalidate()
+                continue
+            break
+        if response.status_code == 401:
+            raise GarminAuthError("Garmin rejected the request; create a new key")
+        if response.status_code == 429 or response.status_code == 503:
+            raise GarminRetryableError(_retry_after(response))
+        if not response.is_success or not response.content:
+            return response.status_code, None
+        try:
+            response.json()
+        except ValueError:
+            raise RuntimeError("Garmin returned a response that is not JSON") from None
+        return response.status_code, response.content
+
+    def resting_heart_rates(self, start: date, end: date) -> dict[date, float | None]:
+        """Garmin's resting heart rate per calendar day; None when it has no value."""
+        result: dict[date, float | None] = {}
+        while start <= end:
+            stop = min(end, start + timedelta(days=DAILY_MAX_DAYS - 1))
+            body = self._get(DAILY_PATH, startDate=start.isoformat(), endDate=stop.isoformat())
+            rows = body.json()
+            rows = rows.get("data") if isinstance(rows, dict) else None
+            if not isinstance(rows, list):
+                raise RuntimeError("Unexpected Garmin daily summary response")
+            for row in rows:
+                value = (row.get("heartRate") or {}).get("restingValue")
+                result[date.fromisoformat(row["calendarDate"])] = (
+                    float(value) if isinstance(value, (int, float)) else None
+                )
+            start = stop + timedelta(days=1)
+        return result
 
     @staticmethod
     def started(item: dict) -> datetime | None:

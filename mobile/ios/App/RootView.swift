@@ -6,17 +6,21 @@ import SkritaCore
 
 struct RootView: View {
     @EnvironmentObject var model: LibraryModel
+    @AppStorage(UnitSystem.defaultsKey) private var units = UnitSystem.imperial
+    @State private var tab = "home"
     var body: some View {
+        // Units are read when text is built, so a change rebuilds the tabs that show them.
         // UI_SPEC navigation: Home · Activities · Training · Settings; Records and Segments open from Home.
-        TabView {
-            NavigationStack { HomeView() }
-                .tabItem { Label("Home", systemImage: "house") }
-            NavigationStack { ActivitiesView() }
-                .tabItem { Label("Activities", systemImage: "figure.run") }
-            NavigationStack { TrainingView() }
-                .tabItem { Label("Training", systemImage: "chart.xyaxis.line") }
+        // Explicit tags: a shared `.id` alone would also become every tab's selection value.
+        TabView(selection: $tab) {
+            NavigationStack { HomeView() }.id(units)
+                .tabItem { Label("Home", systemImage: "house") }.tag("home")
+            NavigationStack { ActivitiesView() }.id(units)
+                .tabItem { Label("Activities", systemImage: "figure.run") }.tag("activities")
+            NavigationStack { TrainingView() }.id(units)
+                .tabItem { Label("Training", systemImage: "chart.xyaxis.line") }.tag("training")
             NavigationStack { ConnectionView() }
-                .tabItem { Label("Settings", systemImage: "gearshape") }
+                .tabItem { Label("Settings", systemImage: "gearshape") }.tag("settings")
         }
     }
 }
@@ -56,8 +60,10 @@ struct ActivityView: View {
 
     var body: some View {
         List {
-            Section { header }
-                .listRowInsets(EdgeInsets())
+            Section {
+                header.listRowInsets(EdgeInsets())
+                if !photoState.photos.isEmpty { photoStrip.listRowInsets(EdgeInsets()) }
+            }
             Section {
                 LabeledContent("Sport", value: sportName(activity.sport))
                 if let date = activity.startDate { LabeledContent("Started", value: date.formatted()) }
@@ -99,7 +105,7 @@ struct ActivityView: View {
         }
         .fullScreenCover(isPresented: $fullMap) {
             NavigationStack {
-                mapContent(interactive: true)
+                mapContent
                     .navigationTitle("Activity map").navigationBarTitleDisplayMode(.inline)
                     .toolbar { Button("Done") { fullMap = false } }
             }
@@ -112,30 +118,47 @@ struct ActivityView: View {
         .activityPhotos(activity, state: photoState)
     }
 
-    /// Swipeable header: the map first, then the activity's photos (tap for the viewer).
-    @ViewBuilder private var header: some View {
-        TabView {
-            // With photos, horizontal drags page the carousel; the full-screen map stays interactive.
-            mapContent(interactive: photoState.photos.isEmpty)
-                .simultaneousGesture(TapGesture().onEnded { if track.count > 1 { fullMap = true } })
-                .overlay(alignment: .bottomTrailing) {
-                    if track.count > 1 {
-                        Button { fullMap = true } label: { Image(systemName: "arrow.up.left.and.arrow.down.right").padding(10).background(.regularMaterial, in: Circle()) }
-                            .accessibilityLabel("Open full-screen map").padding()
-                    }
+    private var header: some View {
+        mapContent
+            .simultaneousGesture(TapGesture().onEnded { if track.count > 1 { fullMap = true } })
+            .overlay(alignment: .bottomTrailing) {
+                if track.count > 1 {
+                    Button { fullMap = true } label: { Image(systemName: "arrow.up.left.and.arrow.down.right").padding(10).background(.regularMaterial, in: Circle()) }
+                        .accessibilityLabel("Open full-screen map").padding()
                 }
-            ForEach(photoState.photos) { photo in
-                PhotoPage(photo: photo).contentShape(Rectangle()).onTapGesture { photoState.viewing = photo.id }
-                    .accessibilityAddTraits(.isButton)
             }
-        }
-        .tabViewStyle(.page(indexDisplayMode: .automatic))
-        .frame(height: 300)
+            .frame(height: 300)
     }
 
-    @ViewBuilder private func mapContent(interactive: Bool) -> some View {
+    /// Photos sit below the map, not in a carousel with it: paging took over the map's drags
+    /// and reset its camera. Tap a photo for the full-screen viewer.
+    private var photoStrip: some View {
+        ScrollView(.horizontal, showsIndicators: false) {
+            LazyHStack(spacing: 8) {
+                ForEach(photoState.photos) { photo in
+                    PhotoPage(photo: photo)
+                        .frame(width: photoState.photos.count == 1 ? 240 : 160, height: 120)
+                        .clipShape(RoundedRectangle(cornerRadius: 10))
+                        .contentShape(Rectangle())
+                        .onTapGesture { photoState.viewing = photo.id }
+                        .accessibilityAddTraits(.isButton)
+                }
+            }.padding(.horizontal, 12).padding(.vertical, 10)
+        }
+        .frame(height: 140)
+    }
+
+    /// The whole track with a margin. An explicit region keeps the camera when the screen updates.
+    private var trackRegion: MKCoordinateRegion {
+        let latitudes = track.map(\.latitude), longitudes = track.map(\.longitude)
+        let south = latitudes.min() ?? 0, north = latitudes.max() ?? 0, west = longitudes.min() ?? 0, east = longitudes.max() ?? 0
+        return MKCoordinateRegion(center: .init(latitude: (south + north) / 2, longitude: (west + east) / 2),
+                                  span: .init(latitudeDelta: max(0.002, (north - south) * 1.3), longitudeDelta: max(0.002, (east - west) * 1.3)))
+    }
+
+    @ViewBuilder private var mapContent: some View {
         if track.count > 1 {
-            Map(initialPosition: .automatic, interactionModes: interactive ? [.pan, .zoom] : []) {
+            Map(initialPosition: .region(trackRegion), interactionModes: [.pan, .zoom]) {
                 if let charts = bundle?.charts {
                     ForEach(Array(trackSections(charts.points).enumerated()), id: \.offset) { _, section in
                         MapPolyline(coordinates: section).stroke(.green, lineWidth: 4)
@@ -153,30 +176,19 @@ struct ActivityView: View {
     }
 
     private func trackSections(_ points: [ActivityChartPoint]) -> [[CLLocationCoordinate2D]] {
-        var sections: [[CLLocationCoordinate2D]] = []
-        var current: [CLLocationCoordinate2D] = []
-        var previousBlock: Int?
-        for point in points {
-            guard let lat = point.latitude, let lon = point.longitude else {
-                if current.count > 1 { sections.append(current) }
-                current = []; previousBlock = nil
-                continue
+        TrackSections.split(points).map { section in
+            section.compactMap { point in
+                guard let lat = point.latitude, let lon = point.longitude else { return nil }
+                return CLLocationCoordinate2D(latitude: lat, longitude: lon)
             }
-            if let previousBlock, previousBlock != point.block {
-                if current.count > 1 { sections.append(current) }
-                current = []
-            }
-            current.append(CLLocationCoordinate2D(latitude: lat, longitude: lon))
-            previousBlock = point.block
         }
-        if current.count > 1 { sections.append(current) }
-        return sections
     }
 
     private var selectedCoordinate: CLLocationCoordinate2D? {
         guard let selectedDistance, let points = bundle?.charts?.points else { return nil }
+        let units = UnitSystem.saved()
         let nearest = points.filter { $0.distanceM != nil && $0.latitude != nil && $0.longitude != nil }
-            .min { abs($0.distanceM! / 1000 - selectedDistance) < abs($1.distanceM! / 1000 - selectedDistance) }
+            .min { abs(units.distance($0.distanceM!) - selectedDistance) < abs(units.distance($1.distanceM!) - selectedDistance) }
         guard let nearest, let lat = nearest.latitude, let lon = nearest.longitude else { return nil }
         return CLLocationCoordinate2D(latitude: lat, longitude: lon)
     }
@@ -241,7 +253,7 @@ struct RecordsView: View {
             Section { ConnectionBanner() }
             ForEach(model.snapshot?.library.records ?? []) { record in
                 VStack(alignment: .leading, spacing: 5) {
-                    LabeledContent(record.kind == "power" ? "\(duration(record.target)) power" : distance(record.target),
+                    LabeledContent(record.kind == "power" ? "\(duration(record.target)) power" : UnitSystem.saved().targetText(record.target),
                         value: record.kind == "power" ? number(record.value, suffix: "W") : duration(record.value))
                         .font(.headline)
                     Text("\(sportName(record.sport)) · \(record.name)").font(.caption).foregroundStyle(.secondary)
@@ -263,20 +275,16 @@ struct TrainingView: View {
                 NavigationLink { TrainingLogView() } label: {
                     Label("Training log and calendar", systemImage: "calendar")
                 }.accessibilityIdentifier("trainingLogLink")
+                if model.supportsPower {
+                    NavigationLink { PowerView() } label: { Label("Power curve and FTP", systemImage: "bolt") }
+                        .accessibilityIdentifier("powerLink")
+                }
             }
 
             if let series = model.snapshot?.library.training {
                 Section("Training trends") {
-                    Chart(Array(series.days.enumerated()), id: \.element.id) { index, day in
-                        if let fitness = day.fitness {
-                            LineMark(x: .value("Day", index), y: .value("Load", fitness))
-                                .foregroundStyle(by: .value("Series", "Fitness"))
-                        }
-                        if let fatigue = day.fatigue {
-                            LineMark(x: .value("Day", index), y: .value("Load", fatigue))
-                                .foregroundStyle(by: .value("Series", "Fatigue"))
-                        }
-                    }.chartXAxis(.hidden).frame(height: 200).accessibilityIdentifier("trainingChart")
+                    TrainingTrendChart(days: series.days.map { .init($0.date, fitness: $0.fitness, fatigue: $0.fatigue, form: $0.form, load: $0.load) })
+                        .accessibilityIdentifier("trainingChart")
                     if let first = series.days.first, let last = series.days.last {
                         Text("\(first.date) – \(last.date) · \(series.timezone)").font(.caption).foregroundStyle(.secondary)
                         LabeledContent("Fitness", value: number(last.fitness, suffix: ""))
@@ -350,6 +358,7 @@ struct SegmentView: View {
 
 struct ConnectionView: View {
     @EnvironmentObject var model: LibraryModel
+    @AppStorage(UnitSystem.defaultsKey) private var units = UnitSystem.imperial
     @State private var url = ""
     @State private var token = ""
     var body: some View {
@@ -366,6 +375,14 @@ struct ConnectionView: View {
                     Task { await model.connect(url: url, token: token); token = "" }
                 }.disabled(model.isRefreshing || url.isEmpty).accessibilityIdentifier("connectButton")
                 Text("Use your private server's HTTPS address and access token. Your Garmin password is never needed here.")
+                    .font(.caption).foregroundStyle(.secondary)
+            }
+            Section("Units") {
+                Picker("Units", selection: $units) {
+                    Text("Imperial").tag(UnitSystem.imperial)
+                    Text("Metric").tag(UnitSystem.metric)
+                }.pickerStyle(.segmented).accessibilityIdentifier("unitsPicker")
+                Text(units == .imperial ? "Miles, feet and mph" : "Kilometers, meters and km/h")
                     .font(.caption).foregroundStyle(.secondary)
             }
             if let status = model.snapshot?.library.status {
@@ -393,7 +410,7 @@ struct ConnectionView: View {
 }
 
 func sportName(_ sport: String) -> String { sport.replacingOccurrences(of: "_", with: " ").capitalized }
-func distance(_ value: Double?) -> String { value.map { String(format: "%.2f km", $0 / 1000) } ?? "Unknown" }
+func distance(_ value: Double?) -> String { UnitSystem.saved().distanceText(value) }
 func number(_ value: Double?, suffix: String) -> String { value.map { String(format: "%.0f %@", $0, suffix) } ?? "Unknown" }
 func duration(_ value: Double?) -> String {
     guard let value else { return "Unknown" }

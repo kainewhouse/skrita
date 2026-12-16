@@ -152,7 +152,12 @@ def distance_efforts(
     return results
 
 
-def power_efforts(activity: Activity) -> list[BestEffort]:
+def power_blocks(activity: Activity) -> list[list[tuple[float, float]]]:
+    """Uninterrupted (timestamp, cumulative joules) knots from left-hold power.
+
+    Missing power, a recording gap, a track break or any timer pause ends a
+    block; a measured zero does not.
+    """
     blocks, block = [], []
     for a, b in zip(activity.samples, activity.samples[1:], strict=False):
         dt = valid_dt(a, b)
@@ -167,6 +172,11 @@ def power_efforts(activity: Activity) -> list[BestEffort]:
         block.append((b.time.timestamp(), block[-1][1] + a.power_w * dt))
     if block:
         blocks.append(block)
+    return blocks
+
+
+def power_efforts(activity: Activity) -> list[BestEffort]:
+    blocks = power_blocks(activity)
     results = []
     for duration in POWER_TARGETS:
         best = None

@@ -2723,6 +2723,164 @@
       "version": "1.0.0",
       "warnings": []
     },
+    "power": {
+      "activity_id": "13d1627a-5c5e-5ba0-aa10-1a7715817e08",
+      "method_version": "1.0.0",
+      "result": {
+        "average_power_w": 194.5,
+        "coverage": 0.9999999999999996,
+        "curve": [
+          {
+            "duration_s": 1,
+            "power_w": 208.95,
+            "start": "2026-01-05T15:05:41Z"
+          },
+          {
+            "duration_s": 2,
+            "power_w": 208.425,
+            "start": "2026-01-05T15:05:40Z"
+          },
+          {
+            "duration_s": 3,
+            "power_w": 207.9,
+            "start": "2026-01-05T15:05:39Z"
+          },
+          {
+            "duration_s": 5,
+            "power_w": 206.85,
+            "start": "2026-01-05T15:06:05.500000Z"
+          },
+          {
+            "duration_s": 10,
+            "power_w": 204.225,
+            "start": "2026-01-05T15:03:09.500000Z"
+          },
+          {
+            "duration_s": 15,
+            "power_w": 201.6,
+            "start": "2026-01-05T15:03:04.500000Z"
+          },
+          {
+            "duration_s": 20,
+            "power_w": 198.972,
+            "start": "2026-01-05T15:02:59.500000Z"
+          },
+          {
+            "duration_s": 30,
+            "power_w": 195.207,
+            "start": "2026-01-05T15:05:40.500000Z"
+          },
+          {
+            "duration_s": 45,
+            "power_w": 196.813,
+            "start": "2026-01-05T15:05:54Z"
+          },
+          {
+            "duration_s": 60,
+            "power_w": 195.17,
+            "start": "2026-01-05T15:05:39Z"
+          },
+          {
+            "duration_s": 90,
+            "power_w": 195.131,
+            "start": "2026-01-05T15:05:37.500000Z"
+          },
+          {
+            "duration_s": 120,
+            "power_w": 195.091,
+            "start": "2026-01-05T15:03:13.500000Z"
+          },
+          {
+            "duration_s": 180,
+            "power_w": 195.013,
+            "start": "2026-01-05T15:00:19.500000Z"
+          },
+          {
+            "duration_s": 240,
+            "power_w": 194.934,
+            "start": "2026-01-05T15:03:07.500000Z"
+          },
+          {
+            "duration_s": 300,
+            "power_w": 194.855,
+            "start": "2026-01-05T15:03:04.500000Z"
+          },
+          {
+            "duration_s": 360,
+            "power_w": 194.776,
+            "start": "2026-01-05T15:00:10.500000Z"
+          },
+          {
+            "duration_s": 480,
+            "power_w": 194.618,
+            "start": "2026-01-05T15:00:04.500000Z"
+          }
+        ],
+        "denominator_seconds": 570.0,
+        "ftp_effective_from": "2026-01-01",
+        "ftp_w": 220.0,
+        "group": "cycling",
+        "intensity": 0.8840968959482953,
+        "load": 12.375765922569002,
+        "maximum_power_w": 209.0,
+        "timing_basis": "elapsed",
+        "valid_power_seconds": 569.9999999999998,
+        "variability_index": 1.0000067717667094,
+        "warnings": [
+          "short_weighted_power"
+        ],
+        "weighted_power_w": 194.50131710862496,
+        "weighted_seconds": 541.0,
+        "work_j": 110864.99999999996,
+        "zero_power_seconds": 0.0,
+        "zones": [
+          {
+            "lower_w": 0.0,
+            "seconds": 0.0,
+            "upper_w": 121.0,
+            "zone": 1
+          },
+          {
+            "lower_w": 121.0,
+            "seconds": 0.0,
+            "upper_w": 165.0,
+            "zone": 2
+          },
+          {
+            "lower_w": 165.0,
+            "seconds": 341.99999999999994,
+            "upper_w": 198.0,
+            "zone": 3
+          },
+          {
+            "lower_w": 198.0,
+            "seconds": 227.99999999999997,
+            "upper_w": 231.0,
+            "zone": 4
+          },
+          {
+            "lower_w": 231.0,
+            "seconds": 0.0,
+            "upper_w": 264.0,
+            "zone": 5
+          },
+          {
+            "lower_w": 264.0,
+            "seconds": 0.0,
+            "upper_w": 330.0,
+            "zone": 6
+          },
+          {
+            "lower_w": 330.0,
+            "seconds": 0.0,
+            "upper_w": null,
+            "zone": 7
+          }
+        ]
+      },
+      "settings_revision": 1,
+      "state": "ready"
+    },
     "training": {
       "activity_id": "13d1627a-5c5e-5ba0-aa10-1a7715817e08",
       "result": {
@@ -5474,6 +5632,169 @@
       "version": "1.0.0",
       "warnings": []
     },
+    "power": {
+      "activity_id": "1c775187-bfc0-5abd-b53a-ba9915d17400",
+      "method_version": "1.0.0",
+      "result": {
+        "average_power_w": 194.5,
+        "coverage": 1.0,
+        "curve": [
+          {
+            "duration_s": 1,
+            "power_w": 209.0,
+            "start": "2026-01-03T15:01:37.900000Z"
+          },
+          {
+            "duration_s": 2,
+            "power_w": 208.55,
+            "start": "2026-01-03T15:03:16Z"
+          },
+          {
+            "duration_s": 3,
+            "power_w": 208.1,
+            "start": "2026-01-03T15:01:36Z"
+          },
+          {
+            "duration_s": 5,
+            "power_w": 207.2,
+            "start": "2026-01-03T15:05:58Z"
+          },
+          {
+            "duration_s": 10,
+            "power_w": 204.95,
+            "start": "2026-01-03T15:03:08Z"
+          },
+          {
+            "duration_s": 15,
+            "power_w": 202.673,
+            "start": "2026-01-03T15:00:51Z"
+          },
+          {
+            "duration_s": 20,
+            "power_w": 200.405,
+            "start": "2026-01-03T15:01:52Z"
+          },
+          {
+            "duration_s": 30,
+            "power_w": 195.86,
+            "start": "2026-01-03T15:03:21Z"
+          },
+          {
+            "duration_s": 45,
+            "power_w": 197.044,
+            "start": "2026-01-03T15:01:27Z"
+          },
+          {
+            "duration_s": 60,
+            "power_w": 195.725,
+            "start": "2026-01-03T15:02:51Z"
+          },
+          {
+            "duration_s": 90,
+            "power_w": 195.59,
+            "start": "2026-01-03T15:02:54Z"
+          },
+          {
+            "duration_s": 120,
+            "power_w": 195.454,
+            "start": "2026-01-03T15:00:12Z"
+          },
+          {
+            "duration_s": 180,
+            "power_w": 195.181,
+            "start": "2026-01-03T15:00:18Z"
+          },
+          {
+            "duration_s": 240,
+            "power_w": 194.909,
+            "start": "2026-01-03T15:00:24Z"
+          },
+          {
+            "duration_s": 300,
+            "power_w": 194.636,
+            "start": "2026-01-03T15:00:30Z"
+          },
+          {
+            "duration_s": 360,
+            "power_w": 194.613,
+            "start": "2026-01-03T15:00:03Z"
+          },
+          {
+            "duration_s": 480,
+            "power_w": 194.755,
+            "start": "2026-01-03T15:00:15Z"
+          },
+          {
+            "duration_s": 600,
+            "power_w": 194.623,
+            "start": "2026-01-03T15:00:27Z"
+          }
+        ],
+        "denominator_seconds": 660.0,
+        "ftp_effective_from": "2026-01-01",
+        "ftp_w": 220.0,
+        "group": "cycling",
+        "intensity": 0.8841131739052522,
+        "load": 14.330361911668346,
+        "maximum_power_w": 209.0,
+        "timing_basis": "elapsed",
+        "valid_power_seconds": 660.0000000000001,
+        "variability_index": 1.0000251838516991,
+        "warnings": [
+          "short_weighted_power"
+        ],
+        "weighted_power_w": 194.50489825915548,
+        "weighted_seconds": 631.0,
+        "work_j": 128370.00000000003,
+        "zero_power_seconds": 0.0,
+        "zones": [
+          {
+            "lower_w": 0.0,
+            "seconds": 0.0,
+            "upper_w": 121.0,
+            "zone": 1
+          },
+          {
+            "lower_w": 121.0,
+            "seconds": 0.0,
+            "upper_w": 165.0,
+            "zone": 2
+          },
+          {
+            "lower_w": 165.0,
+            "seconds": 396.00000000000006,
+            "upper_w": 198.0,
+            "zone": 3
+          },
+          {
+            "lower_w": 198.0,
+            "seconds": 264.00000000000006,
+            "upper_w": 231.0,
+            "zone": 4
+          },
+          {
+            "lower_w": 231.0,
+            "seconds": 0.0,
+            "upper_w": 264.0,
+            "zone": 5
+          },
+          {
+            "lower_w": 264.0,
+            "seconds": 0.0,
+            "upper_w": 330.0,
+            "zone": 6
+          },
+          {
+            "lower_w": 330.0,
+            "seconds": 0.0,
+            "upper_w": null,
+            "zone": 7
+          }
+        ]
+      },
+      "settings_revision": 1,
+      "state": "ready"
+    },
     "training": {
       "activity_id": "1c775187-bfc0-5abd-b53a-ba9915d17400",
       "result": {
@@ -8224,6 +8545,169 @@
       "stream_hash": "synthetic-demo",
       "version": "1.0.0",
       "warnings": []
+    },
+    "power": {
+      "activity_id": "4270b0cb-1611-5d19-bc80-b9b4461d6c7b",
+      "method_version": "1.0.0",
+      "result": {
+        "average_power_w": 194.5,
+        "coverage": 1.0,
+        "curve": [
+          {
+            "duration_s": 1,
+            "power_w": 209.0,
+            "start": "2026-01-01T15:00:29Z"
+          },
+          {
+            "duration_s": 2,
+            "power_w": 208.5,
+            "start": "2026-01-01T15:00:28Z"
+          },
+          {
+            "duration_s": 3,
+            "power_w": 208.0,
+            "start": "2026-01-01T15:00:27Z"
+          },
+          {
+            "duration_s": 5,
+            "power_w": 207.0,
+            "start": "2026-01-01T15:00:25Z"
+          },
+          {
+            "duration_s": 10,
+            "power_w": 204.5,
+            "start": "2026-01-01T15:00:20Z"
+          },
+          {
+            "duration_s": 15,
+            "power_w": 202.0,
+            "start": "2026-01-01T15:00:15Z"
+          },
+          {
+            "duration_s": 20,
+            "power_w": 199.5,
+            "start": "2026-01-01T15:00:10Z"
+          },
+          {
+            "duration_s": 30,
+            "power_w": 194.5,
+            "start": "2026-01-01T15:00:00Z"
+          },
+          {
+            "duration_s": 45,
+            "power_w": 197.0,
+            "start": "2026-01-01T15:00:15Z"
+          },
+          {
+            "duration_s": 60,
+            "power_w": 194.5,
+            "start": "2026-01-01T15:00:00Z"
+          },
+          {
+            "duration_s": 90,
+            "power_w": 194.5,
+            "start": "2026-01-01T15:00:00Z"
+          },
+          {
+            "duration_s": 120,
+            "power_w": 194.5,
+            "start": "2026-01-01T15:00:00Z"
+          },
+          {
+            "duration_s": 180,
+            "power_w": 194.5,
+            "start": "2026-01-01T15:00:00Z"
+          },
+          {
+            "duration_s": 240,
+            "power_w": 194.5,
+            "start": "2026-01-01T15:00:00Z"
+          },
+          {
+            "duration_s": 300,
+            "power_w": 194.5,
+            "start": "2026-01-01T15:00:00Z"
+          },
+          {
+            "duration_s": 360,
+            "power_w": 194.5,
+            "start": "2026-01-01T15:00:00Z"
+          },
+          {
+            "duration_s": 480,
+            "power_w": 194.5,
+            "start": "2026-01-01T15:00:00Z"
+          },
+          {
+            "duration_s": 600,
+            "power_w": 194.5,
+            "start": "2026-01-01T15:00:00Z"
+          }
+        ],
+        "denominator_seconds": 600.0,
+        "ftp_effective_from": "2026-01-01",
+        "ftp_w": 220.0,
+        "group": "cycling",
+        "intensity": 0.884090909090909,
+        "load": 13.026945592286499,
+        "maximum_power_w": 209.0,
+        "timing_basis": "elapsed",
+        "valid_power_seconds": 600.0,
+        "variability_index": 1.0,
+        "warnings": [
+          "short_weighted_power"
+        ],
+        "weighted_power_w": 194.5,
+        "weighted_seconds": 571.0,
+        "work_j": 116700.0,
+        "zero_power_seconds": 0.0,
+        "zones": [
+          {
+            "lower_w": 0.0,
+            "seconds": 0.0,
+            "upper_w": 121.0,
+            "zone": 1
+          },
+          {
+            "lower_w": 121.0,
+            "seconds": 0.0,
+            "upper_w": 165.0,
+            "zone": 2
+          },
+          {
+            "lower_w": 165.0,
+            "seconds": 360.0,
+            "upper_w": 198.0,
+            "zone": 3
+          },
+          {
+            "lower_w": 198.0,
+            "seconds": 240.0,
+            "upper_w": 231.0,
+            "zone": 4
+          },
+          {
+            "lower_w": 231.0,
+            "seconds": 0.0,
+            "upper_w": 264.0,
+            "zone": 5
+          },
+          {
+            "lower_w": 264.0,
+            "seconds": 0.0,
+            "upper_w": 330.0,
+            "zone": 6
+          },
+          {
+            "lower_w": 330.0,
+            "seconds": 0.0,
+            "upper_w": null,
+            "zone": 7
+          }
+        ]
+      },
+      "settings_revision": 1,
+      "state": "ready"
     },
     "training": {
       "activity_id": "4270b0cb-1611-5d19-bc80-b9b4461d6c7b",

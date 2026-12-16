@@ -45,6 +45,26 @@ When the key expires or is deleted, status shows "Garmin key rejected or expired
 - **Garmin summaries.** Every listed activity's Garmin summary is stored in `provider_summaries` as a validation reference (`garmin compare`).
 - **Edits and deletions in Garmin** are not reconciled. Already-imported activities are never re-downloaded, and a Garmin deletion never removes the local original.
 
+## Data archive
+
+Skrita keeps everything the Personal API reports, exactly as received (table `garmin_data`, gzip JSON, included in backups). Nothing is interpreted, so a later feature can use any field without downloading it again. `src/skrita/garmin_archive.py` lists the data sets; they are all data endpoints in Garmin's [API reference](https://developer.garmin.com/gc-developer-program/personal/swagger-docs/) (OpenAPI 1.0.0, read 2026-12-15) except `weight/all`, which overlaps the weight range. Activity summaries and original files are stored separately, as above.
+
+| Kind | Data sets |
+| --- | --- |
+| Account | heart-rate zones, profile settings, activity types |
+| 28-day windows | daily summaries, steps, stress, hydration, weight, weight goals, sleep summaries, Body Battery, HRV summaries, VO2 max, wellness activities |
+| Per day | sleep, all-day heart rate, HRV readings, SpO2, fitness age, user summary, food logs, menstrual cycle (two endpoints) |
+| Per activity | activity detail, workouts |
+
+- **Order.** Account data and the last eight days first, then history, newest first. Older per-day data is requested only for days that Garmin's daily summaries list.
+- **Pace.** 30 requests per 15-minute check, two seconds apart, so full history takes roughly one to two weeks of uptime. On 2026-12-15 Garmin answered 429 after about 100 requests in 35 seconds, and that also blocked the token request the activity sync needs. After a 429 the archive waits two hours. A "Sync now" request interrupts the batch.
+- **Unused features.** If a per-day data set has no content (204) for all of the last eight days, its history is not requested.
+- **Refresh.** Days and windows are refreshed every 12 hours until seven days after they end. Account data is refreshed every 12 hours; activity data is fetched once.
+- **Refusals.** A refused request is recorded with its HTTP status and retried after 30 days. It never erases data already received. Steps and stress return 400 for a 31-day range, so windows are 28 days.
+- **Commands.** `garmin archive [--limit N]` fetches a batch now, `garmin data` shows what is stored, and `garmin data --dataset sleep --key 2026-12-01` prints one response.
+
+Known limit: the API has no endpoint for photos, courses, gear, training status, race predictions or FTP. FTP is read from activity files instead.
+
 ## Observed API contract (live account, 2026-12-08)
 
 Host `https://personal.connectapi.garmin.com`. Code: `src/skrita/providers/garmin.py`, scheduler `src/skrita/sync.py`, Keychain access `src/skrita/secrets.py`.
@@ -53,15 +73,16 @@ Host `https://personal.connectapi.garmin.com`. Code: `src/skrita/providers/garmi
 | --- | --- |
 | `POST /personalapitoken-service/personal-api/personal-api-key/token` with `Authorization: ApiKey <key>` | 200, `text/plain` JWT (about 24 h). A wrong key gives 401 with an empty body. A missing header gives 400. |
 | `GET /activitylist-service/activities/search/activities?start=<offset>&limit=<n>` with `Authorization: Bearer <token>` | JSON array, newest first, with Garmin's summary fields (`activityId`, `beginTimestamp`, distance, duration, HR zones, training load, and more). Offsets of 10,000 or more return 400. |
+| `GET /usersummary-service/v2/dailysummaries?startDate=&endDate=` | `data` array per calendar day, up to 365 days at a time (732 returns 400). `heartRate.restingValue` is absent when the watch was not worn. |
 | `GET /download-service/files/activity/<activityId>` | `application/x-zip-compressed` containing one file: `<id>_ACTIVITY.fit`, or for old uploads `<id>_UNKNOWN.tcx`. |
 
-The test account had about 2,024 activities, back to January 2014. No rate limit was hit at four requests per second; none is documented.
+The test account had about 2,024 activities, back to January 2014. Activity downloads at four requests per second hit no limit; the data archive did (see above). None is documented.
 
 Public references: [Garmin program overview](https://developer.garmin.com/gc-developer-program/overview/), [Personal API](https://developer.garmin.com/gc-developer-program/personal/personal-api/), [Personal FAQ](https://developer.garmin.com/gc-developer-program/personal/personal-faq/).
 
 ## Open items
 
-- Measure end-to-end latency for a newly recorded activity (watch sync to Skrita) and confirm Gate 1 in SPEC.md.
+- Measure end-to-end latency for a newly recorded activity (watch sync to Skrita) and confirm Gate 1 in [SPEC.md](handoff/SPEC.md#gate-1--prove-the-inputs).
 - Compare Garmin's list summaries with Skrita's results (roadmap item 3). Garmin's summaries are a ready-made reference.
 - Check whether personal-key FIT files include fields Garmin strips from partner files (for example VO2 max, recovery time).
 - Reconcile activities edited or deleted in Garmin after import.

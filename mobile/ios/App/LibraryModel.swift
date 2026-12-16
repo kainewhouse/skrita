@@ -369,8 +369,9 @@ final class LibraryModel: ObservableObject {
         let training = features.contains("hr_zone_load") ? try await client.activityTraining(activity.id) : nil
         let context = features.contains("activity_context") ? try await client.activityContext(activity.id) : nil
         let lapStats = features.contains("activity_lap_stats") ? try await client.activityLapStats(activity.id) : nil
+        let power = features.contains("power_analysis") ? try await client.activityPower(activity.id) : nil
         guard generation == current else { throw APIError.cancelled }
-        return ActivityBundle(detail: detail, charts: charts, training: training, context: context, lapStats: lapStats)
+        return ActivityBundle(detail: detail, charts: charts, training: training, context: context, lapStats: lapStats, power: power)
     }
 
     // MARK: Training calendar (stored server results, foreground only)

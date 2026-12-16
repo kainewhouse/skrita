@@ -33,6 +33,12 @@ final class TrainingLogTests: XCTestCase {
         XCTAssertTrue(log.weeks.allSatisfy { $0.days.count == 7 })
         XCTAssertEqual(log.totals.count, calendar.months[1].totals.count)
         XCTAssertEqual(log.totals.distanceM, calendar.months[1].totals.distanceM)
+        // The synthetic rides are fixed on 2026-01-01, -03 and -05 (the UI test navigates there).
+        let january = try await client.trainingLog(year: 2026, month: 1, timezone: "UTC")
+        XCTAssertEqual(january.totals.count, 3)
+        XCTAssertEqual(january.weeks.first?.start, "2025-12-29")
+        XCTAssertEqual(january.weeks.first?.totals.count, 2)
+        XCTAssertEqual(january.weeks.dropFirst().first?.days.first?.activities.first?.name, "Demo ride 5 — synthetic")
     }
 
     func testCalendarContractAndRequests() async throws {

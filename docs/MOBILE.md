@@ -15,7 +15,7 @@ flowchart LR
   Keys[iOS Keychain] --> Native
 ```
 
-The backend owns original recordings, calculations, route/segment definitions, records, and provider ingestion. The phone displays those results. It does not duplicate algorithms or pretend its cache is the canonical library. Running the server remains necessary for new processing. Garmin sync is not connected yet, and the phone has no independent Garmin connection.
+The backend owns original recordings, calculations, route/segment definitions, records, and provider ingestion. The phone displays those results. It does not duplicate algorithms or pretend its cache is the canonical library. Running the server remains necessary for new processing. Garmin sync runs on the server ([GARMIN.md](GARMIN.md)); the phone has no Garmin connection of its own.
 
 ## Contracts and lifecycle
 
@@ -70,7 +70,7 @@ The app and browser then use `https://<mac>.<tailnet>.ts.net:8766` with the toke
 
 When token mode is enabled, API reads/writes/downloads and API documentation require `Authorization: Bearer …`. Write requests also retain the existing local-client header and same-origin browser checks. Token comparison is constant-time. The native client sends the required headers. The browser interface prompts once for the token and keeps it in that browser's local storage. Activity exports use authenticated downloads.
 
-This is a personal, single-credential deployment model. It is not multi-user authorization, device-specific revocation, or a public hosting service. Rotate the file and restart the service to revoke the old token; reconnect clients afterward. Authentication tests are local/mocked; real HTTPS and physical-device validation remain open.
+This is a personal, single-credential deployment model. It is not multi-user authorization, device-specific revocation, or a public hosting service. Rotate the file and restart the service to revoke the old token; reconnect clients afterward. Authentication tests are local/mocked; the owner's iPhone uses this setup over private HTTPS.
 
 ## Native boundaries and validation
 
@@ -91,7 +91,7 @@ The body presents moving-time/pace (or speed), filtered elevation, separate devi
 
 The activity context adds matched-route history (up to 10 recent activities), ranked best efforts, current-definition segment efforts and top-three results from the returned effort rows. Rankings describe the current eligible library, not historical achievements at activity time. Effort collections default to 50 rows each and show truncation counts. Route/segment matching remains provisional. A full-screen MapKit view preserves chart block/null-coordinate breaks and selection. Older servers without chart capability show start/finish markers only; their thinned legacy track lacks continuity metadata.
 
-Still outside this activity-screen stretch: persisted detail cache, weather/device/place extraction, pace/power zones and activity metadata edit actions. Photo support is described below. The main navigation redesign remains in ROADMAP. Synthetic `demo-details.json` is generated only by `scripts/export_mobile_fixture.py`, never from a personal server.
+Still outside this activity-screen stretch: persisted detail cache, weather/device/place extraction, pace zones and activity metadata edit actions. Photo support is described below. The main navigation redesign remains in ROADMAP. Synthetic `demo-details.json` is generated only by `scripts/export_mobile_fixture.py`, never from a personal server.
 
 
 ## Activity cards and lap detail — December 9, 2026
@@ -127,9 +127,25 @@ Demo mode uses `demo-home.json`, a separate fictional multi-sport library (43 sy
 
 Capability `activity_photos` enables foreground photo picking and uploads to the private server. JPEG, PNG and HEIC originals are preserved; ImageIO creates oriented display/thumbnail JPEGs with metadata removed. Upload retries use the original content hash to avoid duplicate associations. Missing derivatives remain placeholders and can be repaired by adding the same photo again.
 
-The detail header pages between the map and photos. The full-screen viewer supports cover selection, ordering and confirmed deletion. Cards keep their map/track and show a cover thumbnail/count badge. Originals can contain EXIF location, but the app never displays or extracts that location; image previews use metadata-free derivatives. Photos are not persisted in the offline snapshot. Garmin photo import and web photo UI remain unimplemented. Real-device photo picker, memory behavior with large camera images, and authenticated uploads still require phone review.
+Photos sit in a strip below the detail map (until December 15 they shared a paging carousel, which disabled map dragging and reset its zoom). The map keeps panning and zooming, and opens on the whole track. The full-screen viewer supports cover selection, ordering and confirmed deletion. Cards keep their map/track and show a cover thumbnail/count badge. Originals can contain EXIF location, but the app never displays or extracts that location; image previews use metadata-free derivatives. Photos are not persisted in the offline snapshot. Garmin photo import and web photo UI remain unimplemented. Real-device photo picker, memory behavior with large camera images, and authenticated uploads still require phone review.
 
 
 ## Training calendar
 
-Training → Training log and calendar opens the foreground calendar (`training_log` capability). Weekly views show Monday–Sunday activity bubbles sized by distance or time, sport colors, names and month/week totals. Year view shows month tiles, daily time bars and year totals; selecting a tile opens that month's log. Month/year selection and sport filters use server-local date buckets rather than rebucketing on the phone. Missing values and elapsed-time fallbacks are labelled. Older servers and fictional demo mode show an explicit unavailable message. Calendar data is not stored in the offline cache; tag filters and direct activity navigation from bubbles remain refinements. Connection-generation and request checks discard stale responses.
+Training → Training log and calendar opens the foreground calendar (`training_log` capability). Weekly views show Monday–Sunday activity bubbles sized by distance or time, sport colors, names and month/week totals. Year view shows month tiles, daily time bars and year totals; selecting a tile opens that month's log. Tapping a bubble opens that activity; activities missing from the loaded snapshot cannot be opened until a refresh. Month/year selection and sport filters use server-local date buckets rather than rebucketing on the phone. Missing values and elapsed-time fallbacks are labelled. Older servers and fictional demo mode show an explicit unavailable message. Calendar data is not stored in the offline cache; tag filters remain a refinement. Connection-generation and request checks discard stale responses.
+
+## Power
+
+Capability `power_analysis` adds a Power analysis section to activity detail, and Training → Power curve and FTP with sport and range choices, configured FTP and monthly estimates. All values come from the server. FTP is entered in the web app or CLI, not on the phone.
+
+## Units
+
+Imperial (mi, ft, mph, /mi) is the default; **Settings → Units** switches to metric. The choice is stored on the phone and only changes display: the server, stored values and exports stay metric. Formatting lives in `SkritaCore/Units.swift`; add new distance, elevation, speed or pace text there. Best-effort targets keep their names (400 m, 1 mi, 5 km, marathon) in both systems. The web app has its own **Units** menu, stored per browser.
+
+## Track line breaks
+
+The detail map draws one line unless positions are missing or there is a recording gap (more than 30 seconds, or four times the usual spacing in thinned recordings, and over 50 m). Chart `block` values are not GPS breaks: they also change when any sensor value appears or disappears. Rule: `SkritaCore/TrackSections.swift`; the web map uses the same one.
+
+## Training trend chart
+
+`TrainingTrendChart` (Training tab and Home → Fitness) has a date axis. Touch and hold, then slide, to read a day: a vertical line follows the finger and a tip shows the date, fitness, fatigue, form and load. Use solid colors in chart annotations; SwiftUI materials draw black there.

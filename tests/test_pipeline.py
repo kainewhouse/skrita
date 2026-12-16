@@ -8,7 +8,7 @@ def test_import_reimport_processing_routes_segments_records(library):
     first = library.submit(data, "ride.gpx")
     assert library.submit(data, "renamed.gpx")["job_id"] == first["job_id"]
     worker = Worker(library)
-    assert worker.drain() == 3  # decode, general analysis, independent training calculation
+    assert worker.drain() == 4  # decode, analysis, training and power measurement
     activities = library.list_activities()
     assert len(activities) == 1
     assert activities[0]["analysis"]["metrics"]["distance_m"]["value"] > 1499

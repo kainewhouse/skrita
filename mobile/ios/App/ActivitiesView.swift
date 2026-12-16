@@ -29,16 +29,22 @@ struct ActivitiesView: View {
             Section { ConnectionBanner() }
             if model.snapshot != nil || model.listLoaded {
                 filters
-                Section {
-                    ForEach(model.listed) { activity in
+                // One section per card leaves a visible gap between activities.
+                ForEach(model.listed) { activity in
+                    Section {
                         NavigationLink { ActivityView(activity: activity) } label: {
                             ActivityCard(activity: activity)
                         }
                         .onAppear { model.loadMoreIfNeeded(after: activity) }
+                    } header: {
+                        if activity.id == model.listed.first?.id { total }
                     }
+                    .listSectionSpacing(12)
+                }
+                Section {
                     footer
                 } header: {
-                    Text(model.listTotal == 1 ? "1 activity" : "\(model.listTotal) activities").accessibilityIdentifier("activityTotal")
+                    if model.listed.isEmpty { total }
                 } footer: {
                     VStack(alignment: .leading, spacing: 4) {
                         Text("Trophies count this activity's best efforts that are records in the current library, not achievements at the time it was recorded.")
@@ -76,6 +82,10 @@ struct ActivitiesView: View {
         .fileImporter(isPresented: $importing, allowedContentTypes: [.data], allowsMultipleSelection: false) { result in
             if case .success(let urls) = result, let url = urls.first { Task { await model.importFile(url) } }
         }
+    }
+
+    private var total: some View {
+        Text(model.listTotal == 1 ? "1 activity" : "\(model.listTotal) activities").accessibilityIdentifier("activityTotal")
     }
 
     @ViewBuilder private var filters: some View {

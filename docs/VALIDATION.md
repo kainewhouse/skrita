@@ -4,7 +4,7 @@ All automated fixtures and the demo are synthetic. The explicitly labelled resto
 
 ## Test coverage
 
-The latest local suite has **135 passing tests** on macOS / Python 3.13.5 (December 8, 2026). The test files are organized by behavior:
+The local suite has **289 passing Python tests** on macOS / Python 3.13.5 (December 15, 2026), plus 40 Swift core tests and 9 simulator tests. The test files are organized by behavior:
 
 - `test_parsers.py`: GPX sensors, untimed geometry, track boundaries, unsafe/invalid XML, naive timestamps, actual SDK-encoded multi-session FIT, late/corrupt FIT session timestamps, records outside the device elapsed total, corrupt FIT CRC, TCX laps and indoor data.
 - `test_analysis.py`: time weighting, measured zeros, missing values, timer pauses, known-speed records, power integrals, gap exclusion, recorded distance across gaps, distance resets, unknown sports, and implausible running GPS jumps.
@@ -62,13 +62,13 @@ The first browser pass found that the UI submitted an empty sport query while th
 
 ## Remaining acceptance gates
 
-- Live Garmin auth/list/download/polling and normal device sync with the browser closed.
+Live Garmin import, remote CI on Python 3.12–3.14, and a physical iPhone over private HTTPS are in use since this list was written. Still open:
+
+- Measured delay from watch sync to Skrita for a new activity.
 - Device-value comparisons on representative user files, including pauses, multisport transitions, and older FIT variants.
 - Labeled real route/segment validation, separate tuning and holdout recordings, and measured false-positive/recall rates.
 - History-size benchmarks, memory limits, worker restart during genuinely long calculations, and production migration/backup exercises.
-- Full accessibility/responsive UI testing, actual authenticated HTTPS/physical-iPhone validation, and any hosting/deployment review. The token/TLS foundation has local coverage only.
-
-Remote CI results were not inspected in this continuation; the checks reported here are local. Only the local Python version above was exercised; the declared 3.12/3.14 matrix remains to be executed.
+- Full accessibility/responsive UI testing.
 
 ## iPhone and training integration — December 6, 2026
 
@@ -136,3 +136,26 @@ Synthetic query timing (Apple silicon, SQLite, one process, mean of five runs) o
 Query-shape choices measured on the same library: a `ROW_NUMBER()` window over the page's sports took 185 ms (612 ms when one sport dominated the targets); a per-effort "anything better in this sport?" probe took 3 ms on average but 514 ms when all cycling 1 km efforts were faster than every running effort, because the probe walks other sports' faster rows. The implemented one-pass `MIN` aggregate with `NOT INDEXED` plus an indexed tie probe stays about 50 ms in both cases and returned identical counts to the window ranking. Existing indexes are sufficient; no migration was added.
 
 Tests: 15 new Python tests cover record-ordering equivalence (ties, power, sport separation, exclusions, tombstones, a seeded random library), legacy response shape and offset paging, keyset completeness with equal and unknown starts and an insertion between pages, ASCII case-insensitive keyword terms with literal `%`/`_`, sport and timezone-aware date bounds, and 422 validation.
+
+## Power analysis — December 15, 2026
+
+Power method 1.0.0 was run read-only over the 423 activities with power in the restored validation copy (114 cycling, 303 running and 4 indoor-running had a Garmin value to compare). Nothing was written to either library, and only aggregates are recorded. Garmin's values are another implementation, not ground truth.
+
+| Comparison with Garmin | Cycling within 3% | Cycling median | Running within 3% | Running median |
+| --- | ---: | ---: | ---: | ---: |
+| Maximum power | 100.0% (114) | 0.00% | 99.7% (303) | 0.00% |
+| Average power | 79.8% (114) | -0.67% | 100.0% (303) | +0.03% |
+| Weighted power vs `normPower` | 86.6% (112) | -0.27% | 97.4% (303) | -0.09% |
+
+Cycling power curve vs Garmin's `maxAvgPower_*`: 1, 5, 20 and 60 s 100% within 3%; 300 s 99.1%; 1,200 s 99.0%; 3,600 s 91.9%. All 2,082 stored 5 s–20 min power records equal the new curve.
+
+Limits found: the 23 rides whose average differs by more than 3% have a median power coverage of 50%, and excluding zeros does not explain them; how Garmin fills those gaps is unknown. Garmin also reports long efforts across stops that Skrita rejects: 12 of 108 rides at 20 minutes and 33 of 95 at one hour have a Garmin value only. Calculation took 0.39 s per activity on average (maximum 4.2 s).
+
+## Heart-rate load against Strava — December 15, 2026
+
+The owner's existing Strava bulk export (through October 18, 2026) was matched to Skrita by start time, within two minutes: 1,845 activities have both a Skrita heart-rate load and a Strava Relative Effort.
+
+- Correlation 0.97 (rank 0.98); 0.96–0.99 for running, cycling, hiking and both skiing types.
+- Skrita's total is 1.72 times Strava's (yearly range 1.5–2.0). The default zone weights 1–5 are arbitrary units, so the difference is mainly scale.
+- Smoothing both daily series with the same 42-/7-day averages gives correlations of 0.92 (fitness) and 0.93 (fatigue). This models Strava's scores from its exported efforts. It was not compared with the numbers on Strava's Fitness page.
+- Against power-based load on 104 rides with a watch FTP, rank correlation is 0.88. The ratio varies from 1.2 to 3.0 by year, because it depends on the accuracy of the FTP.

@@ -87,6 +87,10 @@ class Worker:
                 self.library.analyze_activity(job["payload"]["activity_id"])
             elif job["kind"] == "training":
                 self.library.training.calculate_activity(job["payload"]["activity_id"])
+            elif job["kind"] == "power":
+                self.library.power.calculate_activity(job["payload"]["activity_id"])
+            elif job["kind"] == "thresholds":
+                self.library.physiology.read_import(job["payload"]["hash"])
             else:
                 raise ValueError("Unknown job kind")
             self.queue.finish(job["id"])

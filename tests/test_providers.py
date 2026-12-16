@@ -11,6 +11,7 @@ from conftest import fit_bytes, gpx_bytes, track
 
 from skrita.providers.base import Page, RemoteActivity, sync_page
 from skrita.providers.garmin import (
+    DAILY_PATH,
     LIST_PATH,
     GarminAuthError,
     GarminNotConfigured,
@@ -126,6 +127,8 @@ class FakeGarmin:
         self.token_status = 200
         self.downloads: list[int] = []
         self.list_calls = 0
+        self.daily_requests: list[tuple[str, str]] = []
+        self.daily_status = 200
 
     def handler(self, request):
         if request.url.path.endswith("/token"):
@@ -140,6 +143,13 @@ class FakeGarmin:
             limit = int(request.url.params["limit"])
             newest_first = sorted(self.items, key=lambda i: -i["beginTimestamp"])
             return httpx.Response(200, json=newest_first[start : start + limit])
+        if request.url.path == DAILY_PATH:
+            first, last = request.url.params["startDate"], request.url.params["endDate"]
+            self.daily_requests.append((first, last))
+            days = [{"calendarDate": last, "heartRate": {"restingValue": 58, "maxValue": 150}}]
+            if first != last:
+                days.append({"calendarDate": first, "heartRate": {"minValue": 50}})
+            return httpx.Response(self.daily_status, json={"data": days})
         activity_id = int(request.url.path.rsplit("/", 1)[1])
         self.downloads.append(activity_id)
         if activity_id in self.broken:
@@ -152,7 +162,14 @@ class FakeGarmin:
 
     def sync(self, library, **kwargs):
         client = httpx.Client(transport=httpx.MockTransport(self.handler))
-        return GarminSync(library, lambda: "fake-test-secret", client, download_pause_s=0, **kwargs)
+        return GarminSync(
+            library,
+            lambda: "fake-test-secret",
+            client,
+            download_pause_s=0,
+            archive_pause_s=0,
+            **kwargs,
+        )
 
 
 def test_plain_text_jwt_token():
@@ -175,6 +192,7 @@ def test_garmin_backfill_then_incremental(library):
     sync = fake.sync(library)
     sync.connect()
     first = sync.run()
+    assert first.pop("resting_days") == 1
     assert first == {"discovered": 5, "imported": 5, "failed": 0, "skipped_manual": 0}
     assert fake.downloads == [1000, 1001, 1002, 1003, 1004]  # oldest first
     Worker(library).drain()
@@ -325,3 +343,32 @@ def test_sync_now_api(library):
     sync.connect()
     assert client.post("/api/garmin/sync", headers=headers).status_code == 202
     assert sync._requested
+
+
+def test_resting_heart_rate_backfills_once_then_overlaps(library):
+    now = [1_000_000.0]
+    fake = FakeGarmin(count=1)
+    sync = fake.sync(library, clock=lambda: now[0])
+    sync.connect()
+    sync.run()  # activities are not decoded yet, so only today is requested
+    Worker(library).drain()  # the synthetic recordings start on 2026-01-01
+    sync.run()
+    assert len(fake.daily_requests) == 1  # not on every 15-minute check
+    now[0] += 4 * 3600
+    assert sync.run()["resting_days"] >= 1
+    assert fake.daily_requests[1][0] == "2026-01-01"
+    count = len(fake.daily_requests)
+    now[0] += 4 * 3600
+    sync.run()
+    assert len(fake.daily_requests) == count + 1  # only the recent overlap
+    assert fake.daily_requests[-1][0] > "2026-01-01"
+
+
+def test_resting_heart_rate_failure_never_fails_activity_sync(library):
+    fake = FakeGarmin(count=2)
+    fake.daily_status = 403
+    sync = fake.sync(library)
+    sync.connect()
+    result = sync.run()
+    assert result["imported"] == 2 and result["resting_days"] is None
+    assert sync.status()["last_error"] is None

@@ -160,7 +160,7 @@ Device names are not part of the summary: the FIT `file_id` manufacturer/product
 
 ## Activity photos
 
-Implemented for roadmap item 10; physical-phone picker validation remains pending. Photos are user content attached to an activity. They never feed calculations, matching or records, so no method version changes.
+Implemented for roadmap item 10; adding and deleting a photo has been confirmed on a physical iPhone. Photos are user content attached to an activity. They never feed calculations, matching or records, so no method version changes.
 
 **Storage.** Migration 010 adds `photo_blobs` (one row per distinct file: SHA-256 hash, relative path, media type, byte count, parsed pixel size) and `activity_photos` (association: stable ID, activity, original hash, optional display and thumbnail hashes, position, optional captured time, created time; unique per activity and original hash). Files live under `photos/<first two hex>/<sha256>.<jpg|heic|png>` in the library data directory, written with the same temporary-file/fsync/atomic-rename helper as originals (directories 0700, files 0600). Identical bytes are stored once, whether they are an original, a derivative, or attached to several activities. A photo ID is the frozen-namespace UUID5 of `photo:<activity id>:<original sha256>`, so retrying an upload after a dropped connection returns the same photo instead of a duplicate.
 
@@ -191,7 +191,7 @@ Implemented for roadmap item 10; physical-phone picker validation remains pendin
 | `POST /api/activities/{id}/photos/{photo_id}/cover` | Move to the front. Returns the list. |
 | `DELETE /api/activities/{id}/photos/{photo_id}` | Remove the association; unreferenced blobs are deleted. |
 
-**Clients.** The iPhone makes derivatives with ImageIO (`CGImageSourceCreateThumbnailAtIndex` with the transform applied, so only pixels are carried over), encodes JPEG without properties, then removes every APPn segment other than APP0/APP2-ICC/APP14 and all comments before upload, so the server check passes by construction. The native activity header offers a photo/map carousel and full-screen photo viewer, with cover/reorder/delete actions. List cards retain the requested map and track, with a cover thumbnail/count badge. Photo bytes are held in memory, not the offline snapshot. Web photo presentation and upload are not implemented.
+**Clients.** The iPhone makes derivatives with ImageIO (`CGImageSourceCreateThumbnailAtIndex` with the transform applied, so only pixels are carried over), encodes JPEG without properties, then removes every APPn segment other than APP0/APP2-ICC/APP14 and all comments before upload, so the server check passes by construction. The native activity header offers a photo/map carousel and full-screen photo viewer, with cover/reorder/delete actions. List cards retain the requested map and track, with a cover thumbnail/count badge. Photo bytes are held in memory, not the offline snapshot. The web detail makes the same derivatives with a canvas (JPEG/PNG, plus HEIC where the browser decodes it), strips non-essential metadata segments, and supports viewing, ordering, cover and delete; it does not send a captured time.
 
 **Garmin.** The Personal API calls observed in [GARMIN.md](GARMIN.md) (activity list and original file download) expose no photo files, and Garmin's Personal API documentation lists no media endpoint. Garmin photo import is not implemented.
 
@@ -200,3 +200,18 @@ Implemented for roadmap item 10; physical-phone picker validation remains pendin
 Capability `training_log` exposes read-only `GET /api/training/log?year=2026&month=12&tz=America/Denver&sport=running&limit=40` and `GET /api/training/calendar?year=2026&tz=America/Denver&sport=running`. Year is 2–9998, month 1–12, and the log limit is 1–100 activities per day. Invalid timezones return 422. Timezone and sport are optional. `TrainingLogService` owns grouping and totals separately from HTTP and native presentation.
 
 The log returns month totals and full overlapping weeks/days with bounded activity rows. The calendar returns year totals and 12 month tiles with daily totals. Both carry method version, timezone, sport counts, undated/pending counts, explicit missing metric counts and `tag_filter_available: false`. See ALGORITHMS for date, duration and PR semantics. The iPhone loads these views in the foreground; no calendar offline cache or tag model is implied.
+
+## Garmin physiology and data archive
+
+Migration 012 adds `device_thresholds` (FTP and heart-rate settings read from each FIT original by a `thresholds` job), `daily_resting_hr` and `physiology_state`. Migration 013 adds `garmin_data`, the unmodified archive of every other Garmin response. Contracts: [GARMIN.md § Data archive](GARMIN.md#data-archive); profile rules: [ALGORITHMS § Profiles from Garmin](ALGORITHMS.md#profiles-from-garmin). Both hold private health data and stay inside the library and its backups. A failure in either never fails the activity sync.
+
+## Power analysis
+
+Capability `power_analysis`; methods in [ALGORITHMS.md](ALGORITHMS.md#power-analysis-power-method-100). Migration 011 adds append-only `power_settings` with a `power_state` pointer, and `activity_power` (one FTP-independent measurement per activity, keyed by stream hash and method version). A `power` job is queued with each analysis only when no current measurement exists; `rebuild` forces one. Existing libraries queue one job per activity at the first start after upgrading.
+
+| Request | Result |
+| --- | --- |
+| `GET`/`PUT /api/power/settings`, `GET /api/power/settings/history` | Revisioned plan: dated FTP per group, zone bounds, minimum coverage. A stale `expected_revision` returns 409. |
+| `GET /api/activities/{id}/power` | `ready`, `pending` or `failed`, with curve, weighted power, intensity, load, zones and warnings. |
+| `GET /api/power/curve?sport=&start=&end=&tz=` | Library curve for one sport, with the source activity per duration. Without `sport`, the one with most power recordings. |
+| `GET /api/power/ftp?sport=&tz=` | Configured FTP for the sport's group, and monthly estimates. |

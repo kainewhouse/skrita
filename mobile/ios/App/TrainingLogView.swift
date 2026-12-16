@@ -15,6 +15,8 @@ struct TrainingLogView: View {
     @State private var error: String?
     @State private var loading = false
     @State private var request = UUID()
+    @State private var openActivityId: String?
+    @FocusState private var yearFieldFocused: Bool
 
     private var reloadKey: String {
         "\(model.connectionGeneration)|\(year)|\(month)|\(sport ?? "all")|\(showYear)"
@@ -30,26 +32,29 @@ struct TrainingLogView: View {
                 Section {
                     Picker("View", selection: $showYear) {
                         Text("Weeks").tag(false); Text("Year").tag(true)
-                    }.pickerStyle(.segmented)
+                    }.pickerStyle(.segmented).accessibilityIdentifier("trainingViewPicker")
                     HStack {
                         Button { year = max(2, year - 1) } label: { Image(systemName: "chevron.left") }
                             .accessibilityLabel("Previous year")
                         Spacer()
-                        Text(String(year)).font(.headline).monospacedDigit()
+                        Text(String(year)).font(.headline).monospacedDigit().accessibilityIdentifier("trainingYear")
                         Spacer()
                         Button { year = min(9998, year + 1) } label: { Image(systemName: "chevron.right") }
                             .accessibilityLabel("Next year")
                     }
                     HStack {
-                        TextField("Jump to year", text: $yearInput).keyboardType(.numberPad)
+                        TextField("Jump to year", text: $yearInput).keyboardType(.numberPad).focused($yearFieldFocused)
+                            .accessibilityIdentifier("trainingYearField")
                         Button("Go") {
+                            yearFieldFocused = false
                             if let target = Int(yearInput), (2...9998).contains(target) { year = target; yearInput = "" }
                         }.disabled(Int(yearInput).map { !(2...9998).contains($0) } ?? true)
+                            .accessibilityIdentifier("trainingYearGo")
                     }
                     if !showYear {
                         Picker("Month", selection: $month) {
                             ForEach(1...12, id: \.self) { value in Text(Calendar.current.monthSymbols[value - 1]).tag(value) }
-                        }
+                        }.accessibilityIdentifier("trainingMonthPicker")
                         Picker("Bubble size", selection: $byTime) {
                             Text("Distance").tag(false); Text("Time").tag(true)
                         }.pickerStyle(.segmented)
@@ -72,6 +77,9 @@ struct TrainingLogView: View {
             }
         }
         .navigationTitle("Training log")
+        .navigationDestination(item: $openActivityId) { id in
+            if let summary = model.activity(id: id) { ActivityView(activity: summary) }
+        }
         .task(id: reloadKey) { await load() }
     }
 
@@ -82,10 +90,9 @@ struct TrainingLogView: View {
         } header: { Text("Month totals") } footer: { Text("Week totals include the full Monday–Sunday week, including days outside this month. PRs reflect the current library.") }
         ForEach(data.weeks) { week in
             Section {
-                ScrollView(.horizontal, showsIndicators: false) {
-                    HStack(alignment: .top, spacing: 8) {
-                        ForEach(week.days) { day in dayColumn(day) }
-                    }
+                // Seven equal columns fit the row, so no weekday (e.g. Saturday) hides off-screen.
+                HStack(alignment: .top, spacing: 2) {
+                    ForEach(week.days) { day in dayColumn(day) }
                 }
             } header: {
                 Text("\(dayRange(week.start, week.end)) · \(homeValue(byTime ? .time : .distance, byTime ? week.totals.durationS : week.totals.distanceM))")
@@ -95,23 +102,36 @@ struct TrainingLogView: View {
 
     private func dayColumn(_ day: TrainingLogDay) -> some View {
         VStack(spacing: 5) {
-            Text(shortDate(day.date)).font(.caption2.bold())
+            Text(shortDate(day.date)).font(.caption2.bold()).lineLimit(1).minimumScaleFactor(0.6)
             ForEach(day.activities) { activity in
                 let amount = byTime ? activity.durationS : activity.distanceM
                 let size = CGFloat(min(35, max(12, 12 + sqrt(max(0, amount ?? 0)) / (byTime ? 4 : 8))))
-                VStack(spacing: 2) {
+                let label = "\(activity.name), \(sportName(activity.sport)), \(homeValue(byTime ? .time : .distance, amount))\(byTime && activity.durationBasis == "elapsed" ? ", elapsed" : "")"
+                let bubble = VStack(spacing: 2) {
                     Circle().fill(sportColor(activity.sport)).frame(width: size, height: size)
-                    Text(activity.name).font(.caption2).lineLimit(3)
-                    if amount == nil { Text("Unknown").font(.caption2).foregroundStyle(.secondary) }
-                    if byTime && activity.durationBasis == "elapsed" { Text("Elapsed").font(.caption2).foregroundStyle(.secondary) }
+                    Text(activity.name).font(.system(size: 9)).lineLimit(3).multilineTextAlignment(.center).minimumScaleFactor(0.8)
+                    if amount == nil { Text("Unknown").font(.system(size: 9)).foregroundStyle(.secondary) }
+                    if byTime && activity.durationBasis == "elapsed" { Text("Elapsed").font(.system(size: 9)).foregroundStyle(.secondary) }
+                }.frame(maxWidth: .infinity).contentShape(Rectangle())
+                // A plain Button (not a row-level NavigationLink) so only the tapped bubble navigates.
+                if model.activity(id: activity.id) != nil {
+                    Button { openActivityId = activity.id } label: { bubble }
+                        .buttonStyle(.plain)
+                        .accessibilityLabel(label)
+                        .accessibilityHint("Opens activity details")
+                        .accessibilityIdentifier("trainingBubble_\(activity.id)")
+                } else {
+                    bubble
+                        .accessibilityElement(children: .ignore)
+                        .accessibilityLabel(label)
+                        .accessibilityHint("Details are not in the loaded library snapshot. Refresh to load them.")
+                        .accessibilityIdentifier("trainingBubble_\(activity.id)")
                 }
-                .accessibilityElement(children: .ignore)
-                .accessibilityLabel("\(activity.name), \(sportName(activity.sport)), \(homeValue(byTime ? .time : .distance, amount))\(byTime && activity.durationBasis == "elapsed" ? ", elapsed" : "")")
             }
-            if day.truncated > 0 { Text("+\(day.truncated) more").font(.caption2) }
+            if day.truncated > 0 { Text("+\(day.truncated) more").font(.system(size: 9)) }
             if day.activities.isEmpty { Text("–").foregroundStyle(.secondary) }
         }
-        .frame(width: 75, alignment: .top)
+        .frame(maxWidth: .infinity, alignment: .top)
         .opacity(day.inMonth ? 1 : 0.5)
     }
 
@@ -137,8 +157,10 @@ struct TrainingLogView: View {
                                 }
                             }.frame(height: 32, alignment: .bottom).accessibilityHidden(true)
                         }.frame(maxWidth: .infinity, alignment: .leading).padding(8)
+                            .contentShape(Rectangle())
                     }.buttonStyle(.plain)
                     .accessibilityLabel("\(Calendar.current.monthSymbols[item.month - 1]), \(homeValue(.time, item.totals.durationS)), \(item.totals.count) activities")
+                    .accessibilityIdentifier("trainingMonth_\(item.month)")
                 }
             }
         } header: { Text("Months") } footer: { Text("Bars show daily time. Tap a month for its weekly log.") }
@@ -152,11 +174,18 @@ struct TrainingLogView: View {
 
     private func totals(_ total: TrainingLogTotals) -> some View {
         HStack {
-            stat("Time", homeValue(.time, total.durationS))
-            stat("Distance", homeValue(.distance, total.distanceM))
-            stat("Activities", String(total.count))
-            stat("PRs", String(total.prCount))
+            totalStat("time", "Time", homeValue(.time, total.durationS))
+            totalStat("distance", "Distance", homeValue(.distance, total.distanceM))
+            totalStat("activities", "Activities", String(total.count))
+            totalStat("prs", "PRs", String(total.prCount))
         }
+    }
+
+    private func totalStat(_ key: String, _ title: String, _ value: String) -> some View {
+        stat(title, value)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel("\(title), \(value)")
+            .accessibilityIdentifier("trainingTotal_\(key)")
     }
 
     @ViewBuilder private func notes(_ total: TrainingLogTotals, timezone: String, pending: Int, undated: Int) -> some View {

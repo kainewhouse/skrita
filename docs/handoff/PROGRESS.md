@@ -1,10 +1,10 @@
 # Implementation progress and agent handoff
 
-Updated: **2026-12-09**. Read this file, then [docs/ROADMAP.md](docs/ROADMAP.md), README.md, and the relevant architecture/algorithm document. ROADMAP is the only ordered to-do list; PARITY tracks comparable statistics. The newest checkpoints at the end of this file supersede older sections where they disagree.
+Updated: **2026-12-15**. Read this file, then [docs/ROADMAP.md](../ROADMAP.md), [docs/OPERATIONS.md](../OPERATIONS.md), and the relevant architecture/algorithm document. ROADMAP is the only ordered to-do list; PARITY tracks comparable statistics. The newest checkpoints at the end of this file supersede older sections where they disagree.
 
 ## Current state
 
-**Skrita is in daily use on the owner's real data.** Automatic Garmin sync runs from a login service, backfilling about 2,024 activities (2014–2026) into `data/personal`, and is reachable over the owner's private Tailscale network. See the 2026-12-08 checkpoints below. The repository is public (`kainewhouse/skrita`, branch `main`, all work committed and pushed); the checkout is still `~/projects/not-strava`. Everything committed is public: never commit personal recordings, summaries, identifiers, keys or tokens.
+**Skrita is in daily use on the owner's real data.** Automatic Garmin sync runs from a login service, with the full history (2014–2026) in `data/personal`, and is reachable over the owner's private Tailscale network. See the 2026-12-08 checkpoints below. The repository is public (`kainewhouse/skrita`, branch `main`; compare with `origin/main` for what is not pushed yet); the checkout is still `~/projects/not-strava`. Everything committed is public: never commit personal recordings, summaries, identifiers, keys or tokens.
 
 Use `.venv/bin/python` / `.venv/bin/skrita`; Python is 3.13.5. The machine's default Python 3.15 is outside the declared 3.12–3.14 package range.
 
@@ -46,7 +46,7 @@ Owning modules: `src/skrita/training.py` (pure calculations/models) and `trainin
 - Native DTO/cache includes optional training series, with capability-gated fetch in the server timezone. The Training tab charts the server's series and displays recent loads and missing-data indicators. Native settings editing remains a refinement.
 - Methods/input examples: docs/ALGORITHMS.md and docs/TRAINING.md. PARITY and ROADMAP updated.
 
-## Exact verification
+## Exact verification (December 6; newer results are in the checkpoints)
 
 Completed locally on December 6:
 
@@ -61,7 +61,7 @@ Completed locally on December 6:
 - Updated synthetic 7,201-sample/two-hour benchmark (one route/one segment): first import **0.302 s**, segment backfill **0.256 s**, repeated import/match **0.335 s**, zero failed jobs, one route group, two segment efforts. Not a real-data/large-history benchmark.
 - Remote CI results were not inspected; tests above are local. No physical phone, authenticated HTTPS endpoint, real Garmin data, or real Files-provider upload has been validated.
 
-## Running processes and artifacts
+## Running processes and artifacts (December 6; no longer running)
 
 **Demo server left running** at http://127.0.0.1:8765 with the synthetic training library:
 
@@ -71,7 +71,7 @@ Completed locally on December 6:
 
 Observed server PID **15269**, tool session **79305**; includes a background worker. Stop via that session's Ctrl-C if still available, otherwise verify PID identity before signaling. Do not reuse historical PID 99230/session 40006; they were absent when this continuation resumed. Stop old API/workers before changing method versions or migrations.
 
-Dedicated simulator: **Not Strava Foundation** (name predates product rename), iPhone 17 Pro / iOS 26.5, UUID **AFDE2B10-E5E9-46EA-92BF-3768CD89A96E**. It is booted, with `local.skrita.ios` installed. The fictional demo was relaunched after tests. Other simulators were not modified. Temporary logs `/tmp/skrita-ios-build.log`, `/tmp/skrita-ios-tests.log`; temporary synthetic screenshots may disappear.
+Dedicated simulator: **Not Strava Foundation** (name predates product rename), iPhone 17 Pro / iOS 26.5. It is booted, with `local.skrita.ios` installed. The fictional demo was relaunched after tests. Other simulators were not modified. Temporary logs `/tmp/skrita-ios-build.log`, `/tmp/skrita-ios-tests.log`; temporary synthetic screenshots may disappear.
 
 Ignored synthetic artifacts retained:
 
@@ -82,7 +82,7 @@ Ignored synthetic artifacts retained:
 
 Backup/restore destinations must be new. No real credentials or recordings were stored. Hosted Keychain tests used a synthetic token and removed it afterward.
 
-## Continuing safely
+## Continuing safely (December 6; versions and Garmin/phone limits are superseded)
 
 Use docs/ROADMAP.md for priority. Real-history import/accuracy, Garmin live sync, and physical-phone connectivity require inputs not currently supplied. Additional local work must preserve the existing synthetic-only validation limits.
 
@@ -125,7 +125,7 @@ Use docs/ROADMAP.md for priority. Real-history import/accuracy, Garmin live sync
 - **Sync now:** `GarminSync.request()` wakes the polling loop; `POST /api/garmin/sync` (409 if not running/connected); capability `garmin_sync_now`; web button "Sync Garmin now"; iPhone Settings button. The serve loop always runs and checks `enabled()` each pass, so `garmin connect` needs no restart.
 - **Remote access:** token file `data/personal/server-access.token` (0600, ignored). Web UI prompts once for the token and stores it in localStorage. Tailscale serve publishes **HTTPS port 8766** (tailnet only, not Funnel) to `127.0.0.1:8766`. Port 443 on the same Tailscale name belongs to the owner's OpenCode desktop app, which re-registers it; do not take 443. Known gap: web "Download original"/"Canonical JSON" links are plain anchors without the token.
 - **Rate limits:** Garmin publishes no numeric Personal API limit. Usage is about 100 list requests/day plus one download per new activity; `Retry-After` and auth backoff are honored. The owner accepts daily polling plus Sync now if Garmin objects.
-- **Physical iPhone:** the owner has a paid Apple Developer membership, an iPhone 15 Pro is paired, and an Apple Development certificate is installed. Device builds fail with "No Accounts" until the Apple ID is added in Xcode → Settings → Accounts. Keep the team ID out of the public repo: pass `DEVELOPMENT_TEAM=<team> -allowProvisioningUpdates` on the xcodebuild command line.
+- **Physical iPhone:** the owner has a paid Apple Developer membership, an iPhone 18 Pro (iOS 27, replaced the iPhone 15 Pro on 2026-12-10) is paired, and an Apple Development certificate is installed. Device builds fail with "No Accounts" until the Apple ID is added in Xcode → Settings → Accounts. Keep the team ID out of the public repo: pass `DEVELOPMENT_TEAM=<team> -allowProvisioningUpdates` on the xcodebuild command line.
 - **Data:** parser 1.1.0 / analysis 1.2.0 were committed (`cc939dc`); `reparse --all` was started on `data/personal` after the service restarted on the new code; afterwards rerun `garmin compare` on the live library.
 - Versions now: parser **1.1.0**, analysis **1.2.0**, matching **1.3.0**, training **1.0.0**; migrations **001–009**.
 - Verification: 102 Python tests, Ruff clean, Swift core tests, simulator build succeeded.
@@ -133,7 +133,7 @@ Use docs/ROADMAP.md for priority. Real-history import/accuracy, Garmin live sync
 ### Checkpoint — Strava walkthrough and UI plan (2026-12-08)
 
 - Walked the owner's Strava iPhone app (iPhone Mirroring) and website (owner's Chrome session). **Strava opens a share sheet whenever it detects a screenshot on an activity screen**, which made app automation of activity pages impractical; the website covered those. Social features are out of scope by the owner's decision.
-- New [docs/UI_SPEC.md](docs/UI_SPEC.md): screen-by-screen spec for Home stat cards, Activities list, Activity detail (map/photo carousel header, ⋯ menu with Export track in GPX/TCX/original/KML/GeoJSON/CSV), Training log/calendar, stats summary. PARITY.md “Used” column filled. ROADMAP reordered (items 5–11 are the UI path; item 6 moving time/splits/GAP is the prerequisite).
+- New [docs/UI_SPEC.md](../UI_SPEC.md): screen-by-screen spec for Home stat cards, Activities list, Activity detail (map/photo carousel header, ⋯ menu with Export track in GPX/TCX/original/KML/GeoJSON/CSV), Training log/calendar, stats summary. PARITY.md “Used” column filled. ROADMAP reordered (items 5–11 are the UI path; item 6 moving time/splits/GAP is the prerequisite).
 - Owner context learned: sports mainly trail running, cycling (with power), backcountry skiing; Garmin fēnix 7x; Strava holds about 16% more activities than Garmin Connect (open question in ROADMAP).
 - Skrita installed on the owner's iPhone (see ROADMAP item 16).
 
@@ -264,3 +264,53 @@ Use docs/ROADMAP.md for priority. Real-history import/accuracy, Garmin live sync
 - Root reviewed the implementation/docs and reran **24 evaluator + existing matching tests**, all passed; global Ruff lint/format **68 files** and whitespace checks passed. No personal recordings or labels were read. Roadmap item 12 is explicitly blocked on independent human labels/representative holdout review; no fabricated labels or real-data accuracy claims.
 - Final targeted photo UI test **passed** after the launch-readiness and separate map accessibility-element fixes: 1 test, zero failures, 100.996 s. It exercised the Activities card map/badge, photo carousel, full-screen viewer/swiping and return navigation. Result `/tmp/skrita-calendar-build/Logs/Test/Test-Skrita-2026.12.10_17-52-46--0700.xcresult`; log `/private/tmp/skrita-photo-accessibility.log`. The map remains visible alongside the photo badge. Earlier failed map lookup is resolved.
 - Full simulator suite is now running against isolated synthetic port 8777 (PID84179/tool session93418) with the same readiness wait added to the paging test; test session35175, log `/private/tmp/skrita-integrated-ui.log`. No conclusions about the full suite or physical phone yet.
+
+### Repository prepared for visitors — December 15, 2026 (branch `showcase`)
+
+- `README.md` is now for visitors. Operator detail moved to docs/OPERATIONS.md and the endpoint list to docs/API.md. This file, SPEC.md and RESEARCH.md moved from the repository root to docs/handoff/.
+- The screenshots in `docs/images/` come only from the app's fictional demo (`--uitest-demo`).
+- Removed one unused function (`geo.project_fraction`). Python 289 passed, Ruff clean, Swift core 40 run with 5 live-server tests skipped. App code is unchanged, so the simulator suite was not run.
+- The owner chose the MIT license (`LICENSE`).
+- The commits made since the previous push were combined into one before publishing, so some commit IDs named in this log are not on GitHub.
+
+### Power analysis, web photos, calendar navigation — December 15, 2026
+
+**Where the code is: committed on branch `power-analysis` (worktree `.claude/worktrees/power-analysis`, from `0da7dc6`), not merged or pushed** (since merged; see Live deployment). Only this file changed in the main checkout. The login service runs from the main checkout, so merging there is effectively a deploy: web files are served immediately, and the next service restart applies migrations 011–013 and queues about 4,030 jobs. A rehearsal on a copy of the library took under five minutes with no failed jobs.
+
+- **Corrections to earlier entries.** The final result of the December 10 full simulator suite was lost when a reboot cleared `/tmp`. That reboot also restarted the login service on current code, so **migration 010 is already applied to `data/personal`** and the committed photo/calendar code is live there (read-only check: no queued or failed jobs). Xcode is now 27.2 with iOS 26.5 and 27.2 simulator runtimes.
+- **Power analysis (roadmap 13).** Power method 1.0.0: `power.py`, `power_store.py`, migration 011, capability `power_analysis`, API, CLI `power-settings` / `power-curve`, web Power tab and activity section, iPhone Training → Power curve and FTP and activity section. FTP is dated and separate for cycling and running; estimates are never applied. Methods: docs/ALGORITHMS.md. Comparison with Garmin on the restored validation copy, aggregates only: docs/VALIDATION.md.
+- **Web photos (roadmap 10).** View, add, order, cover, delete. Not checked: Safari with HEIC, the 401 prompt, mobile width, size limits, and the rollback path after a failed re-upload. Web uploads send no captured time.
+- **Training calendar (roadmap 11).** Bubbles open their activity. Fixed: empty parts of month tiles ignored taps; Friday–Sunday were scrolled off-screen in the weekly view; the number pad stayed open after Go. Not checked: days with more activities than the limit, and bubbles whose activity is not in the snapshot. Bubble labels use a fixed 9 pt font that ignores Dynamic Type.
+- **Verification.** Python 258 passed (one known Starlette warning); Ruff, JavaScript syntax and whitespace clean. Swift core 32 passed with live synthetic contracts. Full simulator suite 8 of 8 passed (iOS 26.5, fresh synthetic library, port 8777), including new calendar and power tests. After a later chart-axis fix, only the power UI test was rerun; it passed. Power screens reviewed in light and dark.
+- **Intermittent photo UI test: a simulator fault, not an app bug.** In all five failures examined, the simulator log shows it lost exactly the tap that did nothing. Signature and run procedure: mobile/ios/README.md. Code unchanged; no retries added. Not tested: a data refresh landing exactly while a menu opens.
+
+### First phone feedback — December 15, 2026 (night)
+
+- The owner's iPhone 18 Pro is connected to the live library; adding and deleting a photo works on the device.
+- **Units.** Imperial is now the default, with a choice in iPhone Settings and a Units menu in the web app. Display only; see docs/MOBILE.md § Units.
+- **Map with photos.** Adding a photo used to put the map in a carousel that blocked dragging and zoomed out to the continent. Photos now sit in a row below the map; zoom and dragging survived adding a photo in the simulator.
+- **Track breaks.** The detail map cut the line whenever a sensor value came or went. It now breaks only at missing positions or real recording gaps (iPhone and web).
+- **Verification.** Python 289 passed, Ruff clean, Swift core 40 passed, full simulator suite 9 of 9. Adding units first broke tab switching; the suite caught it before release.
+- **Names.** The owner wants generated names such as "alpine_skiing activity" left as they are.
+- **Training chart.** Date axis, and touch-and-hold then slide to read a day. Full simulator suite 9 of 9; the slide itself was checked by hand in the simulator.
+- **Fitness scale.** The owner finds Skrita's fitness high. Loads correlate 0.97 with Strava's Relative Effort but total 1.72 times as much (docs/VALIDATION.md). Rescaling the zone weights by 0.58 would match on average; waiting for the owner's decision.
+
+### Live deployment — December 15, 2026 (evening)
+
+- **Live.** The owner approved going live. `power-analysis` is merged into `main` (not pushed) and the login service was restarted on it. Migrations 011–013 applied; every queued job succeeded in under three minutes.
+- **Settings applied.** `skrita physiology --apply --auto` with the owner-approved maximum heart rate. No earlier training or power settings existed. All activities were recalculated; FTP and resting heart rate now update by themselves.
+- **Checks.** Backup taken and verified first: `backups/before-power-2026-12-15` (git-ignored). `doctor` reports no errors or failed jobs, the Garmin check after the restart succeeded, and the Garmin archive backfill has started.
+- **Open.** The iPhone build with card spacing is now installed on the iPhone 18 Pro. Owner tests are outstanding. A numeric comparison with Strava's Fitness & Freshness was requested and waits for the owner to sign in to Strava in the app's browser pane.
+- **Time zone.** The live training plan now uses `America/Denver` (was UTC) at the owner's request; all activities were recalculated with no failed jobs.
+- This supersedes "not merged" and "not applied" in the entries below.
+
+### Garmin physiology, full data archive, phone build — December 15, 2026
+
+- **Profiles from Garmin.** `skrita physiology [--max-hr N] [--apply] [--auto]`: cycling and running FTP from the values the watch stored in each FIT file, and monthly resting heart rate from Garmin's daily values. Migration 012. Rules: docs/ALGORITHMS.md § Profiles from Garmin. Tested on a copy of the library; **not applied to the live library**.
+- **FTP caution.** The watch's FTP and the estimates from recordings (95% of best 20 minutes; a critical-power fit over 3–20 minutes) disagree for recent rides. Neither is confirmed; a 20-minute test would settle it.
+- **Maximum heart rate.** Garmin's automatic value follows sensor spikes. Pass the owner's own estimate to `--max-hr`.
+- **Everything Garmin reports (roadmap 14, owner request).** Migration 013 and `garmin_archive.py` store every documented Personal API data set unmodified; contract in docs/GARMIN.md. Testing at four requests per second triggered a 429 after about 100 requests, which also blocked token requests for a few minutes; the live service's next check succeeded. The pace is now 30 requests per check, two seconds apart; one such batch succeeded. The backfill starts only after the merge.
+- **iPhone.** Activity cards are separated. A build with power, photos and calendar was installed and launched on the iPhone 18 Pro; the later build with card spacing is signed and waiting for the phone to be reachable. Power screens need the merged server.
+- **Verification.** Python 276 passed, Swift core 32 passed, full simulator suite 8 of 8 passed on the final app code; Ruff clean.
+- **Next.** Owner testing and merge, then `skrita physiology --apply --auto` on the live library; review the archived data and choose screens; roadmap 15 (pace zones). Human labels are still needed for roadmap 12.
+- The live library was only read, the service was not restarted, and nothing was pushed. Test servers, simulators and the library copy are gone.

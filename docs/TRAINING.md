@@ -29,7 +29,7 @@ To change it, save a private JSON file under the ignored library/data directory.
 }
 ```
 
-Add a profile object for each known effective date with `effective_from` (`YYYY-MM-DD`), `resting_bpm`, and `maximum_bpm`. `threshold_bpm` is optional and stored for future methods; the current HRR method does not use it. Use the user's known settings, not estimated values invented by an agent. Dates must be unique, resting HR below maximum, and all numeric inputs finite. Profiles are library-wide in version 1; sport-specific profiles and power/pace zones are not implemented.
+Add a profile object for each known effective date with `effective_from` (`YYYY-MM-DD`), `resting_bpm`, and `maximum_bpm`. `threshold_bpm` is optional and stored for future methods; the current HRR method does not use it. Use the user's known settings, not estimated values invented by an agent. Dates must be unique, resting HR below maximum, and all numeric inputs finite. Profiles are library-wide in version 1; sport-specific heart-rate profiles and pace zones are not implemented.
 
 ```sh
 .venv/bin/skrita --data-dir data/personal training-settings \
@@ -51,6 +51,27 @@ The settings command processes queued work by default; `--no-process` leaves it 
 - A day containing any activity with unknown/pending load is incomplete. Its aggregate load is null; `known_load` retains the sum of usable contributions, and fitness/fatigue carry forward. Subsequent estimates retain `history_incomplete`. Days without activities count as rest only from the first imported activity onward, assuming that imported history is complete. This does not establish Garmin backfill completeness.
 - Form uses yesterday's fitness minus fatigue. The first configured fitness-period days are marked `warm_up`. Before imported history, trends remain null. Undated activities are counted separately.
 
-The native Training tab shows the cached series and recent activity-day loads. The live client requests a year in the server's configured reporting timezone. The fixture contains a deterministic shorter synthetic window. Dated settings currently use API/CLI; a native settings editor, richer daily diagnostics, sport-specific HR histories, and power load remain outside this first foundation.
+The native Training tab shows the cached series and recent activity-day loads. The live client requests a year in the server's configured reporting timezone. The fixture contains a deterministic shorter synthetic window. Dated settings currently use API/CLI; a native settings editor, richer daily diagnostics, and sport-specific HR histories remain outside this first foundation.
 
 Training trends describe these recorded inputs and this method. No medical readiness or exact Strava equivalence is inferred.
+
+## Functional threshold power (FTP)
+
+If you use a Garmin watch, take FTP and resting heart rate from your own data:
+
+```sh
+.venv/bin/skrita --data-dir data/personal physiology --max-hr 185                 # preview
+.venv/bin/skrita --data-dir data/personal physiology --max-hr 185 --apply --auto  # save
+```
+
+Replace 185 with your own maximum. `--apply` replaces all existing FTP and heart-rate profiles (earlier revisions stay in the history); `--auto` keeps adding later changes. Method: [ALGORITHMS § Profiles from Garmin](ALGORITHMS.md#profiles-from-garmin).
+
+You can also enter a value yourself, from a test or a coach. Use the web **Power** tab, or the command line:
+
+```sh
+.venv/bin/skrita --data-dir data/personal power-settings \
+  --ftp 250 --from 2026-01-01 --group cycling
+.venv/bin/skrita --data-dir data/personal power-curve --sport cycling
+```
+
+The number above is only an example. `--group running` sets running power separately. `power-settings` without options prints the current plan; `--file` replaces the whole plan. Changes apply immediately, with no reprocessing.

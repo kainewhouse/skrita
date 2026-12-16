@@ -45,11 +45,11 @@ struct ActivityCard: View {
             HStack(alignment: .top, spacing: 12) {
                 stat("Distance", distance(metrics["distance_m"]?.value))
                 stat("Moving", duration(metrics["moving_time_s"]?.value))
-                stat("Elevation", number(metrics["elevation_gain_m"]?.value, suffix: "m"))
+                stat("Elevation", elevation(metrics["elevation_gain_m"]?.value))
                 if foot {
                     stat("Pace", pace(metrics["average_moving_pace_s_per_km"]?.value))
                 } else {
-                    stat("Speed", number(metrics["average_moving_speed_mps"]?.value.map { $0 * 3.6 }, suffix: "km/h"))
+                    stat("Speed", speed(metrics["average_moving_speed_mps"]?.value))
                 }
             }
             ZStack { previewMap }

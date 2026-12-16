@@ -1,6 +1,6 @@
 # Route and segment review
 
-Roadmap item 12 and [SPEC Gate 3](../SPEC.md#gate-3--trustworthy-personal-segments) require the owner's independently labeled recordings. The evaluator is ready; **no real route labels or real accuracy results have been collected**. Existing [matching tests](../tests/test_matching.py) and evaluator tests use synthetic data. They do not establish the real-data gate.
+Roadmap item 12 and [SPEC Gate 3](handoff/SPEC.md#gate-3--trustworthy-personal-segments) require the owner's independently labeled recordings. The evaluator is ready; **no real route labels or real accuracy results have been collected**. Existing [matching tests](../tests/test_matching.py) and evaluator tests use synthetic data. They do not establish the real-data gate.
 
 `scripts/evaluate_matching.py` compares manual labels with complete exported stored results. It neither opens GPS streams nor runs or changes the matcher. Its optional exporter opens an explicitly supplied SQLite database with `mode=ro`, reads one snapshot, and exports only the named cases. It does not connect to Garmin, read credentials, run jobs, or alter a library. Use a restored private backup copy after its jobs finish, so the label and result versions remain reproducible. Keep labels, snapshots and reports under an ignored private data directory; activity IDs and timestamps remain personal information even without coordinates.
 

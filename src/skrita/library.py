@@ -20,6 +20,8 @@ from skrita.matching import (
 from skrita.metadata import ConflictError, MetadataPatch, effective_activity
 from skrita.models import Activity
 from skrita.parsers import PARSER_VERSION, ParseError, parse
+from skrita.physiology import PhysiologyStore
+from skrita.power_store import PowerStore
 from skrita.storage import Archive, digest
 from skrita.training_store import TrainingStore
 
@@ -53,6 +55,10 @@ class Library:
         self.archive = Archive(settings.data_dir)
         self.training = TrainingStore(self)
         self.training.enqueue_missing()
+        self.power = PowerStore(self)
+        self.power.enqueue_missing()
+        self.physiology = PhysiologyStore(self)
+        self.physiology.enqueue_missing()
 
     def submit(
         self,
@@ -168,6 +174,8 @@ class Library:
                     self._invalidate_analysis(c, id_)
                 self._enqueue_analysis(c, id_, stream_hash, rerun=True)
             c.execute("UPDATE imports SET status='ready',error=NULL WHERE hash=?", (hash_,))
+            if row["format"] == "fit":
+                self.physiology.enqueue(c, hash_)
 
     def _enqueue_analysis(self, c, id_: str, stream_hash: str, rerun: bool = False):
         revision = c.execute(
@@ -181,6 +189,7 @@ class Library:
             rerun,
         )
         self.training.enqueue(c, id_, rerun)
+        self.power.enqueue(c, id_)
         return job
 
     @staticmethod
@@ -534,6 +543,7 @@ class Library:
             ).fetchall()
             for row in rows:
                 self._enqueue_analysis(c, row["id"], row["stream_hash"], rerun=True)
+                self.power.enqueue(c, row["id"], force=True)
         return len(rows)
 
     def delete_activity(self, id_: str) -> bool:

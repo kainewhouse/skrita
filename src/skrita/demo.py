@@ -4,6 +4,7 @@ from datetime import UTC, date, datetime, timedelta
 from math import cos, radians, sin
 
 from skrita.library import Library
+from skrita.power import FtpProfile
 from skrita.training import TrainingPlan, TrainingSettingsInput
 from skrita.worker import Worker
 
@@ -40,6 +41,7 @@ def seed(library: Library) -> dict:
             ),
         )
     )
+    library.power.set_ftp(FtpProfile(effective_from=date(2026, 1, 1), ftp_w=220))
     for day, interval in ((1, 1.0), (3, 1.1), (5, 0.95)):
         library.submit(recording(day, interval), f"demo-{day}.gpx", provider="demo")
     worker = Worker(library)

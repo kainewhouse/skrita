@@ -85,7 +85,7 @@ The matcher rejects synthetic reverse traversals, shortcuts, long gaps, incomple
 
 **Per-activity heart-rate load** (`hr_zone_load`, version 1.0.0). Sum of minutes in each zone multiplied by a zone weight. Confirmed configurable default: 1, 2, 3, 4, 5 for zones 1–5. Activities with heart-rate coverage below 50% produce no load and an `insufficient_hr_coverage` warning; they are never treated as zero.
 
-**Optional power load** (rides with power). A separate series using weighted power and dated FTP history, never mixed into the heart-rate series. *Open:* whether this is needed ([roadmap item 13](ROADMAP.md)).
+**Optional power load** (rides with power). Implemented per activity as [power analysis](#power-analysis-power-method-100), never mixed into the heart-rate series. A power-based fitness/fatigue trend is not implemented.
 
 **Daily series.** One value per local calendar day in the reporting timezone: the sum of that day's activity loads. A day with no activities is a known rest day only after the first imported activity. A day containing an activity without usable load is marked `incomplete`, not zero.
 
@@ -119,9 +119,33 @@ The planned field names above are retained. The heading keeps its old anchor for
 - **Splits:** `splits.km` / `splits.mile`, with ordinal, block index, start/end distance, distance, elapsed and moving seconds, moving/GAP pace, elevation change, time-weighted HR/cadence and coverage. Reset split boundaries per continuous timer-active distance block, retaining a final partial in each block. Never connect parts or include long bridged gaps. Elapsed here means the sum of accepted, timer-active interval seconds, not wall-clock span. Interpolate exact distance boundaries; sensor exposure uses duration and measured zero cadence, excluding zero HR. Elevation change is null unless all split intervals have elevation. GAP remains partial with explicit coverage. Start/end distances use the activity's accepted distance axis (so gaps/paused travel can leave holes). Km/mile split lengths are 1,000 / 1,609.344 m.
 - **Charts:** `GET /api/activities/{id}/charts?axis=distance|time&max_points=2000` (2–2,000). Return aligned actual sample rows, shared block IDs, sample indices, elapsed seconds, cumulative accepted distance, smoothed altitude, moving pace, Minetti GAP, sensors and coordinates; missing values remain null. Select nearest rows at evenly spaced axis targets, retaining first/last and original order, with index fallback for absent/non-monotonic axes. No interpolation across gaps; clients group lines by block and break at missing values. This is display thinning, not an extrema-preserving scientific resample; stats always use full resolution. Return calculation version and stream/metadata provenance. Compute on demand from canonical input/effective sport; do not persist the large chart arrays. The existing raw `/stream` endpoint stays unchanged.
 
+## Power analysis (power method 1.0.0)
+
+Roadmap item 13. Independent, documented methods; the trademarked names used by other products are not claimed. `src/skrita/power.py` is pure; `power_store.py` persists and queries.
+
+**What is stored.** One FTP-independent measurement per recording (`activity_power`): the power curve, average/maximum/weighted power, work, exposure per recorded wattage, coverage and warnings. It is valid while the canonical stream hash and method version are unchanged, so renames, sport edits, segment changes and FTP edits need no recalculation. Intensity, load and zones are derived at read time from the measurement, the effective sport and the FTP in force on the activity's start day (reporting timezone from training settings).
+
+- **Continuity.** Power is held from each sample to the next, for at most 30 s. Missing power, a recording gap, a track break or any timer pause ends a block. A measured zero is data; missing power is never zero. This is the same rule as the 5 s–20 min power records, and both share one implementation (`power_blocks`).
+- **Power curve.** Highest mean power for 31 durations from 1 s to 6 h, wholly inside one block. Candidate windows start or end on every sample, which is exact for piecewise-constant power. Values are rounded to 0.001 W so equal efforts tie; the earliest wins. A window never crosses a pause, so long durations are missing from rides with stops (see [VALIDATION.md](VALIDATION.md#power-analysis--december-15-2026)).
+- **Weighted power.** Trailing 30 s mean evaluated every second, raised to the fourth power, averaged, fourth root. Only complete 30 s windows inside a block count. Activities with under 20 minutes of power carry `short_weighted_power`.
+- **FTP.** Dated values entered by the user, separately for cycling (including indoor and e-bike) and running (including indoor). One group's value is never applied to the other: running power is a device estimate of a different quantity. No value applies before its effective date.
+- **Intensity** = weighted power / FTP. **Power load** = hours of valid power × intensity² × 100, so one steady hour at FTP is 100. Load is withheld below 50% coverage (configurable) or when pauses cannot be located, and partial coverage is never scaled up. It is a separate number and does **not** feed the heart-rate fitness/fatigue series.
+- **Zones.** Seven, with configurable lower bounds at 0, 55, 75, 90, 105, 120 and 150% of FTP. A wattage exactly on a bound belongs to the higher zone. Coasting is in zone 1.
+- **Library curve.** Best value per duration for one effective sport and an optional local date range. An activity with any excluded power record, or a reading above 2,500 W (`implausible_power`), is left out entirely, because a spike contaminates neighbouring durations. The count left out is reported.
+- **FTP estimates.** For each month, 95% of the best uninterrupted 20 minutes. These are shown beside configured values and never applied. A month without a hard effort reads low.
+
+### Profiles from Garmin
+
+`skrita physiology` previews, and with `--apply` saves, dated profiles taken from the owner's own Garmin data. These are Garmin's results with Garmin's dates, not Skrita estimates.
+
+- **FTP.** Each FIT recording stores the FTP the watch was using (`zones_target.functional_threshold_power`, or `session.threshold_power` in older files). A profile starts on the local day the value first differs, separately for cycling and running. Values outside 50–700 W are ignored. The watch updates its cycling value only from suitable rides with power, so it can be out of date.
+- **Resting heart rate.** Garmin's daily value varies by several beats. Each month uses the median of the 28 days before it starts, and needs at least seven values; otherwise the previous profile continues. Only earlier days are used, so a past month never changes.
+- **Maximum heart rate.** Entered by the owner. Garmin's automatic maximum follows sensor spikes and is not used.
+- **Automatic updates** (`--auto`) add later changes after each sync and never replace an existing or manually entered profile.
+
 ## Not implemented
 
-Sport-specific HR profiles, power/pace zones, power load, population comparisons and race predictions. Library-wide dated HRR zones, zone load and fitness/fatigue/form are implemented as described above. Canonical samples, laps, timer intervals, result provenance, and versioned jobs provide extension points for these features.
+Sport-specific HR profiles, pace zones, population comparisons and race predictions. Library-wide dated HRR zones, zone load and fitness/fatigue/form are implemented as described above. Canonical samples, laps, timer intervals, result provenance, and versioned jobs provide extension points for these features.
 
 
 ## Derived device-lap statistics (lap method 1.0.0)

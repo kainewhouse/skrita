@@ -24,6 +24,7 @@ from skrita.library import Library
 from skrita.metadata import SPORTS, ConflictError, MetadataPatch, effective_activity
 from skrita.photo_store import PhotoStore
 from skrita.photos import DERIVATIVE_LIMITS, MAX_ORIGINAL_BYTES
+from skrita.power import PowerSettingsInput
 from skrita.training import TrainingSettingsInput
 from skrita.training_log import TrainingLogService
 
@@ -185,6 +186,7 @@ def create_app(settings: Settings | None = None, garmin_sync=None) -> FastAPI:
                 "home_cards",
                 "training_log",
                 "activity_photos",
+                "power_analysis",
                 *(["garmin_sync_now"] if garmin_sync is not None else []),
             ],
             "supported_formats": ["fit", "gpx", "tcx"],
@@ -259,6 +261,43 @@ def create_app(settings: Settings | None = None, garmin_sync=None) -> FastAPI:
     @app.get("/api/training/series")
     def training_series(start: date, end: date, sport: str | None = None):
         return library.training.series(start, end, sport or None)
+
+    @app.get("/api/power/settings")
+    def power_settings():
+        return library.power.settings()
+
+    @app.put("/api/power/settings")
+    def update_power_settings(body: PowerSettingsInput):
+        return library.power.update_settings(body)
+
+    @app.get("/api/power/settings/history")
+    def power_settings_history():
+        return library.power.history()
+
+    @app.get("/api/activities/{id_}/power")
+    def activity_power(id_: str):
+        return library.power.activity_result(id_)
+
+    @app.get("/api/power/curve")
+    def power_curve(
+        sport: str | None = Query(None, max_length=64),
+        start: date | None = None,
+        end: date | None = None,
+        tz: str | None = Query(None, max_length=64),
+    ):
+        try:
+            return library.power.curve(sport or None, start, end, tz or None)
+        except ZoneInfoNotFoundError:
+            raise HTTPException(422, "Unknown reporting timezone") from None
+
+    @app.get("/api/power/ftp")
+    def ftp_history(
+        sport: str | None = Query(None, max_length=64), tz: str | None = Query(None, max_length=64)
+    ):
+        try:
+            return library.power.ftp_history(sport or None, tz or None)
+        except ZoneInfoNotFoundError:
+            raise HTTPException(422, "Unknown reporting timezone") from None
 
     training_log_service = TrainingLogService(library)
 

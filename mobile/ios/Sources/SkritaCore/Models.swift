@@ -316,10 +316,11 @@ public struct ActivityBundle: Codable, Sendable {
     public let training: ActivityTraining?
     public let context: ActivityContext?
     public let lapStats: ActivityLapStats?
+    public let power: ActivityPower?
 
-    public init(detail: ActivityDetail, charts: ActivityCharts?, training: ActivityTraining?, context: ActivityContext? = nil, lapStats: ActivityLapStats? = nil) {
+    public init(detail: ActivityDetail, charts: ActivityCharts?, training: ActivityTraining?, context: ActivityContext? = nil, lapStats: ActivityLapStats? = nil, power: ActivityPower? = nil) {
         self.detail = detail; self.charts = charts; self.training = training; self.context = context
-        self.lapStats = lapStats
+        self.lapStats = lapStats; self.power = power
     }
 }
 

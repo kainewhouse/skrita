@@ -1,12 +1,12 @@
 # Skrita for iPhone
 
-Native iPhone foundation, selected by the user on December 6, 2026. SwiftUI screens are deliberately provisional. Shared activity processing remains in the Python backend; the phone does not implement a second set of statistics or matchers.
+The native iPhone app, written in SwiftUI. Shared activity processing remains in the Python backend; the phone does not implement a second set of statistics or matchers.
 
 ## Current scope
 
 - Typed API models, capability/version handshake, stable server library identity.
-- Activities with keyword/sport/date search and progressive server pages (capability `activity_search`), their available metrics/quality flags, personal records, segment list and connected effort history, processing/sync status, and a provisional Training chart backed by the server's versioned daily series.
-- Activity photo picker, metadata-free previews, map/photo carousel and cover ordering (capability `activity_photos`); photo bytes stay in memory. Physical picker/upload verification remains pending.
+- Activities with keyword/sport/date search and progressive server pages (capability `activity_search`), their available metrics/quality flags, personal records, segment list and connected effort history, processing/sync status, and a Training chart backed by the server's versioned daily series.
+- Activity photo picker, metadata-free previews, map/photo carousel and cover ordering (capability `activity_photos`); photo bytes stay in memory. Adding and deleting a photo has been confirmed on a physical iPhone.
 - Fictional bundled demo generated from the real backend API.
 - Atomic, versioned offline snapshot of the activity list/metrics, records, segments and status. Refresh failures retain the last complete snapshot and display its timestamp. Segment effort history currently needs a connection.
 - Keychain storage for the personal-server access token; no Garmin credentials enter this app.
@@ -28,7 +28,7 @@ xcodebuild -project Skrita.xcodeproj -scheme Skrita \
   -derivedDataPath DerivedData CODE_SIGN_IDENTITY=- build
 ```
 
-Deployment target is iOS 17. The local build uses Xcode 26.6 / Swift 6.3.3 and Swift language mode 5. Simulator builds use local ad-hoc signing (`CODE_SIGN_IDENTITY=-`) so Keychain works; do not disable code signing for runtime tests. This does not require an Apple account. No third-party Swift dependencies are needed. `SkritaCore` is a local Swift package. A physical-device build requires selecting the user's development team/signing identity in Xcode; pass the existing team locally; never commit signing identifiers.
+Deployment target is iOS 17. The local build uses Xcode 27.2 / Swift 6.4.2 and Swift language mode 5. Simulator builds use local ad-hoc signing (`CODE_SIGN_IDENTITY=-`) so Keychain works; do not disable code signing for runtime tests. This does not require an Apple account. No third-party Swift dependencies are needed. `SkritaCore` is a local Swift package. A physical-device build requires selecting the user's development team/signing identity in Xcode; pass the existing team locally; never commit signing identifiers.
 
 ## Simulator backend
 
@@ -44,9 +44,9 @@ The app starts in a clearly labeled fictional demo until connected. It restores 
 
 ## Physical-phone connection boundary
 
-The current desktop library defaults to loopback. Do not enter a Mac LAN address and expect it to work automatically. A physical-phone path needs an authenticated HTTPS endpoint the phone can reach, with a certificate trusted by iOS. The owner’s existing installation uses authenticated tailnet HTTPS; physical connection review remains pending for the latest app build.
+The current desktop library defaults to loopback. Do not enter a Mac LAN address and expect it to work automatically. A physical-phone path needs an authenticated HTTPS endpoint the phone can reach, with a certificate trusted by iOS. The owner’s phone uses authenticated HTTPS over a private Tailscale network.
 
-The backend now supports a private access token and either direct TLS with explicit allowed hosts or a separately configured TLS reverse proxy to loopback. See the [mobile architecture and connection plan](../../docs/MOBILE.md). Physical-device verification of the latest build remains an integration milestone.
+The backend now supports a private access token and either direct TLS with explicit allowed hosts or a separately configured TLS reverse proxy to loopback. See the [mobile architecture and connection plan](../../docs/MOBILE.md).
 
 ## Tests
 
@@ -58,9 +58,9 @@ swift test
 SKRITA_TEST_URL=http://127.0.0.1:8765 swift test
 
 # UI navigation, simulator API connection, and app relaunch
-# Replace the destination UUID if using another dedicated simulator.
+# Use the ID of your own simulator: xcrun simctl list devices
 xcodebuild -project Skrita.xcodeproj -scheme Skrita \
-  -destination 'platform=iOS Simulator,id=AFDE2B10-E5E9-46EA-92BF-3768CD89A96E' \
+  -destination 'platform=iOS Simulator,id=<simulator-id>' \
   -derivedDataPath DerivedData CODE_SIGN_IDENTITY=- test
 ```
 
@@ -72,7 +72,7 @@ Regenerate the deterministic synthetic contract fixture after API changes, from 
 .venv/bin/python scripts/export_mobile_fixture.py
 ```
 
-Do not replace the fixture with personal recordings or production API output. Test results and remaining gaps are recorded in [PROGRESS.md](../../PROGRESS.md) and [docs/VALIDATION.md](../../docs/VALIDATION.md).
+Do not replace the fixture with personal recordings or production API output. Test results and remaining gaps are recorded in [PROGRESS.md](../../docs/handoff/PROGRESS.md) and [docs/VALIDATION.md](../../docs/VALIDATION.md).
 
 ## Ownership map
 
@@ -88,3 +88,11 @@ Do not replace the fixture with personal recordings or production API output. Te
 - `UITests/`: simulator UI/integration tests.
 - `AppTests/`: real simulator Keychain create/read/rotate/delete checks.
 - `project.yml`: XcodeGen source; generated `.xcodeproj` is checked-in-ready.
+
+## Intermittent UI-test taps
+
+Sometimes one synthesized tap does nothing and a UI test fails at that step. In the five failures examined on 2026-12-15, the simulator's own log showed that `backboardd` had lost track of exactly that touch; the app received it as cancelled. This is a simulator fault, so do not add retries to the tests.
+
+- After `simctl boot` and `simctl bootstatus`, wait until CoreSimulator's CPU use is low before starting `xcodebuild`. This makes the fault less likely, not impossible.
+- To check a failure, run `xcrun xcresulttool export diagnostics` and search `system.logarchive` for `didn't see a previous touch down` at the time of the dead tap. Anything else is a real failure.
+- A run that fails partway leaves a photo in the synthetic library; seed a new one.

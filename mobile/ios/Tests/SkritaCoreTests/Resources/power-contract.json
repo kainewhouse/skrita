@@ -1,0 +1,186 @@
+{
+  "curve": {
+    "activity_count": 3,
+    "end": null,
+    "excluded_activity_count": 0,
+    "group": "cycling",
+    "method_version": "1.0.0",
+    "pending_activity_count": 0,
+    "points": [
+      {
+        "activity_id": "4270b0cb-1611-5d19-bc80-b9b4461d6c7b",
+        "activity_name": "Demo ride 1 \u2014 synthetic",
+        "date": "2026-01-01",
+        "duration_s": 1,
+        "power_w": 209.0,
+        "start": "2026-01-01T15:00:29Z"
+      },
+      {
+        "activity_id": "1c775187-bfc0-5abd-b53a-ba9915d17400",
+        "activity_name": "Demo ride 3 \u2014 synthetic",
+        "date": "2026-01-03",
+        "duration_s": 2,
+        "power_w": 208.55,
+        "start": "2026-01-03T15:03:16Z"
+      },
+      {
+        "activity_id": "1c775187-bfc0-5abd-b53a-ba9915d17400",
+        "activity_name": "Demo ride 3 \u2014 synthetic",
+        "date": "2026-01-03",
+        "duration_s": 3,
+        "power_w": 208.1,
+        "start": "2026-01-03T15:01:36Z"
+      },
+      {
+        "activity_id": "1c775187-bfc0-5abd-b53a-ba9915d17400",
+        "activity_name": "Demo ride 3 \u2014 synthetic",
+        "date": "2026-01-03",
+        "duration_s": 5,
+        "power_w": 207.2,
+        "start": "2026-01-03T15:05:58Z"
+      },
+      {
+        "activity_id": "1c775187-bfc0-5abd-b53a-ba9915d17400",
+        "activity_name": "Demo ride 3 \u2014 synthetic",
+        "date": "2026-01-03",
+        "duration_s": 10,
+        "power_w": 204.95,
+        "start": "2026-01-03T15:03:08Z"
+      },
+      {
+        "activity_id": "1c775187-bfc0-5abd-b53a-ba9915d17400",
+        "activity_name": "Demo ride 3 \u2014 synthetic",
+        "date": "2026-01-03",
+        "duration_s": 15,
+        "power_w": 202.673,
+        "start": "2026-01-03T15:00:51Z"
+      },
+      {
+        "activity_id": "1c775187-bfc0-5abd-b53a-ba9915d17400",
+        "activity_name": "Demo ride 3 \u2014 synthetic",
+        "date": "2026-01-03",
+        "duration_s": 20,
+        "power_w": 200.405,
+        "start": "2026-01-03T15:01:52Z"
+      },
+      {
+        "activity_id": "1c775187-bfc0-5abd-b53a-ba9915d17400",
+        "activity_name": "Demo ride 3 \u2014 synthetic",
+        "date": "2026-01-03",
+        "duration_s": 30,
+        "power_w": 195.86,
+        "start": "2026-01-03T15:03:21Z"
+      },
+      {
+        "activity_id": "1c775187-bfc0-5abd-b53a-ba9915d17400",
+        "activity_name": "Demo ride 3 \u2014 synthetic",
+        "date": "2026-01-03",
+        "duration_s": 45,
+        "power_w": 197.044,
+        "start": "2026-01-03T15:01:27Z"
+      },
+      {
+        "activity_id": "1c775187-bfc0-5abd-b53a-ba9915d17400",
+        "activity_name": "Demo ride 3 \u2014 synthetic",
+        "date": "2026-01-03",
+        "duration_s": 60,
+        "power_w": 195.725,
+        "start": "2026-01-03T15:02:51Z"
+      },
+      {
+        "activity_id": "1c775187-bfc0-5abd-b53a-ba9915d17400",
+        "activity_name": "Demo ride 3 \u2014 synthetic",
+        "date": "2026-01-03",
+        "duration_s": 90,
+        "power_w": 195.59,
+        "start": "2026-01-03T15:02:54Z"
+      },
+      {
+        "activity_id": "1c775187-bfc0-5abd-b53a-ba9915d17400",
+        "activity_name": "Demo ride 3 \u2014 synthetic",
+        "date": "2026-01-03",
+        "duration_s": 120,
+        "power_w": 195.454,
+        "start": "2026-01-03T15:00:12Z"
+      },
+      {
+        "activity_id": "1c775187-bfc0-5abd-b53a-ba9915d17400",
+        "activity_name": "Demo ride 3 \u2014 synthetic",
+        "date": "2026-01-03",
+        "duration_s": 180,
+        "power_w": 195.181,
+        "start": "2026-01-03T15:00:18Z"
+      },
+      {
+        "activity_id": "13d1627a-5c5e-5ba0-aa10-1a7715817e08",
+        "activity_name": "Demo ride 5 \u2014 synthetic",
+        "date": "2026-01-05",
+        "duration_s": 240,
+        "power_w": 194.934,
+        "start": "2026-01-05T15:03:07.500000Z"
+      },
+      {
+        "activity_id": "13d1627a-5c5e-5ba0-aa10-1a7715817e08",
+        "activity_name": "Demo ride 5 \u2014 synthetic",
+        "date": "2026-01-05",
+        "duration_s": 300,
+        "power_w": 194.855,
+        "start": "2026-01-05T15:03:04.500000Z"
+      },
+      {
+        "activity_id": "13d1627a-5c5e-5ba0-aa10-1a7715817e08",
+        "activity_name": "Demo ride 5 \u2014 synthetic",
+        "date": "2026-01-05",
+        "duration_s": 360,
+        "power_w": 194.776,
+        "start": "2026-01-05T15:00:10.500000Z"
+      },
+      {
+        "activity_id": "1c775187-bfc0-5abd-b53a-ba9915d17400",
+        "activity_name": "Demo ride 3 \u2014 synthetic",
+        "date": "2026-01-03",
+        "duration_s": 480,
+        "power_w": 194.755,
+        "start": "2026-01-03T15:00:15Z"
+      },
+      {
+        "activity_id": "1c775187-bfc0-5abd-b53a-ba9915d17400",
+        "activity_name": "Demo ride 3 \u2014 synthetic",
+        "date": "2026-01-03",
+        "duration_s": 600,
+        "power_w": 194.623,
+        "start": "2026-01-03T15:00:27Z"
+      }
+    ],
+    "sport": "cycling",
+    "sports": [
+      {
+        "count": 3,
+        "sport": "cycling"
+      }
+    ],
+    "start": null,
+    "timezone": "America/Denver"
+  },
+  "ftp": {
+    "configured": [
+      {
+        "effective_from": "2026-01-01",
+        "ftp_w": 220.0
+      }
+    ],
+    "estimate_method": "best_1200_s_times_0.95",
+    "estimates": [],
+    "group": "cycling",
+    "method_version": "1.0.0",
+    "pending_activity_count": 0,
+    "sport": "cycling",
+    "sports": [
+      {
+        "count": 3,
+        "sport": "cycling"
+      }
+    ],
+    "timezone": "America/Denver"
+  }
+}

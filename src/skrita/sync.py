@@ -14,6 +14,7 @@ from datetime import UTC, date, datetime
 
 import httpx
 
+from skrita.garmin_archive import GarminArchive
 from skrita.jobs import now_iso
 from skrita.library import Library
 from skrita.providers.garmin import (
@@ -29,6 +30,13 @@ log = logging.getLogger(__name__)
 PROVIDER, ACCOUNT = "garmin", "personal"
 MAX_ATTEMPTS = 3  # per activity download, before it is skipped until a --retry-failed run
 AUTH_BACKOFF_S = 6 * 3600
+RESTING_REFRESH_S = 3 * 3600
+# Garmin answered 429 after about 100 requests in 35 seconds (2026-12-15), and the
+# limit also blocked the token request that activity sync needs. Stay well below it.
+ARCHIVE_BATCH = 30
+ARCHIVE_PAUSE_S = 2.0
+ARCHIVE_BACKOFF_S = 2 * 3600
+RESTING_OVERLAP_DAYS = 7  # late watch syncs revise recent days
 EXPIRY_WARNING_DAYS = 14
 _OWN_ERRORS = (GarminAuthError, GarminNotConfigured, GarminRetryableError, ValueError)
 
@@ -48,6 +56,7 @@ class GarminSync:
         interval_s: float = 900,
         download_pause_s: float = 0.25,
         clock: Callable[[], float] = time.time,
+        archive_pause_s: float = ARCHIVE_PAUSE_S,
     ):
         self.library = library
         self.tokens = PersonalTokenClient(key, client)
@@ -57,6 +66,10 @@ class GarminSync:
         self.clock = clock
         self._next_attempt = 0.0
         self._requested = False
+        self._next_resting = 0.0
+        self._next_archive = 0.0
+        self.archive_pause_s = archive_pause_s
+        self.archive = GarminArchive(library)
         self._wake = threading.Event()
 
     def request(self) -> None:
@@ -206,12 +219,54 @@ class GarminSync:
                     (f"Sync failed: {_safe_error(exc)}", PROVIDER, ACCOUNT),
                 )
             raise
+        resting_days = self._sync_resting(provider)
         return {
+            "resting_days": resting_days,
             "discovered": len(page.activities),
             "imported": imported,
             "failed": failed,
             "skipped_manual": provider.skipped_manual,
         }
+
+    def _sync_resting(self, provider: GarminProvider) -> int | None:
+        """Refresh daily resting heart rate. A failure never fails the activity sync."""
+        if self.clock() < self._next_resting:
+            return None
+        try:
+            today = date.today()
+            start = self.library.physiology.resting_start(today, RESTING_OVERLAP_DAYS)
+            rows = provider.resting_heart_rates(start, today)
+            self.library.physiology.store_resting(rows, start)
+            self.library.physiology.maybe_apply()
+            self._next_resting = self.clock() + RESTING_REFRESH_S
+            return len(rows)
+        except Exception as exc:
+            log.warning("Garmin resting heart rate not updated (%s)", _safe_error(exc))
+            self._next_resting = self.clock() + self.interval_s
+            return None
+
+    def sync_archive(self, limit: int = ARCHIVE_BATCH) -> dict:
+        """Store one batch of everything else Garmin reports (see garmin_archive.py).
+
+        Stops early for a "Sync now" request, so it never delays new activities.
+        """
+        provider = GarminProvider(self.tokens, self._known, ACCOUNT, self.client)
+        return self.archive.run(
+            provider, limit, self.archive_pause_s, interrupted=lambda: self._requested
+        )
+
+    def _maybe_archive(self):
+        if self.clock() < self._next_archive:
+            return
+        self._next_archive = self.clock() + self.interval_s
+        try:
+            result = self.sync_archive()
+            if result["rejected"]:
+                log.info("Garmin declined %s data requests", result["rejected"])
+        except GarminRetryableError as exc:
+            self._next_archive = self.clock() + max(exc.retry_after_seconds, ARCHIVE_BACKOFF_S)
+        except Exception as exc:
+            log.warning("Garmin data archive not updated (%s)", _safe_error(exc))
 
     def maybe_run(self) -> dict | None:
         """Run if due. Never raises; schedules the next attempt with backoff."""
@@ -226,6 +281,7 @@ class GarminSync:
             self._next_attempt = self.clock() + self.interval_s
             if result["imported"]:
                 log.info("Garmin sync imported %s activities", result["imported"])
+            self._maybe_archive()
             return result
         except GarminRetryableError as exc:
             self._next_attempt = self.clock() + max(exc.retry_after_seconds, 60)

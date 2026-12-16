@@ -7,7 +7,7 @@ struct ActivityStatsBody: View {
     let activity: ActivitySummary
     let bundle: ActivityBundle?
     @Binding var selectedDistance: Double?
-    @State private var splitUnit = "km"
+    @State private var splitUnit = UnitSystem.saved().splitKey
     @State private var visibleCharts: Set<String> = ["altitude", "pace", "heart"]
     private var analysis: Analysis? { bundle?.detail.analysis ?? activity.analysis }
     private var foot: Bool { ["running", "trail_running", "walking", "hiking", "indoor_running"].contains(activity.sport) }
@@ -17,14 +17,14 @@ struct ActivityStatsBody: View {
             Section("Activity") {
                 LazyVGrid(columns: [GridItem(.flexible(), alignment: .leading), GridItem(.flexible(), alignment: .leading)], spacing: 18) {
                     headline("Distance", distance(analysis.metrics["distance_m"]?.value))
-                    headline("Elevation gain", number(analysis.metrics["elevation_gain_m"]?.value, suffix: "m"))
+                    headline("Elevation gain", elevation(analysis.metrics["elevation_gain_m"]?.value))
                     headline("Calories", number(bundle?.detail.sourceSummary?.caloriesKcal, suffix: "kcal"))
                     headline("Moving time", duration(analysis.metrics["moving_time_s"]?.value))
                     if foot {
                         headline("Moving pace", pace(analysis.metrics["average_moving_pace_s_per_km"]?.value))
                         headline("Minetti GAP", pace(analysis.metrics["average_gap_pace_s_per_km"]?.value))
                     } else {
-                        headline("Moving speed", number(analysis.metrics["average_moving_speed_mps"]?.value.map { $0 * 3.6 }, suffix: "km/h"))
+                        headline("Moving speed", speed(analysis.metrics["average_moving_speed_mps"]?.value))
                     }
                 }.padding(.vertical, 8).accessibilityIdentifier("activityHeadline")
                 LabeledContent("Elapsed time", value: duration(analysis.metrics["elapsed_s"]?.value))
@@ -32,8 +32,8 @@ struct ActivityStatsBody: View {
                 LabeledContent("Heart rate", value: number(analysis.metrics["average_heart_rate_bpm"]?.value, suffix: "bpm"))
                 LabeledContent("Cadence", value: number(analysis.metrics["average_cadence_rpm"]?.value, suffix: "rpm"))
                 LabeledContent("Power", value: number(analysis.metrics["average_power_w"]?.value, suffix: "W"))
-                LabeledContent("Device elevation gain", value: number(analysis.metrics["device_ascent_m"]?.value, suffix: "m"))
-                LabeledContent("Elevation loss", value: number(analysis.metrics["elevation_loss_m"]?.value, suffix: "m"))
+                LabeledContent("Device elevation gain", value: elevation(analysis.metrics["device_ascent_m"]?.value))
+                LabeledContent("Elevation loss", value: elevation(analysis.metrics["elevation_loss_m"]?.value))
                 ForEach(["moving_time_s", "elevation_gain_m", "average_gap_pace_s_per_km"], id: \.self) { key in
                     if (key != "average_gap_pace_s_per_km" || foot), let coverage = analysis.metrics[key]?.coverage, coverage < 0.99 {
                         Text("\(key == "moving_time_s" ? "Moving time" : key == "elevation_gain_m" ? "Elevation" : "GAP"): \(Int(coverage * 100))% data coverage")
@@ -46,17 +46,17 @@ struct ActivityStatsBody: View {
             if let splits = analysis.splits {
                 Section("Splits") {
                     Picker("Split distance", selection: $splitUnit) {
-                        Text("Kilometers").tag("km"); Text("Miles").tag("mile")
+                        Text("Miles").tag("mile"); Text("Kilometers").tag("km")
                     }.pickerStyle(.segmented).accessibilityIdentifier("splitUnits")
                     Text("Split · pace · GAP · elevation · heart rate").font(.caption).foregroundStyle(.secondary)
                     ForEach(splits[splitUnit] ?? []) { split in
                         VStack(alignment: .leading, spacing: 4) {
                             HStack {
                                 Text("\(split.ordinal)\(split.partial ? "*" : "")").frame(width: 28, alignment: .leading)
-                                Text(pace(split.movingPaceSPerKm, miles: splitUnit == "mile"))
+                                Text(pace(split.movingPaceSPerKm, units: splitUnit == "mile" ? .imperial : .metric))
                                 Spacer()
-                                Text(pace(split.gapPaceSPerKm, miles: splitUnit == "mile"))
-                                Text(number(split.elevationChangeM, suffix: "m"))
+                                Text(pace(split.gapPaceSPerKm, units: splitUnit == "mile" ? .imperial : .metric))
+                                Text(elevation(split.elevationChangeM))
                                 Text(number(split.averageHeartRateBpm, suffix: "bpm"))
                             }.font(.caption).monospacedDigit()
                             if split.partial { Text("Partial · \(distance(split.distanceM))").font(.caption2).foregroundStyle(.secondary) }
@@ -127,6 +127,7 @@ struct ActivityStatsBody: View {
                     } else { Text("Training calculation pending") }
                 }
             }
+            if let power = bundle?.power { ActivityPowerSection(power: power) }
             if !analysis.warnings.isEmpty {
                 Section("Data quality") {
                     ForEach(analysis.warnings, id: \.self) { Text($0.replacingOccurrences(of: "_", with: " ")).font(.caption) }
@@ -148,9 +149,9 @@ private enum ActivityChartKind: String, CaseIterable, Identifiable {
     var id: String { rawValue }
     var title: String {
         switch self {
-        case .altitude: return "Elevation (m)"
-        case .pace: return "Pace (min/km)"
-        case .gap: return "Minetti GAP (min/km)"
+        case .altitude: return "Elevation (\(UnitSystem.saved().elevationUnit))"
+        case .pace: return "Pace (min/\(UnitSystem.saved().distanceUnit))"
+        case .gap: return "Minetti GAP (min/\(UnitSystem.saved().distanceUnit))"
         case .heart: return "Heart rate (bpm)"
         case .cadence: return "Cadence (rpm)"
         case .power: return "Power (W)"
@@ -158,9 +159,9 @@ private enum ActivityChartKind: String, CaseIterable, Identifiable {
     }
     func value(_ p: ActivityChartPoint) -> Double? {
         switch self {
-        case .altitude: return p.altitudeM
-        case .pace: return p.paceSPerKm.map { $0 / 60 }
-        case .gap: return p.gapPaceSPerKm.map { $0 / 60 }
+        case .altitude: return p.altitudeM.map(UnitSystem.saved().elevation)
+        case .pace: return p.paceSPerKm.map { UnitSystem.saved().paceSeconds($0) / 60 }
+        case .gap: return p.gapPaceSPerKm.map { UnitSystem.saved().paceSeconds($0) / 60 }
         case .heart: return p.heartRateBpm
         case .cadence: return p.cadenceRpm
         case .power: return p.powerW
@@ -171,10 +172,13 @@ private enum ActivityChartKind: String, CaseIterable, Identifiable {
 private struct LinkedActivityChart: View {
     let points: [ActivityChartPoint]
     let kind: ActivityChartKind
+    /// In the displayed distance unit, like the chart axis.
     @Binding var selectedDistance: Double?
     private var selected: ActivityChartPoint? {
         guard let selectedDistance else { return nil }
-        return points.filter { $0.distanceM != nil }.min { abs($0.distanceM! / 1000 - selectedDistance) < abs($1.distanceM! / 1000 - selectedDistance) }
+        let units = UnitSystem.saved()
+        return points.filter { $0.distanceM != nil }
+            .min { abs(units.distance($0.distanceM!) - selectedDistance) < abs(units.distance($1.distanceM!) - selectedDistance) }
     }
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
@@ -186,14 +190,14 @@ private struct LinkedActivityChart: View {
             if points.contains(where: { $0.distanceM != nil && kind.value($0) != nil }) {
                 Chart(points) { point in
                     if let x = point.distanceM, let y = kind.value(point) {
-                        LineMark(x: .value("Distance (km)", x / 1000), y: .value(kind.title, y), series: .value("Continuity", point.block))
+                        LineMark(x: .value("Distance (\(UnitSystem.saved().distanceUnit))", UnitSystem.saved().distance(x)), y: .value(kind.title, y), series: .value("Continuity", point.block))
                             .foregroundStyle(.teal)
                     }
                     if let selectedDistance, point.id == points.first?.id {
                         RuleMark(x: .value("Selected distance", selectedDistance)).foregroundStyle(.secondary)
                     }
                 }
-                .chartXScale(domain: 0...max(0.001, (points.last?.distanceM ?? 0) / 1000))
+                .chartXScale(domain: 0...max(0.001, UnitSystem.saved().distance(points.last?.distanceM ?? 0)))
                 .chartXSelection(value: $selectedDistance)
                 .frame(height: 130).accessibilityIdentifier("activityChart_\(kind.rawValue)")
             } else { Text("No recorded data").font(.caption).foregroundStyle(.secondary) }
@@ -201,11 +205,9 @@ private struct LinkedActivityChart: View {
     }
 }
 
-func pace(_ secondsPerKm: Double?, miles: Bool = false) -> String {
-    guard let secondsPerKm, secondsPerKm.isFinite, secondsPerKm > 0 else { return "—" }
-    let seconds = Int((secondsPerKm * (miles ? 1.609344 : 1)).rounded())
-    return String(format: "%d:%02d /%@", seconds / 60, seconds % 60, miles ? "mi" : "km")
-}
+func pace(_ secondsPerKm: Double?, units: UnitSystem = .saved()) -> String { units.paceText(secondsPerKm) }
+func elevation(_ meters: Double?) -> String { UnitSystem.saved().elevationText(meters) }
+func speed(_ metersPerSecond: Double?) -> String { UnitSystem.saved().speedText(metersPerSecond) }
 
 
 private struct ActivityContextSections: View {
@@ -235,7 +237,7 @@ private struct ActivityContextSections: View {
         if !bestTop.isEmpty || !segmentTop.isEmpty {
             Section("Top results") {
                 ForEach(bestTop) { effort in
-                    LabeledContent(effort.kind == "power" ? "\(duration(effort.target)) power" : distance(effort.target), value: "#\(effort.rank!) · \(bestValue(effort))")
+                    LabeledContent(effort.kind == "power" ? "\(duration(effort.target)) power" : UnitSystem.saved().targetText(effort.target), value: "#\(effort.rank!) · \(bestValue(effort))")
                 }
                 ForEach(segmentTop) { effort in
                     LabeledContent(effort.segmentName, value: "#\(effort.rank!) · \(duration(effort.elapsedS))")
@@ -247,7 +249,7 @@ private struct ActivityContextSections: View {
             if context.bestEfforts.isEmpty { Text("No best efforts available.") }
             ForEach(context.bestEfforts) { effort in
                 VStack(alignment: .leading, spacing: 4) {
-                    LabeledContent(effort.kind == "power" ? "\(duration(effort.target)) power" : distance(effort.target), value: bestValue(effort))
+                    LabeledContent(effort.kind == "power" ? "\(duration(effort.target)) power" : UnitSystem.saved().targetText(effort.target), value: bestValue(effort))
                     Text(status(effort.eligible, effort.excluded, effort.rank, effort.rankedCount)).font(.caption).foregroundStyle(.secondary)
                 }
             }

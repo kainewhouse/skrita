@@ -117,6 +117,7 @@ def main():
                     "training": client.get(f"/api/activities/{activity['id']}/training").json(),
                     "context": client.get(f"/api/activities/{activity['id']}/context").json(),
                     "lap_stats": client.get(f"/api/activities/{activity['id']}/lap-stats").json(),
+                    "power": client.get(f"/api/activities/{activity['id']}/power").json(),
                 }
                 for activity in wire["activities"]
             }
@@ -125,6 +126,10 @@ def main():
             wire["training"] = client.get(
                 "/api/training/series?start=2026-01-01&end=2026-02-15"
             ).json()
+            power_contract = {
+                "curve": client.get("/api/power/curve").json(),
+                "ftp": client.get("/api/power/ftp").json(),
+            }
             # Keep the three-activity app demo stable; this additional contract
             # recording is used only for typed lap tests, not the demo library.
             app.state.library.submit(lap_recording(), "fictional-lap-contract.fit")
@@ -175,6 +180,9 @@ def main():
         lap_path.write_text(json.dumps(lap_contract, indent=2, sort_keys=True) + "\n")
         lap_path.with_name("search-contract.json").write_text(
             json.dumps(search_contract, indent=2, sort_keys=True) + "\n"
+        )
+        lap_path.with_name("power-contract.json").write_text(
+            json.dumps(power_contract, indent=2, sort_keys=True) + "\n"
         )
         lap_path.with_name("photos-contract.json").write_text(
             json.dumps(photo_contract, indent=2, sort_keys=True) + "\n"

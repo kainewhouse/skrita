@@ -774,7 +774,9 @@
       "activity_lap_stats",
       "activity_search",
       "home_cards",
-      "activity_photos"
+      "training_log",
+      "activity_photos",
+      "power_analysis"
     ],
     "garmin_sync": true,
     "library_id": "synthetic-demo",
@@ -915,7 +917,7 @@
       "state": "not_connected"
     },
     "jobs": {
-      "succeeded": 9
+      "succeeded": 12
     },
     "pending_analysis": 0,
     "sync": [],
