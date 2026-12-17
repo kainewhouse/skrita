@@ -106,7 +106,7 @@ Public references: [Garmin program overview](https://developer.garmin.com/gc-dev
 ## Open items
 
 - Check whether personal-key FIT files include fields Garmin strips from partner files (for example VO2 max, recovery time).
-- Watch the first weekly complete read on the live library and confirm the reports match what was changed in Garmin. A mass deletion in Garmin above the safety limit is not reported, and there is no override yet.
+- A mass deletion in Garmin above the safety limit is not reported, and there is no override yet.
 
 ## Fallbacks
 

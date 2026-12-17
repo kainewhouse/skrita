@@ -281,6 +281,8 @@ Use docs/ROADMAP.md for priority. Real-history import/accuracy, Garmin live sync
 - **Garmin edits and deletions (roadmap 16).** See the checkpoint at the end of this file.
 - **Verification.** Python 346 passed, Ruff and JavaScript clean, Swift core passed. Simulator suite 9 of 10; `testDemoNavigation` failed on one dead tap, confirmed in the simulator log as the known fault (mobile/ios/README.md), and passed alone. Web Pace tab, activity section and the Garmin change buttons were used by hand on synthetic data. The upgrade was rehearsed on a restored copy of the library with no failed jobs.
 - Not checked: Pace screens in dark mode or with large text.
+- **Live.** Merged into local `main`, service restarted, migrations 014–015 applied, no failed jobs; `doctor` clean. Backup first: `backups/before-pace-2026-12-16` (git-ignored). The two clock-jump imports were reparsed and now match the device totals. New build installed on the iPhone 18 Pro.
+- **First complete Garmin listing** ran on the live library: no deletions or edits, and four sport differences from 2019–2020 for the owner to decide.
 
 ### Power analysis, web photos, calendar navigation — December 15, 2026
 
@@ -328,4 +330,3 @@ Use docs/ROADMAP.md for priority. Real-history import/accuracy, Garmin live sync
 
 - Migration 014 adds `provider_changes` and `sync_state.last_change_listing`. `src/skrita/garmin_changes.py` holds the comparison rules and the store; `sync.py` calls it. Skrita only reports `deleted`, `sport` and `edited` differences; the owner accepts or ignores each (web Settings, `skrita garmin changes`, `/api/garmin/changes`). Contract and safety limits: docs/GARMIN.md.
 - A complete read of Garmin's list runs weekly (and with `garmin sync --full`), two seconds between pages, list pages only. Failures never fail the activity sync.
-- Not yet seen on the live library: the first weekly report. The service must be restarted to pick up the code and migration.
