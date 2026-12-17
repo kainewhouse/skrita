@@ -127,6 +127,7 @@ struct ActivityStatsBody: View {
                     } else { Text("Training calculation pending") }
                 }
             }
+            if let pace = bundle?.pace { ActivityPaceSection(pace: pace) }
             if let power = bundle?.power { ActivityPowerSection(power: power) }
             if !analysis.warnings.isEmpty {
                 Section("Data quality") {

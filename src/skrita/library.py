@@ -19,6 +19,7 @@ from skrita.matching import (
 )
 from skrita.metadata import ConflictError, MetadataPatch, effective_activity
 from skrita.models import Activity
+from skrita.pace_store import PaceStore
 from skrita.parsers import PARSER_VERSION, ParseError, parse
 from skrita.physiology import PhysiologyStore
 from skrita.power_store import PowerStore
@@ -57,6 +58,8 @@ class Library:
         self.training.enqueue_missing()
         self.power = PowerStore(self)
         self.power.enqueue_missing()
+        self.pace = PaceStore(self)
+        self.pace.enqueue_missing()
         self.physiology = PhysiologyStore(self)
         self.physiology.enqueue_missing()
 
@@ -190,6 +193,7 @@ class Library:
         )
         self.training.enqueue(c, id_, rerun)
         self.power.enqueue(c, id_)
+        self.pace.enqueue(c, id_)
         return job
 
     @staticmethod
@@ -544,6 +548,7 @@ class Library:
             for row in rows:
                 self._enqueue_analysis(c, row["id"], row["stream_hash"], rerun=True)
                 self.power.enqueue(c, row["id"], force=True)
+                self.pace.enqueue(c, row["id"], force=True)
         return len(rows)
 
     def delete_activity(self, id_: str) -> bool:

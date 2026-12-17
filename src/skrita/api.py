@@ -22,6 +22,7 @@ from skrita.jobs import Queue
 from skrita.lap_stats import lap_stats
 from skrita.library import Library
 from skrita.metadata import SPORTS, ConflictError, MetadataPatch, effective_activity
+from skrita.pace import WINDOW_DAYS, PaceSettingsInput
 from skrita.photo_store import PhotoStore
 from skrita.photos import DERIVATIVE_LIMITS, MAX_ORIGINAL_BYTES
 from skrita.power import PowerSettingsInput
@@ -187,6 +188,7 @@ def create_app(settings: Settings | None = None, garmin_sync=None) -> FastAPI:
                 "training_log",
                 "activity_photos",
                 "power_analysis",
+                "pace_analysis",
                 *(["garmin_sync_now"] if garmin_sync is not None else []),
             ],
             "supported_formats": ["fit", "gpx", "tcx"],
@@ -287,6 +289,29 @@ def create_app(settings: Settings | None = None, garmin_sync=None) -> FastAPI:
     ):
         try:
             return library.power.curve(sport or None, start, end, tz or None)
+        except ZoneInfoNotFoundError:
+            raise HTTPException(422, "Unknown reporting timezone") from None
+
+    @app.get("/api/pace/settings")
+    def pace_settings():
+        return library.pace.settings()
+
+    @app.put("/api/pace/settings")
+    def update_pace_settings(body: PaceSettingsInput):
+        return library.pace.update_settings(body)
+
+    @app.get("/api/activities/{id_}/pace")
+    def activity_pace(id_: str):
+        return library.pace.activity_result(id_)
+
+    @app.get("/api/pace/predictions")
+    def pace_predictions(
+        as_of: date | None = None,
+        days: int = Query(WINDOW_DAYS, ge=7, le=730),
+        tz: str | None = Query(None, max_length=64),
+    ):
+        try:
+            return library.pace.predictions(as_of, days, tz or None)
         except ZoneInfoNotFoundError:
             raise HTTPException(422, "Unknown reporting timezone") from None
 

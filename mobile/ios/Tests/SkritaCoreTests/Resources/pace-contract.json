@@ -1,0 +1,186 @@
+{
+  "activity": {
+    "activity_id": "edf51d6b-fea1-522e-bdd0-d02439382926",
+    "method_version": "1.0.0",
+    "result": {
+      "basis": "grade_adjusted",
+      "coverage": 1.0,
+      "efforts": [
+        {
+          "distance_m": 400.0,
+          "seconds": 133.33333325386047,
+          "start": "2026-01-20T12:00:00Z"
+        },
+        {
+          "distance_m": 1000.0,
+          "seconds": 333.3333332538605,
+          "start": "2026-01-20T12:00:00Z"
+        },
+        {
+          "distance_m": 1609.344,
+          "seconds": 536.4479999542236,
+          "start": "2026-01-20T12:00:00Z"
+        },
+        {
+          "distance_m": 5000.0,
+          "seconds": 1666.6666667461395,
+          "start": "2026-01-20T12:00:00Z"
+        }
+      ],
+      "moving_s": 2000.0,
+      "steep_s": 0.0,
+      "threshold": {
+        "effective_from": null,
+        "method": "estimated",
+        "source": {
+          "activity_id": "edf51d6b-fea1-522e-bdd0-d02439382926",
+          "activity_name": "steady",
+          "date": "2026-01-20",
+          "distance_m": 5000.0,
+          "seconds": 1666.6666667461395
+        },
+        "threshold_s_per_km": 348.1850257865834
+      },
+      "valid_s": 2000.0,
+      "warnings": [],
+      "zones": [
+        {
+          "fastest_s_per_km": 446.3911064607078,
+          "seconds": 0.0,
+          "slowest_s_per_km": null,
+          "zone": 1
+        },
+        {
+          "fastest_s_per_km": 395.664780136995,
+          "seconds": 0.0,
+          "slowest_s_per_km": 446.3911064607078,
+          "zone": 2
+        },
+        {
+          "fastest_s_per_km": 366.5106064504401,
+          "seconds": 0.0,
+          "slowest_s_per_km": 395.664780136995,
+          "zone": 3
+        },
+        {
+          "fastest_s_per_km": 344.7375978063657,
+          "seconds": 0.0,
+          "slowest_s_per_km": 366.5106064504401,
+          "zone": 4
+        },
+        {
+          "fastest_s_per_km": 313.6802218346529,
+          "seconds": 2000.0,
+          "slowest_s_per_km": 344.7375978063657,
+          "zone": 5
+        },
+        {
+          "fastest_s_per_km": null,
+          "seconds": 0.0,
+          "slowest_s_per_km": 313.6802218346529,
+          "zone": 6
+        }
+      ]
+    },
+    "settings_revision": 0,
+    "state": "ready"
+  },
+  "predictions": {
+    "activity_count": 1,
+    "as_of": "2026-01-31",
+    "days": 90,
+    "excluded_activity_count": 0,
+    "method": "riegel_1.06",
+    "method_version": "1.0.0",
+    "pending_activity_count": 0,
+    "predictions": [
+      {
+        "distance_m": 5000.0,
+        "pace_s_per_km": 333.33333334922787,
+        "seconds": 1666.6666667461395,
+        "source": {
+          "activity_id": "edf51d6b-fea1-522e-bdd0-d02439382926",
+          "activity_name": "steady",
+          "date": "2026-01-20",
+          "distance_m": 5000.0,
+          "seconds": 1666.6666667461395
+        }
+      },
+      {
+        "distance_m": 10000.0,
+        "pace_s_per_km": 347.48858696361003,
+        "seconds": 3474.8858696361003,
+        "source": {
+          "activity_id": "edf51d6b-fea1-522e-bdd0-d02439382926",
+          "activity_name": "steady",
+          "date": "2026-01-20",
+          "distance_m": 5000.0,
+          "seconds": 1666.6666667461395
+        }
+      },
+      {
+        "distance_m": 21097.5,
+        "pace_s_per_km": 363.40793407401674,
+        "seconds": 7666.9988891265675,
+        "source": {
+          "activity_id": "edf51d6b-fea1-522e-bdd0-d02439382926",
+          "activity_name": "steady",
+          "date": "2026-01-20",
+          "distance_m": 5000.0,
+          "seconds": 1666.6666667461395
+        }
+      },
+      {
+        "distance_m": 42195.0,
+        "pace_s_per_km": null,
+        "seconds": null,
+        "source": null
+      }
+    ],
+    "threshold": {
+      "effective_from": null,
+      "method": "estimated",
+      "source": {
+        "activity_id": "edf51d6b-fea1-522e-bdd0-d02439382926",
+        "activity_name": "steady",
+        "date": "2026-01-20",
+        "distance_m": 5000.0,
+        "seconds": 1666.6666667461395
+      },
+      "threshold_s_per_km": 348.1850257865834
+    },
+    "timezone": "America/Denver",
+    "zones": [
+      {
+        "fastest_s_per_km": 446.3911064607078,
+        "slowest_s_per_km": null,
+        "zone": 1
+      },
+      {
+        "fastest_s_per_km": 395.664780136995,
+        "slowest_s_per_km": 446.3911064607078,
+        "zone": 2
+      },
+      {
+        "fastest_s_per_km": 366.5106064504401,
+        "slowest_s_per_km": 395.664780136995,
+        "zone": 3
+      },
+      {
+        "fastest_s_per_km": 344.7375978063657,
+        "slowest_s_per_km": 366.5106064504401,
+        "zone": 4
+      },
+      {
+        "fastest_s_per_km": 313.6802218346529,
+        "slowest_s_per_km": 344.7375978063657,
+        "zone": 5
+      },
+      {
+        "fastest_s_per_km": null,
+        "slowest_s_per_km": 313.6802218346529,
+        "zone": 6
+      }
+    ]
+  }
+}

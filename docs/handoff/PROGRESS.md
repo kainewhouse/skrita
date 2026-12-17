@@ -1,6 +1,6 @@
 # Implementation progress and agent handoff
 
-Updated: **2026-12-15**. Read this file, then [docs/ROADMAP.md](../ROADMAP.md), [docs/OPERATIONS.md](../OPERATIONS.md), and the relevant architecture/algorithm document. ROADMAP is the only ordered to-do list; PARITY tracks comparable statistics. The newest checkpoints at the end of this file supersede older sections where they disagree.
+Updated: **2026-12-16**. Read this file, then [docs/ROADMAP.md](../ROADMAP.md), [docs/OPERATIONS.md](../OPERATIONS.md), and the relevant architecture/algorithm document. ROADMAP is the only ordered to-do list; PARITY tracks comparable statistics. The newest checkpoints at the end of this file supersede older sections where they disagree.
 
 ## Current state
 
@@ -273,6 +273,12 @@ Use docs/ROADMAP.md for priority. Real-history import/accuracy, Garmin live sync
 - The owner chose the MIT license (`LICENSE`).
 - The commits made since the previous push were combined into one before publishing, so some commit IDs named in this log are not on GitHub.
 
+### Pace, Garmin comparison, fitness scale — December 16, 2026
+
+- **Pace zones and race predictions (roadmap 15).** Pace method 1.0.0: `pace.py`, `pace_store.py`, migration 015, capability `pace_analysis`, API, CLI `pace-settings` / `race-predictions`, web Pace tab and activity section, iPhone Training → Pace and activity section.
+- **Garmin comparison finished (roadmap 3).** Parser 1.2.0 undoes a 65,535 s watch clock jump, but only where the file's own totals disprove it. Existing imports are not reparsed automatically; two in the live library need it.
+- **Fitness scale.** Live zone weights multiplied by 0.58 with the owner's go-ahead. The code defaults stay 1–5.
+
 ### Power analysis, web photos, calendar navigation — December 15, 2026
 
 **Where the code is: committed on branch `power-analysis` (worktree `.claude/worktrees/power-analysis`, from `0da7dc6`), not merged or pushed** (since merged; see Live deployment). Only this file changed in the main checkout. The login service runs from the main checkout, so merging there is effectively a deploy: web files are served immediately, and the next service restart applies migrations 011–013 and queues about 4,030 jobs. A rehearsal on a copy of the library took under five minutes with no failed jobs.
@@ -293,7 +299,7 @@ Use docs/ROADMAP.md for priority. Real-history import/accuracy, Garmin live sync
 - **Verification.** Python 289 passed, Ruff clean, Swift core 40 passed, full simulator suite 9 of 9. Adding units first broke tab switching; the suite caught it before release.
 - **Names.** The owner wants generated names such as "alpine_skiing activity" left as they are.
 - **Training chart.** Date axis, and touch-and-hold then slide to read a day. Full simulator suite 9 of 9; the slide itself was checked by hand in the simulator.
-- **Fitness scale.** The owner finds Skrita's fitness high. Loads correlate 0.97 with Strava's Relative Effort but total 1.72 times as much (docs/VALIDATION.md). Rescaling the zone weights by 0.58 would match on average; waiting for the owner's decision.
+- **Fitness scale.** The owner finds Skrita's fitness high. Loads correlate 0.97 with Strava's Relative Effort but total 1.72 times as much (docs/VALIDATION.md). Rescaling the zone weights by 0.58 would match on average. Applied December 16.
 
 ### Live deployment — December 15, 2026 (evening)
 

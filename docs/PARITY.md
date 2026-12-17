@@ -10,11 +10,11 @@ Status: **done**, **partial**, **planned** (method documented, not built), **mis
 | --- | --- | --- | --- | --- |
 | Fitness & Freshness (fitness, fatigue, form) | done (synthetic only) | Independent configurable 42-/7-day recurrence, missing-data flags, API and provisional iPhone chart; not numeric Strava parity. | [ALGORITHMS § Training load and fitness](ALGORITHMS.md#training-load-and-fitness-proposed) | yes |
 | Relative Effort | done (synthetic only) | Independent HRR zone-weighted score, versioned settings and coverage; not labelled Strava Relative Effort. iPhone Home weekly load vs usual range (25th–75th percentile of 12 prior weeks) with cumulative lines. | Same section; [ALGORITHMS § Home cards](ALGORITHMS.md#home-cards-and-progress-home-method-100) | yes |
-| Training zones (heart rate, power, pace) | partial | Dated library-wide HRR profiles, five configurable zones, time in zones. Power zones are done. Sport-specific HR and pace zones remain missing. | [TRAINING.md](TRAINING.md) | yes |
+| Training zones (heart rate, power, pace) | partial | Dated library-wide HRR profiles, five configurable zones, time in zones. Power zones and grade-adjusted running pace zones are done. Sport-specific HR zones remain missing. | [TRAINING.md](TRAINING.md), [ALGORITHMS § Pace zones](ALGORITHMS.md#pace-zones-and-race-predictions) | yes |
 | Power: weighted average power, intensity, training load, FTP | done | Weighted power, intensity, per-activity load, seven zones and dated FTP for cycling and running; iPhone and web. Monthly 20-minute estimates are shown, never applied. No power-based fitness trend. | [ALGORITHMS § Power analysis](ALGORITHMS.md#power-analysis-power-method-100) | yes (rides) |
 | Power curve | done | 31 durations from 1 s to 6 h per activity and per sport with date ranges; iPhone and web. Windows do not cross pauses. | Same | yes (rides) |
 | Grade Adjusted Pace | done | Independent Minetti running-cost GAP, coverage and grade limits; iPhone headline/splits/charts. Not Strava GAP. | [Methods](ALGORITHMS.md#moving-time-elevation-splits-gap-and-chart-streams-planned) | yes |
-| Performance predictions | missing | | | yes |
+| Performance predictions | done | 5K, 10K, half and marathon from the last 90 days of runs with Riegel's formula on grade-adjusted efforts; source run always shown; iPhone and web. Not Strava's model. | [ALGORITHMS § Pace zones and race predictions](ALGORITHMS.md#pace-zones-and-race-predictions) | yes |
 | Power Skills (population benchmarks) | out of scope | Needs population data. | | shown, low priority |
 
 ## Records and comparisons

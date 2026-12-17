@@ -37,6 +37,8 @@ Training calendar: `GET /api/training/log?year=2026&month=12` and `GET /api/trai
 
 Power analysis: capability `power_analysis`; settings `GET/PUT /api/power/settings`, per activity `/api/activities/{id}/power`, library curve `/api/power/curve`, FTP history `/api/power/ftp`. Enter FTP in the web Power tab or with `skrita power-settings`; see [docs/TRAINING.md](TRAINING.md#functional-threshold-power-ftp).
 
+Pace analysis: capability `pace_analysis`; settings `GET/PUT /api/pace/settings`, per run `/api/activities/{id}/pace`, race predictions and current zones `/api/pace/predictions?as_of=2026-12-16&days=90&tz=America/Denver`. Paces are seconds per kilometre. Enter a threshold in the web Pace tab or with `skrita pace-settings`; see [docs/TRAINING.md](TRAINING.md#threshold-pace).
+
 Training settings: `GET/PUT /api/training/settings`; revision history: `/api/training/settings/history`; individual load/coverage/zones: `/api/activities/{id}/training`; daily trends: `/api/training/series?start=2026-01-01&end=2026-02-01`. See [training configuration](TRAINING.md) for the JSON input and missing-data rules. No personal heart-rate values are configured by default.
 
 Creating a segment uses a name, activity ID, and zero-based inclusive start/end sample indices. Stream pagination returns the offset and total count. The browser displays at most the first 10,000 samples; API pagination exposes the rest. Segment creation from visual track selection is future work.

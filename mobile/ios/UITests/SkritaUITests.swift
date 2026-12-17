@@ -404,4 +404,23 @@ final class SkritaUITests: XCTestCase {
         let zone = any.matching(NSPredicate(format: "label BEGINSWITH 'Zone 1'")).firstMatch
         XCTAssertTrue(zone.waitForExistence(timeout: 5))
     }
+
+    /// Race predictions and pace zones open from Training. The synthetic rides support none,
+    /// so this covers the empty state and the layout.
+    @MainActor
+    func testSimulatorPaceScreen() throws {
+        let server = ProcessInfo.processInfo.environment["SKRITA_UITEST_URL"] ?? "http://127.0.0.1:8765"
+        let app = XCUIApplication()
+        app.launchArguments = ["--uitest-server", server]
+        app.launch()
+        XCTAssertTrue(app.staticTexts["Connected"].waitForExistence(timeout: 30))
+        app.tabBars.buttons["Training"].tap()
+        let link = app.buttons["paceLink"].firstMatch
+        for _ in 0..<6 where !(link.exists && link.isHittable) { app.swipeUp() }
+        link.tap()
+        XCTAssertTrue(app.navigationBars["Pace"].waitForExistence(timeout: 10))
+        let any = app.descendants(matching: .any)
+        XCTAssertTrue(any.matching(NSPredicate(format: "label CONTAINS 'Half marathon'")).firstMatch.waitForExistence(timeout: 15))
+        let shot = XCTAttachment(screenshot: app.screenshot()); shot.name = "pace"; shot.lifetime = .keepAlways; add(shot)
+    }
 }

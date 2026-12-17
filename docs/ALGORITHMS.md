@@ -83,7 +83,7 @@ The matcher rejects synthetic reverse traversals, shortcuts, long gaps, incomple
 
 **Time in zones.** Integrate valid heart-rate exposure (the same valid, timer-clipped intervals used for the heart-rate average) into non-overlapping zones. Time below zone 1 is recorded but carries no load. Coverage includes all valid positive heart-rate exposure, including below-zone time, divided by timer time (elapsed when no timer information exists). Exact lower bounds belong to the higher zone; values above the configured maximum stay in zone 5 and are flagged. Invalid/non-monotonic time suppresses load. If device timer totals indicate pauses but no timer-event locations exist, load remains unknown (`unlocated_timer_pauses`) instead of assigning those intervals arbitrarily.
 
-**Per-activity heart-rate load** (`hr_zone_load`, version 1.0.0). Sum of minutes in each zone multiplied by a zone weight. Confirmed configurable default: 1, 2, 3, 4, 5 for zones 1–5. Activities with heart-rate coverage below 50% produce no load and an `insufficient_hr_coverage` warning; they are never treated as zero.
+**Per-activity heart-rate load** (`hr_zone_load`, version 1.0.0). Sum of minutes in each zone multiplied by a zone weight. Confirmed configurable default: 1, 2, 3, 4, 5 for zones 1–5. (The owner's own library uses these times 0.58 since December 16, 2026, to match the scale of Strava's Relative Effort; see [VALIDATION.md](VALIDATION.md#heart-rate-load-against-strava--december-15-2026).) Activities with heart-rate coverage below 50% produce no load and an `insufficient_hr_coverage` warning; they are never treated as zero.
 
 **Optional power load** (rides with power). Implemented per activity as [power analysis](#power-analysis-power-method-100), never mixed into the heart-rate series. A power-based fitness/fatigue trend is not implemented.
 
@@ -143,9 +143,27 @@ Roadmap item 13. Independent, documented methods; the trademarked names used by 
 - **Maximum heart rate.** Entered by the owner. Garmin's automatic maximum follows sensor spikes and is not used.
 - **Automatic updates** (`--auto`) add later changes after each sync and never replace an existing or manually entered profile.
 
+## Pace zones and race predictions
+
+Pace method 1.0.0, roadmap item 15. `src/skrita/pace.py` is pure; `pace_store.py` persists and queries. Running and indoor running only.
+
+**What is stored.** One threshold-independent measurement per run (`activity_pace`): moving seconds per flat-equivalent speed, the fastest flat-equivalent effort at each best-effort distance, coverage and warnings. Zones, the threshold estimate and predictions are derived when read, so changing a threshold recalculates nothing.
+
+- **Flat-equivalent speed** is speed × Minetti cost ratio, on the same smoothed grades as [GAP](#moving-time-elevation-splits-gap-and-chart-streams-planned). Indoor runs, and outdoor runs without altitude, use plain pace; the latter carry `no_elevation_data`.
+- **Steep limit.** The Minetti ratio describes running. On steep ground people hike, and full credit turned a hike up a 25% grade into a fast mile. Efforts therefore get no credit beyond a cost ratio of 1.5 (about an 8% grade), and moving time above it is reported as steep climbing, outside the zones. The limit is a judgement: 1.3 moved the estimated threshold by about 4% on the owner's library.
+- **Efforts** count standing still as elapsed time. A timer pause, recording gap or stretch without a usable grade ends an effort.
+- **Threshold pace** is the pace that could be held for one hour. The owner can enter dated values. Without one for that day, Skrita estimates it: each effort from the 90 days before the run is converted to one hour with Riegel's formula, and the fastest result wins. The run itself does not count. An estimate can be turned off (`use_estimate`) and always says which run it came from.
+- **Zones.** Six, with configurable lower bounds at 0, 78, 88, 95, 101 and 111% of threshold *speed*. A speed exactly on a bound belongs to the faster zone. The bounds are a convention, not a measurement.
+- **Race predictions** (5 km, 10 km, half, marathon) use Riegel's formula, `T2 = T1 × (D2 / D1)^1.06`, on every effort from the last 90 days and keep the fastest time. Sources must last 3.5–230 minutes, the range Riegel fitted, and the target must be within 4.5 times the source distance; otherwise there is no prediction.
+- **Left out entirely:** runs with an excluded distance record, and runs with an effort faster than the world record (`implausible_pace`). The count is shown.
+
+**Read predictions as "recent runs support at least this".** They assume a flat road and an all-out source. Training runs are rarely all-out, which makes predictions slow; marathon predictions also assume endurance training that this method does not check, which can make them fast. Nothing is calibrated against the owner's race results.
+
+Not done: pace zones for other sports, cooling or altitude corrections, and a pace-based load.
+
 ## Not implemented
 
-Sport-specific HR profiles, pace zones, population comparisons and race predictions. Library-wide dated HRR zones, zone load and fitness/fatigue/form are implemented as described above. Canonical samples, laps, timer intervals, result provenance, and versioned jobs provide extension points for these features.
+Sport-specific HR profiles and population comparisons. Library-wide dated HRR zones, zone load and fitness/fatigue/form are implemented as described above. Canonical samples, laps, timer intervals, result provenance, and versioned jobs provide extension points for these features.
 
 
 ## Derived device-lap statistics (lap method 1.0.0)

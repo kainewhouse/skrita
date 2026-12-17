@@ -275,6 +275,10 @@ struct TrainingView: View {
                 NavigationLink { TrainingLogView() } label: {
                     Label("Training log and calendar", systemImage: "calendar")
                 }.accessibilityIdentifier("trainingLogLink")
+                if model.supportsPace {
+                    NavigationLink { PaceView() } label: { Label("Pace zones and race predictions", systemImage: "figure.run") }
+                        .accessibilityIdentifier("paceLink")
+                }
                 if model.supportsPower {
                     NavigationLink { PowerView() } label: { Label("Power curve and FTP", systemImage: "bolt") }
                         .accessibilityIdentifier("powerLink")

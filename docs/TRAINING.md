@@ -29,7 +29,9 @@ To change it, save a private JSON file under the ignored library/data directory.
 }
 ```
 
-Add a profile object for each known effective date with `effective_from` (`YYYY-MM-DD`), `resting_bpm`, and `maximum_bpm`. `threshold_bpm` is optional and stored for future methods; the current HRR method does not use it. Use the user's known settings, not estimated values invented by an agent. Dates must be unique, resting HR below maximum, and all numeric inputs finite. Profiles are library-wide in version 1; sport-specific heart-rate profiles and pace zones are not implemented.
+Add a profile object for each known effective date with `effective_from` (`YYYY-MM-DD`), `resting_bpm`, and `maximum_bpm`. `threshold_bpm` is optional and stored for future methods; the current HRR method does not use it. Use the user's known settings, not estimated values invented by an agent. Dates must be unique, resting HR below maximum, and all numeric inputs finite. Profiles are library-wide in version 1; sport-specific heart-rate profiles are not implemented.
+
+The zone weights set only the scale of load, fitness and fatigue. Multiplying all five by the same number multiplies every trend by it and changes no shape. The default 1–5 reads about 1.7 times higher than Strava's Relative Effort; `[0.58, 1.16, 1.74, 2.32, 2.9]` is close to its scale.
 
 ```sh
 .venv/bin/skrita --data-dir data/personal training-settings \
@@ -75,3 +77,14 @@ You can also enter a value yourself, from a test or a coach. Use the web **Power
 ```
 
 The number above is only an example. `--group running` sets running power separately. `power-settings` without options prints the current plan; `--file` replaces the whole plan. Changes apply immediately, with no reprocessing.
+
+## Threshold pace
+
+Optional. Threshold pace is roughly the pace you could race for one hour. Enter it in the web Pace tab, or:
+
+```sh
+.venv/bin/skrita --data-dir data/personal pace-settings --threshold 300 --from 2026-01-01
+.venv/bin/skrita --data-dir data/personal race-predictions
+```
+
+The value is in seconds per kilometre. Without one, Skrita estimates it from the previous 90 days of runs; see [ALGORITHMS.md](ALGORITHMS.md#pace-zones-and-race-predictions).

@@ -89,6 +89,8 @@ class Worker:
                 self.library.training.calculate_activity(job["payload"]["activity_id"])
             elif job["kind"] == "power":
                 self.library.power.calculate_activity(job["payload"]["activity_id"])
+            elif job["kind"] == "pace":
+                self.library.pace.calculate_activity(job["payload"]["activity_id"])
             elif job["kind"] == "thresholds":
                 self.library.physiology.read_import(job["payload"]["hash"])
             else:

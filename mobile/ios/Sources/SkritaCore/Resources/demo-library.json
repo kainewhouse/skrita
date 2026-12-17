@@ -776,7 +776,8 @@
       "home_cards",
       "training_log",
       "activity_photos",
-      "power_analysis"
+      "power_analysis",
+      "pace_analysis"
     ],
     "garmin_sync": true,
     "library_id": "synthetic-demo",

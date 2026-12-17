@@ -11,6 +11,7 @@ from skrita.backup import backup_library, restore_library, verify_backup
 from skrita.config import Settings
 from skrita.library import Library
 from skrita.metadata import SPORTS, MetadataPatch
+from skrita.pace import WINDOW_DAYS, PaceSettingsInput, ThresholdPace
 from skrita.power import FtpProfile, PowerSettingsInput
 from skrita.training import TrainingSettingsInput
 from skrita.worker import Worker
@@ -149,6 +150,21 @@ def parser() -> argparse.ArgumentParser:
     )
     automatic.add_argument("--no-auto", action="store_true", help="With --apply: stop doing so")
     physiology.add_argument("--no-process", action="store_true")
+    pace = commands.add_parser(
+        "pace-settings",
+        help="Inspect threshold pace settings, add one pace, or replace them (JSON)",
+    )
+    pace_input = pace.add_mutually_exclusive_group()
+    pace_input.add_argument("file", nargs="?", type=Path)
+    pace_input.add_argument(
+        "--threshold", type=float, help="Your one-hour race pace in seconds per km"
+    )
+    pace.add_argument("--from", dest="effective_from", type=date.fromisoformat)
+    predictions = commands.add_parser(
+        "race-predictions", help="Race times supported by recent runs, as JSON"
+    )
+    predictions.add_argument("--as-of", type=date.fromisoformat)
+    predictions.add_argument("--days", type=int, default=WINDOW_DAYS)
     curve = commands.add_parser("power-curve", help="Export the library power curve as JSON")
     curve.add_argument("--sport")
     curve.add_argument("--start", type=date.fromisoformat)
@@ -402,6 +418,20 @@ def execute(args) -> dict | None:
         return library.power.set_ftp(
             FtpProfile(effective_from=args.effective_from, group=args.group, ftp_w=args.ftp)
         )
+    elif args.command == "pace-settings":
+        if args.file is not None:
+            return library.pace.update_settings(
+                PaceSettingsInput.model_validate_json(args.file.read_text())
+            )
+        if args.threshold is None:
+            return library.pace.settings()
+        if args.effective_from is None:
+            raise ValueError("Pass --from YYYY-MM-DD, the day this pace took effect")
+        return library.pace.set_threshold(
+            ThresholdPace(effective_from=args.effective_from, threshold_s_per_km=args.threshold)
+        )
+    elif args.command == "race-predictions":
+        return library.pace.predictions(args.as_of, args.days)
     elif args.command == "physiology":
         if not args.apply:
             return library.physiology.suggestion(args.max_hr)

@@ -40,6 +40,26 @@ Findings:
 - Recorded distance across gaps longer than 30 s (smart recording) was previously dropped; it now counts toward totals but never joins best-effort windows. Activities flagged `partial_distance_coverage` fell from about half of the library to ten.
 - Remaining timer differences are mostly alpine skiing, where Garmin's timer events do not reconstruct the device's run-based timer total, plus 2–11 s differences in a few files.
 
+## Garmin summary comparison — December 16, 2026
+
+`skrita garmin compare` on the whole live library: 2,026 activities with a Garmin summary.
+
+| Metric | Within tolerance |
+| --- | --- |
+| Distance (max(1 m, 1%)) | 98.3% |
+| Elapsed (2 s) | 97.3% |
+| Timer (2 s) | 97.4% |
+| Moving time (different methods) | 86.2%; median absolute difference 68 s |
+
+- **Two activities were about 18 hours too long.** In both, the watch clock jumped forward by 65,535 s (2^16 − 1) during recording while the session's own totals did not. Parser 1.2.0 removes such a jump only when the file's totals disprove it ([ALGORITHMS.md](ALGORITHMS.md)). Elapsed and timer then equal the device totals. No other file in the library is affected.
+- **Alpine skiing.** Timers now match. Garmin's elapsed time leaves out lift rides in nearly all resort-skiing files; Skrita keeps wall-clock time.
+- **Multisport.** Garmin's summary covers the whole event and Skrita stores each leg, so those differ by design.
+- **Sync latency.** A routinely synced run was stored 4.8 minutes after it ended.
+
+## Pace zones and predictions — December 16, 2026
+
+702 real runs measured, with no crash. Left out: 4 without distance, 2 with invalid timestamps, 9 with impossible speeds. Garmin's data holds no threshold pace or race prediction, so there is no reference to compare with. Before the steep limit, flat-equivalent speed was a median 9% and, at the 90th percentile, 57% faster than Garmin's grade-adjusted speed, almost entirely on steep hikes; this is why the limit exists. Predictions have not been checked against a race.
+
 ## Synthetic performance sample
 
 Command: `.venv/bin/python scripts/benchmark.py`
@@ -159,3 +179,4 @@ The owner's existing Strava bulk export (through October 18, 2026) was matched t
 - Skrita's total is 1.72 times Strava's (yearly range 1.5–2.0). The default zone weights 1–5 are arbitrary units, so the difference is mainly scale.
 - Smoothing both daily series with the same 42-/7-day averages gives correlations of 0.92 (fitness) and 0.93 (fatigue). This models Strava's scores from its exported efforts. It was not compared with the numbers on Strava's Fitness page.
 - Against power-based load on 104 rides with a watch FTP, rank correlation is 0.88. The ratio varies from 1.2 to 3.0 by year, because it depends on the accuracy of the FTP.
+- December 16: with the owner's go-ahead, the live zone weights were multiplied by 0.58 (1 / 1.72), putting loads on about the same scale. Correlations are unaffected.

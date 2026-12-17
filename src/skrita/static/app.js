@@ -63,7 +63,7 @@ function renderActivities(activities) { state.listed = activities; $("#activity-
 function sportOptions(sports) { const select=$("#sport"), current=select.value, names=[...new Set([...sports.map(s=>s.sport), ...(current ? [current] : [])])]; select.replaceChildren(el("option","All sports"),...names.map(name=>{const count=sports.find(s=>s.sport===name)?.count; const option=el("option",count==null ? name : `${name} (${count})`); option.value=name; return option;})); select.firstChild.value=""; select.value=current; }
 // Servers with activity_search use keyset pages ("Load more"); older servers keep offset pages.
 async function loadActivities(append = false) {
-  if (state.search == null) { const features = (await api("/api/capabilities").catch(() => ({features: []}))).features || []; state.search = features.includes("activity_search"); $("#power-tab").hidden = !features.includes("power_analysis"); }
+  if (state.search == null) { const features = (await api("/api/capabilities").catch(() => ({features: []}))).features || []; state.search = features.includes("activity_search"); $("#power-tab").hidden = !features.includes("power_analysis"); $("#pace-tab").hidden = !features.includes("pace_analysis"); }
   const request = ++state.listRequest, sport = $("#sport").value, q = $("#keyword").value.trim();
   if (!state.search) { const activities = await api(`/api/activities?limit=${state.limit}&offset=${state.offset}&sport=${encodeURIComponent(sport)}`); if (request !== state.listRequest) return; renderActivities(q ? activities.filter(a => q.toLowerCase().split(/\s+/).every(t => a.name.toLowerCase().includes(t))) : activities); $("#previous").disabled = state.offset === 0; $("#next").disabled = activities.length < state.limit; $("#page-label").textContent = `Page ${state.offset/state.limit+1}${q ? " (keyword filters this page only)" : ""}`; return; }
   const params = new URLSearchParams({limit: String(state.limit)}); if (q) params.set("q", q); if (sport) params.set("sport", sport); if (append && state.cursor) params.set("cursor", state.cursor);
@@ -172,6 +172,7 @@ function renderDetail() {
     if (charts) { const chart=chartSection(charts,track); if (chart) detail.append(chart); }
     if (activity.laps?.length) detail.append(lapSection(activity.laps,lapStats,features.includes("activity_lap_stats")));
     if (features.includes("hr_zone_load")) detail.append(trainingSection(training));
+    if (features.includes("pace_analysis")) { const section=paceSection(state.detail.pace); if (section) detail.append(section); }
     if (features.includes("power_analysis")) { const section=powerSection(power); if (section) detail.append(section); }
     if (context) detail.append(contextSection(context)); else if (features.includes("activity_context")) { const section=detailSection("Routes and efforts");section.append(el("p","Context is temporarily unavailable.","muted"));detail.append(section); }
     if (activity.analysis?.warnings?.length) detail.append(el("p",`Quality notes: ${activity.analysis.warnings.join(", ")}`,"muted"));
@@ -184,9 +185,9 @@ async function openActivity(id) {
   try {
     const [activity,stream,caps]=await Promise.all([api(`/api/activities/${encoded}`),api(`/api/activities/${encoded}/stream?limit=10000`),api("/api/capabilities").catch(()=>({features:[]}))]);
     if (request!==state.detailRequest) return;
-    const features=caps.features || [], [charts,training,context,lapStats,power]=await Promise.all([optional("activity_charts",`/api/activities/${encoded}/charts?axis=distance&max_points=2000`,features),optional("hr_zone_load",`/api/activities/${encoded}/training`,features),optional("activity_context",`/api/activities/${encoded}/context?limit=50`,features),optional("activity_lap_stats",`/api/activities/${encoded}/lap-stats`,features),optional("power_analysis",`/api/activities/${encoded}/power`,features)]);
+    const features=caps.features || [], [charts,training,context,lapStats,power,pace]=await Promise.all([optional("activity_charts",`/api/activities/${encoded}/charts?axis=distance&max_points=2000`,features),optional("hr_zone_load",`/api/activities/${encoded}/training`,features),optional("activity_context",`/api/activities/${encoded}/context?limit=50`,features),optional("activity_lap_stats",`/api/activities/${encoded}/lap-stats`,features),optional("power_analysis",`/api/activities/${encoded}/power`,features),optional("pace_analysis",`/api/activities/${encoded}/pace`,features)]);
     if (request!==state.detailRequest) return;
-    state.detail={id,activity,stream,charts,training,context,lapStats,power,features,photos:features.includes("activity_photos") ? photoSection(id,request) : null,form:segmentForm(activity)}; state.chartAt=null;
+    state.detail={id,activity,stream,charts,training,context,lapStats,power,pace,features,photos:features.includes("activity_photos") ? photoSection(id,request) : null,form:segmentForm(activity)}; state.chartAt=null;
     renderDetail(); detail.scrollIntoView({behavior:"smooth",block:"start"});
   } catch(error) { if (request===state.detailRequest) { detail.replaceChildren(el("p","Activity could not be loaded.","error")); throw error; } }
 }
@@ -196,6 +197,36 @@ $("#files").addEventListener("change",safe(async event=>{const files=[...event.t
 $("#rebuild").addEventListener("click",safe(async()=>{const result=await api("/api/rebuild",{method:"POST"});notice(`${result.queued} activities queued for recalculation.`);await refresh();}));
 safe(refresh)();setInterval(safe(async()=>{const status=await api("/api/status");if(JSON.stringify(status.jobs)!==state.signature)await refresh();}),5000);
 
+// Pace analysis (docs/ALGORITHMS.md § Pace zones and race predictions). The server owns every calculation.
+const PACE_WARNINGS = {missing_threshold_pace: "No threshold pace yet: no steady run of about 15 minutes or more in the 90 days before this one.", no_elevation_data: "This run has no altitude, so hills are not adjusted for.", partial_pace_coverage: "Part of this run has no usable pace.", implausible_pace: "This recording contains impossible speeds and is left out of predictions.", invalid_time: "This recording's timestamps are out of order, so pace zones are not calculated.", no_distance_data: "This run has no usable distance."};
+function raceClock(s) { s=Math.round(s); const h=Math.floor(s/3600), m=Math.floor(s%3600/60), rest=String(s%60).padStart(2,"0"); return h ? `${h}:${String(m).padStart(2,"0")}:${rest}` : `${m}:${rest}`; }
+function paceRange(z) { return z.slowest_s_per_km==null ? `Slower than ${pace(z.fastest_s_per_km)}` : z.fastest_s_per_km==null ? `Faster than ${pace(z.slowest_s_per_km)}` : `${pace(z.slowest_s_per_km)} to ${pace(z.fastest_s_per_km)}`; }
+function thresholdText(t) { return t.method==="estimated" ? `Threshold pace ${pace(t.threshold_s_per_km)}, estimated from ${targetName(t.source.distance_m)} on ${t.source.date}.` : `Threshold pace ${pace(t.threshold_s_per_km)}, set from ${t.effective_from}.`; }
+function paceSection(result) {
+  if (!result || result.state==="not_applicable") return null;
+  const section=detailSection("Pace zones"), r=result.result;
+  if (!r) { section.append(el("p",result.state==="failed" ? "Pace analysis failed for this run." : "Pace analysis is pending.","muted")); return section; }
+  const total=r.zones.reduce((sum,z)=>sum+z.seconds,0)+r.steep_s, share=s=>`${number(s/total*100,0)}%`;
+  if (r.zones.length && total) section.append(table(["Zone","Pace, adjusted for hills","Time","Share"],[...r.zones.map(z=>[`Zone ${z.zone}`,paceRange(z),duration(z.seconds),share(z.seconds)]),...(r.steep_s ? [["Steep climbing","Steeper than about 8%",duration(r.steep_s),share(r.steep_s)]] : [])]));
+  if (r.threshold) section.append(el("p",thresholdText(r.threshold),"muted"));
+  for (const warning of r.warnings) section.append(el("p",PACE_WARNINGS[warning] || warning.replaceAll("_"," "),"muted"));
+  return section;
+}
+async function loadPace() {
+  const data=await api(`/api/pace/predictions?${new URLSearchParams({tz:Intl.DateTimeFormat().resolvedOptions().timeZone})}`), panel=$("#pace-predictions");
+  panel.replaceChildren(el("h3","Race predictions"),el("p",`Flat-road times supported by your last ${data.days} days (${data.activity_count} runs). Training runs are rarely all-out, so you may be faster over short distances. A marathon also needs long-run endurance, which this does not measure.`,"muted"),table(["Race","Time","Pace","Based on"],data.predictions.map(p=>[targetName(p.distance_m),p.seconds==null ? "Not enough runs" : raceClock(p.seconds),pace(p.pace_s_per_km),p.source ? link(`${targetName(p.source.distance_m)} in ${raceClock(p.source.seconds)}, ${p.source.date}`,()=>openActivity(p.source.activity_id)) : "—"])));
+  if (data.excluded_activity_count) panel.append(el("p",`${data.excluded_activity_count} runs are left out because they were excluded or contain impossible speeds.`,"muted"));
+  if (data.pending_activity_count) panel.append(el("p",`${data.pending_activity_count} runs still need processing.`,"muted"));
+  $("#pace-zones").replaceChildren(...(data.zones.length ? [table(["Zone","Pace, adjusted for hills"],data.zones.map(z=>[`Zone ${z.zone}`,paceRange(z)])),el("p",thresholdText(data.threshold),"muted")] : [el("p","No threshold pace yet.","muted")]));
+  $("#pace-form-unit").textContent=unitSystem()==="metric" ? "km" : "mile";
+}
+$("#pace-tab").addEventListener("click",safe(loadPace));
+$("#pace-form").addEventListener("submit",safe(async event=>{
+  event.preventDefault(); const form=event.target, [minutes,seconds]=form.elements.pace.value.split(":").map(Number), from=form.elements.from.value, current=await api("/api/pace/settings");
+  const entry={effective_from:from,threshold_s_per_km:(minutes*60+seconds)*(unitSystem()==="metric" ? 1 : 1000/M_PER_MILE)};
+  await api("/api/pace/settings",{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify({expected_revision:current.revision,plan:{...current.plan,thresholds:[...current.plan.thresholds.filter(t=>t.effective_from!==from),entry]}})});
+  form.reset(); notice("Threshold pace saved."); await loadPace();
+}));
 // Power analysis (docs/ALGORITHMS.md § Power analysis). The server owns every calculation.
 const POWER_WARNINGS = {missing_ftp_profile: "Add an FTP in the Power tab to see intensity, load and zones.", no_power_zones_for_sport: "Power zones are available for cycling and running only.", partial_power_coverage: "Part of this recording has no usable power. Missing power is not counted as zero.", insufficient_power_coverage: "Too little usable power to calculate load.", unlocated_timer_pauses: "Pauses could not be located, so load is not calculated.", short_weighted_power: "Weighted power is less meaningful under 20 minutes.", implausible_power: "An implausibly high reading was found. This recording is left out of the library power curve."};
 function shortDuration(s) { return s < 60 ? `${s} s` : s < 3600 ? `${number(s/60)} min` : `${number(s/3600)} h`; }
@@ -417,4 +448,5 @@ unitsSelect.addEventListener("change", () => {
   if (state.library) renderLibrary();
   if (state.listed) renderActivities(state.listed);
   if (state.detail && !$("#activity-detail").hidden) renderDetail();
+  if (!$("#pace").hidden) safe(loadPace)();
 });

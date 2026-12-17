@@ -62,6 +62,22 @@ def lap_recording():
     return bytes(encoder.close())
 
 
+def steady_run() -> bytes:
+    """A fictional flat 6 km run at 3 m/s: long enough to support short predictions."""
+    start = datetime(2026, 1, 20, 12, tzinfo=UTC)
+    points = "".join(
+        f"<Trackpoint><Time>{(start + timedelta(seconds=s)).isoformat()}</Time>"
+        f"<AltitudeMeters>100</AltitudeMeters><DistanceMeters>{s * 3}</DistanceMeters></Trackpoint>"
+        for s in range(0, 2001, 5)
+    )
+    return (
+        '<TrainingCenterDatabase xmlns="http://www.garmin.com/xmlschemas/'
+        'TrainingCenterDatabase/v2"><Activities><Activity Sport="Running"><Id>steady</Id>'
+        f'<Lap StartTime="{start.isoformat()}"><Track>{points}</Track></Lap>'
+        "</Activity></Activities></TrainingCenterDatabase>"
+    ).encode()
+
+
 def synthetic_jpeg(width: int, height: int) -> bytes:
     """Structurally valid, metadata-free synthetic JPEG bytes (contract shape only)."""
 
@@ -138,6 +154,14 @@ def main():
                 a["id"] for a in app.state.library.list_activities() if a["id"] not in details
             )
             lap_contract = client.get(f"/api/activities/{lap_id}/lap-stats").json()
+            app.state.library.submit(steady_run(), "fictional-steady-run.tcx")
+            Worker(app.state.library).drain()
+            predictions = client.get("/api/pace/predictions?as_of=2026-01-31").json()
+            run_id = predictions["predictions"][0]["source"]["activity_id"]
+            pace_contract = {
+                "predictions": predictions,
+                "activity": client.get(f"/api/activities/{run_id}/pace").json(),
+            }
             photo_contract = photos_contract(client, wire["activities"][0]["id"])
         wire["capabilities"]["library_id"] = "synthetic-demo"
         segment_id = "8d7348de-23f6-5689-a5a1-300b87be7178"
@@ -183,6 +207,9 @@ def main():
         )
         lap_path.with_name("power-contract.json").write_text(
             json.dumps(power_contract, indent=2, sort_keys=True) + "\n"
+        )
+        lap_path.with_name("pace-contract.json").write_text(
+            json.dumps(pace_contract, indent=2, sort_keys=True) + "\n"
         )
         lap_path.with_name("photos-contract.json").write_text(
             json.dumps(photo_contract, indent=2, sort_keys=True) + "\n"
