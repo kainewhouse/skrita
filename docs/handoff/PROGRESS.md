@@ -314,3 +314,9 @@ Use docs/ROADMAP.md for priority. Real-history import/accuracy, Garmin live sync
 - **Verification.** Python 276 passed, Swift core 32 passed, full simulator suite 8 of 8 passed on the final app code; Ruff clean.
 - **Next.** Owner testing and merge, then `skrita physiology --apply --auto` on the live library; review the archived data and choose screens; roadmap 15 (pace zones). Human labels are still needed for roadmap 12.
 - The live library was only read, the service was not restarted, and nothing was pushed. Test servers, simulators and the library copy are gone.
+
+### Checkpoint — Garmin edit/deletion reconciliation (roadmap 16)
+
+- Migration 014 adds `provider_changes` and `sync_state.last_change_listing`. `src/skrita/garmin_changes.py` holds the comparison rules and the store; `sync.py` calls it. Skrita only reports `deleted`, `sport` and `edited` differences; the owner accepts or ignores each (web Settings, `skrita garmin changes`, `/api/garmin/changes`). Contract and safety limits: docs/GARMIN.md.
+- A complete read of Garmin's list runs weekly (and with `garmin sync --full`), two seconds between pages, list pages only. Failures never fail the activity sync.
+- Not yet seen on the live library: the first weekly report. The service must be restarted to pick up the code and migration.

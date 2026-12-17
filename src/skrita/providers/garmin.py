@@ -189,6 +189,33 @@ class GarminProvider:
             raise RuntimeError("Unexpected Garmin activity list response")
         return body
 
+    def list_all(
+        self,
+        on_item: Callable[[dict], None],
+        pause_s: float = 2.0,
+        sleep: Callable[[float], None] = time.sleep,
+        interrupted: Callable[[], bool] = lambda: False,
+    ) -> bool:
+        """Walk the whole activity list, newest first, pausing between pages.
+
+        Returns True only if every page was read: a failure raises, a stop request
+        returns False, and so does a list too long for Garmin's offset limit.
+        Only list pages are requested.
+        """
+        start = 0
+        while start < MAX_OFFSET:
+            if start:
+                sleep(pause_s)
+            if interrupted():
+                return False
+            items = self.list_page(start)
+            for item in items:
+                on_item(item)
+            if len(items) < PAGE_SIZE:
+                return True
+            start += PAGE_SIZE
+        return False
+
     def raw(self, path: str, **params) -> tuple[int, bytes | None]:
         """One unmodified answer as (status, body); a data set may be refused or absent.
 
