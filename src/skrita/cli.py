@@ -68,7 +68,19 @@ def parser() -> argparse.ArgumentParser:
             "compare",
             "archive",
             "data",
+            "changes",
         ],
+    )
+    garmin.add_argument(
+        "--accept", metavar="ID", help="With changes: accept this Garmin activity ID"
+    )
+    garmin.add_argument(
+        "--ignore", metavar="ID", help="With changes: ignore this Garmin activity ID"
+    )
+    garmin.add_argument(
+        "--kind",
+        choices=["deleted", "sport", "edited"],
+        help="With changes --accept/--ignore: which change",
     )
     garmin.add_argument(
         "--limit", type=int, default=30, help="With archive: most requests to make now"
@@ -256,7 +268,7 @@ def execute(args) -> dict | None:
             "failed_jobs_in_library": processing_failed,
         }
     if args.command == "garmin":
-        from skrita.sync import GarminSync
+        from skrita.sync import GarminSync, _safe_error
 
         sync = GarminSync(library)
         if args.action == "connect":
@@ -271,6 +283,15 @@ def execute(args) -> dict | None:
             from skrita.validation import compare_garmin
 
             return compare_garmin(library)
+        if args.action == "changes":
+            if args.accept and args.ignore:
+                raise ValueError("Use either --accept or --ignore")
+            chosen = args.accept or args.ignore
+            if not chosen:
+                return {"open_changes": sync.changes.open_changes()}
+            if not args.kind:
+                raise ValueError("Say which change with --kind deleted, sport or edited")
+            return sync.changes.resolve(chosen, args.kind, "accept" if args.accept else "ignore")
         if args.action == "data":
             if args.dataset is None:
                 return sync.archive.status()
@@ -280,6 +301,11 @@ def execute(args) -> dict | None:
                 raise ValueError("Garmin sync is not connected for this library")
             return sync.sync_archive(args.limit)
         result = sync.run(full=args.full, retry_failed=args.retry_failed)
+        if args.full:
+            try:
+                result["changes"] = sync.check_changes()
+            except Exception as exc:  # a report only; the activity sync already succeeded
+                result["changes"] = {"error": _safe_error(exc)}
         if not args.no_process:
             result["jobs_processed"] = worker.drain()
         return result

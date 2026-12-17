@@ -777,7 +777,8 @@
       "training_log",
       "activity_photos",
       "power_analysis",
-      "pace_analysis"
+      "pace_analysis",
+      "garmin_changes"
     ],
     "garmin_sync": true,
     "library_id": "synthetic-demo",
@@ -915,6 +916,7 @@
   "status": {
     "activities": 3,
     "garmin": {
+      "open_changes": 0,
       "state": "not_connected"
     },
     "jobs": {

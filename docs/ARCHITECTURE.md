@@ -203,7 +203,7 @@ The log returns month totals and full overlapping weeks/days with bounded activi
 
 ## Garmin physiology and data archive
 
-Migration 012 adds `device_thresholds` (FTP and heart-rate settings read from each FIT original by a `thresholds` job), `daily_resting_hr` and `physiology_state`. Migration 013 adds `garmin_data`, the unmodified archive of every other Garmin response. Contracts: [GARMIN.md § Data archive](GARMIN.md#data-archive); profile rules: [ALGORITHMS § Profiles from Garmin](ALGORITHMS.md#profiles-from-garmin). Both hold private health data and stay inside the library and its backups. A failure in either never fails the activity sync.
+Migration 012 adds `device_thresholds` (FTP and heart-rate settings read from each FIT original by a `thresholds` job), `daily_resting_hr` and `physiology_state`. Migration 013 adds `garmin_data`, the unmodified archive of every other Garmin response. Contracts: [GARMIN.md § Data archive](GARMIN.md#data-archive); profile rules: [ALGORITHMS § Profiles from Garmin](ALGORITHMS.md#profiles-from-garmin). Both hold private health data and stay inside the library and its backups. A failure in either never fails the activity sync. Migration 014 adds `provider_changes` (differences between Garmin and the library, reported for the owner to accept or ignore) and `sync_state.last_change_listing`; see [GARMIN.md § Edits and deletions](GARMIN.md#edits-and-deletions-in-garmin).
 
 ## Power analysis
 

@@ -2,6 +2,7 @@ import json
 import secrets
 from datetime import date
 from importlib.resources import files
+from typing import Literal
 from urllib.parse import urlsplit
 from zoneinfo import ZoneInfoNotFoundError
 
@@ -17,6 +18,7 @@ from skrita.activity_preview import activity_preview
 from skrita.activity_search import MAX_QUERY_LENGTH, SearchFilters
 from skrita.activity_stats import chart_stream
 from skrita.config import Settings
+from skrita.garmin_changes import KINDS, ChangeStore
 from skrita.home import RANGES, HomeService
 from skrita.jobs import Queue
 from skrita.lap_stats import lap_stats
@@ -41,6 +43,10 @@ class ExclusionInput(BaseModel):
     excluded: bool
 
 
+class ChangeDecision(BaseModel):
+    action: Literal["accept", "ignore"]
+
+
 class PhotoOrderInput(BaseModel):
     photo_ids: list[str] = Field(max_length=200)
 
@@ -63,6 +69,7 @@ def create_app(settings: Settings | None = None, garmin_sync=None) -> FastAPI:
         description="Private activity pipeline. Run a separate worker to process imports.",
     )
     app.state.library = library
+    changes = ChangeStore(library)
     app.add_middleware(TrustedHostMiddleware, allowed_hosts=list(library.settings.allowed_hosts))
 
     @app.middleware("http")
@@ -146,7 +153,7 @@ def create_app(settings: Settings | None = None, garmin_sync=None) -> FastAPI:
     def garmin_state(sync: list[dict]) -> dict:
         row = next((r for r in sync if r["provider"] == "garmin"), None)
         if not row or not row.get("enabled"):
-            return {"state": "not_connected"}
+            return {"state": "not_connected", "open_changes": changes.open_count()}
         expires = row.get("key_expires_on")
         days_left = (date.fromisoformat(expires) - date.today()).days if expires else None
         return {
@@ -157,6 +164,7 @@ def create_app(settings: Settings | None = None, garmin_sync=None) -> FastAPI:
             "last_attempt": row.get("last_attempt"),
             "last_success": row.get("last_success"),
             "last_error": row.get("last_error"),
+            "open_changes": changes.open_count(),
         }
 
     @app.get("/api/capabilities")
@@ -189,6 +197,7 @@ def create_app(settings: Settings | None = None, garmin_sync=None) -> FastAPI:
                 "activity_photos",
                 "power_analysis",
                 "pace_analysis",
+                "garmin_changes",
                 *(["garmin_sync_now"] if garmin_sync is not None else []),
             ],
             "supported_formats": ["fit", "gpx", "tcx"],
@@ -674,6 +683,16 @@ def create_app(settings: Settings | None = None, garmin_sync=None) -> FastAPI:
             raise HTTPException(409, "Garmin is not connected for this library")
         garmin_sync.request()
         return {"requested": True}
+
+    @app.get("/api/garmin/changes")
+    def garmin_changes():
+        return changes.open_changes()
+
+    @app.post("/api/garmin/changes/{external_id}/{kind}")
+    def garmin_change_decision(external_id: str, kind: str, body: ChangeDecision):
+        if kind not in KINDS:
+            raise HTTPException(422, "Unknown kind of change")
+        return changes.resolve(external_id, kind, body.action)
 
     @app.post("/api/rebuild", status_code=202)
     def rebuild():

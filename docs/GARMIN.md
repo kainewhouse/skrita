@@ -32,7 +32,7 @@ Skrita imports activities automatically from Garmin Connect through Garmin's **P
    .venv/bin/skrita --data-dir data/personal garmin key-expiry --expires-on 2027-12-08
    ```
 
-Other commands: `garmin sync [--full] [--retry-failed] [--no-process]` runs one pass now, `garmin status` shows the last check, errors, key expiry and counts, `garmin compare` compares Skrita's results with Garmin's summaries, `garmin disconnect` stops polling. `serve --no-garmin` and `worker --no-garmin` disable polling for one run.
+Other commands: `garmin sync [--full] [--retry-failed] [--no-process]` runs one pass now, `garmin status` shows the last check, errors, key expiry and counts, `garmin compare` compares Skrita's results with Garmin's summaries, `garmin changes` lists differences found in Garmin (see Edits and deletions), `garmin disconnect` stops polling. `serve --no-garmin` and `worker --no-garmin` disable polling for one run.
 
 When the key expires or is deleted, status shows "Garmin key rejected or expired; create a new key" and polling backs off for six hours. Repeat steps 1–2 (the `-U` flag replaces the stored key).
 
@@ -43,7 +43,30 @@ When the key expires or is deleted, status shows "Garmin key rejected or expired
 - **Download.** Each original file is stored unchanged and processed like any other import. Recent activities are FIT; old uploads (for example 2014) arrive as TCX or GPX.
 - **Failures.** Rejected keys, rate limits, and network errors stop the pass without advancing the checkpoint; the next pass resumes. A single activity that cannot be downloaded is recorded in `provider_failures` and retried on later passes, up to three attempts, then skipped until `garmin sync --retry-failed`.
 - **Garmin summaries.** Every listed activity's Garmin summary is stored in `provider_summaries` as a validation reference (`garmin compare`).
-- **Edits and deletions in Garmin** are not reconciled. Already-imported activities are never re-downloaded, and a Garmin deletion never removes the local original.
+- **Edits and deletions in Garmin** are reported, never applied by themselves. See the next section. Already-imported activities are never re-downloaded, and a Garmin deletion never removes the local original.
+
+## Edits and deletions in Garmin
+
+Skrita compares Garmin's list with the library and shows differences for the owner to accept or ignore. It never changes an activity on its own. Names are not compared.
+
+| Kind | When it is reported | Accept does |
+| --- | --- | --- |
+| `deleted` | An imported activity is missing from a complete read of Garmin's list. | Moves the activity to the deleted list (reversible). The original file is kept. |
+| `sport` | Garmin's activity type is clearly a different sport than Skrita's current sport. | Sets Skrita's sport to Garmin's, where Skrita has a matching sport. |
+| `edited` | Garmin's start time, distance (more than 10 m or 0.5%) or duration (more than 5 s or 0.5%) changed after import. | Nothing. It only clears the report. |
+
+- **Where it runs.** Every 15-minute check already reads the newest page of the list, so `sport` and `edited` are checked there. A complete read of the whole list runs once every 7 days and with `garmin sync --full`. It runs after new activities are imported, waits two seconds between pages, requests list pages only (no downloads), and stops if "Sync now" is pressed.
+- **Failures.** A rate limit or error during the complete read is logged and retried after two hours or the `Retry-After` time. It never fails the activity sync. A deletion is judged only after every page was read.
+- **Safety check.** Deletions are not reported if the list is empty, or if more than five imported activities (or 5%, whichever is larger) are missing at once. That looks like a Garmin problem, not a real clean-up, and a warning is logged.
+- **Sport families.** Only clearly different families are reported: running, cycling, alpine skiing and snowboarding, cross-country skiing, walking and hiking (one family), swimming, rowing, snowshoeing and motorcycling. Variants inside a family agree (for example trail running with running, mountain biking with cycling, backcountry skiing with alpine skiing). Unknown or mixed types (`other`, `multi_sport`, `transition`, training) are never reported. Motorcycling is reported but Skrita has no such sport, so there is nothing to accept; keep it or change the sport by hand.
+- **Open and closed.** A report closes itself when it is no longer true (the activity is listed again, the sports agree, an edit is reverted). An ignored report stays closed unless the difference changes. For an edit, "before" stays the value at import, so several edits show as one report.
+- **Where to look.** Settings, Garmin Connect card, `skrita garmin changes`, `GET /api/garmin/changes`. The Garmin status has an `open_changes` count.
+
+```sh
+.venv/bin/skrita --data-dir data/personal garmin changes
+.venv/bin/skrita --data-dir data/personal garmin changes --accept 123456 --kind deleted
+.venv/bin/skrita --data-dir data/personal garmin changes --ignore 123456 --kind sport
+```
 
 ## Data archive
 
@@ -82,10 +105,8 @@ Public references: [Garmin program overview](https://developer.garmin.com/gc-dev
 
 ## Open items
 
-- Measure end-to-end latency for a newly recorded activity (watch sync to Skrita) and confirm Gate 1 in [SPEC.md](handoff/SPEC.md#gate-1--prove-the-inputs).
-- Compare Garmin's list summaries with Skrita's results (roadmap item 3). Garmin's summaries are a ready-made reference.
 - Check whether personal-key FIT files include fields Garmin strips from partner files (for example VO2 max, recovery time).
-- Reconcile activities edited or deleted in Garmin after import.
+- Watch the first weekly complete read on the live library and confirm the reports match what was changed in Garmin. A mass deletion in Garmin above the safety limit is not reported, and there is no override yet.
 
 ## Fallbacks
 

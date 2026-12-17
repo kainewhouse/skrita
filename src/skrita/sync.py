@@ -15,6 +15,7 @@ from datetime import UTC, date, datetime
 import httpx
 
 from skrita.garmin_archive import GarminArchive
+from skrita.garmin_changes import ChangeStore
 from skrita.jobs import now_iso
 from skrita.library import Library
 from skrita.providers.garmin import (
@@ -36,6 +37,10 @@ RESTING_REFRESH_S = 3 * 3600
 ARCHIVE_BATCH = 30
 ARCHIVE_PAUSE_S = 2.0
 ARCHIVE_BACKOFF_S = 2 * 3600
+# A complete read of Garmin's activity list finds activities deleted in Garmin.
+CHANGES_INTERVAL_S = 7 * 24 * 3600
+CHANGES_PAUSE_S = 2.0
+CHANGES_BACKOFF_S = 2 * 3600
 RESTING_OVERLAP_DAYS = 7  # late watch syncs revise recent days
 EXPIRY_WARNING_DAYS = 14
 _OWN_ERRORS = (GarminAuthError, GarminNotConfigured, GarminRetryableError, ValueError)
@@ -57,6 +62,8 @@ class GarminSync:
         download_pause_s: float = 0.25,
         clock: Callable[[], float] = time.time,
         archive_pause_s: float = ARCHIVE_PAUSE_S,
+        changes_pause_s: float = CHANGES_PAUSE_S,
+        sleep: Callable[[float], None] = time.sleep,
     ):
         self.library = library
         self.tokens = PersonalTokenClient(key, client)
@@ -70,6 +77,10 @@ class GarminSync:
         self._next_archive = 0.0
         self.archive_pause_s = archive_pause_s
         self.archive = GarminArchive(library)
+        self.changes = ChangeStore(library)
+        self.changes_pause_s = changes_pause_s
+        self._sleep = sleep
+        self._next_changes = 0.0
         self._wake = threading.Event()
 
     def request(self) -> None:
@@ -122,7 +133,15 @@ class GarminSync:
             )
 
     def _store_summary(self, external_id: str, item: dict):
-        """Keep Garmin's own summary as a reference for validating Skrita's results."""
+        """Keep Garmin's own summary as a reference for validating Skrita's results.
+
+        First notes edits and sport changes against the previous summary. That is
+        only a report, so a problem there must never stop the sync.
+        """
+        try:
+            self.changes.observe(external_id, item)
+        except Exception as exc:
+            log.warning("Garmin changes not checked (%s)", _safe_error(exc))
         with self.library.db.transaction() as c:
             c.execute(
                 """INSERT INTO provider_summaries VALUES (?,?,?,?,?)
@@ -245,6 +264,60 @@ class GarminSync:
             self._next_resting = self.clock() + self.interval_s
             return None
 
+    def check_changes(self) -> dict:
+        """Read Garmin's whole activity list once and report what differs from the library.
+
+        Deleted activities are judged only after every page was read. Raises on a
+        rate limit or error; callers decide how to back off.
+        """
+        provider = GarminProvider(self.tokens, self._known, ACCOUNT, self.client)
+        listed: set[str] = set()
+
+        def note(item: dict):
+            if "activityId" in item:
+                external_id = str(item["activityId"])
+                listed.add(external_id)
+                if not (item.get("manualActivity") or item.get("isManualActivity")):
+                    self._store_summary(external_id, item)
+
+        complete = provider.list_all(
+            note, self.changes_pause_s, self._sleep, interrupted=lambda: self._requested
+        )
+        result = {"listed": len(listed), "complete": complete, "deleted": None}
+        if not complete:
+            return result
+        result["deleted"] = self.changes.evaluate_deleted(listed)
+        if listed:  # an empty list says nothing; try again soon
+            with self.library.db.transaction() as c:
+                c.execute(
+                    "UPDATE sync_state SET last_change_listing=? WHERE provider=? AND account=?",
+                    (datetime.fromtimestamp(self.clock(), UTC).isoformat(), PROVIDER, ACCOUNT),
+                )
+        return result
+
+    def _changes_due(self) -> bool:
+        if self.clock() < self._next_changes:
+            return False
+        state = self._state()
+        last = state["last_change_listing"] if state else None
+        return not last or self.clock() - datetime.fromisoformat(last).timestamp() >= (
+            CHANGES_INTERVAL_S
+        )
+
+    def _maybe_check_changes(self):
+        """Weekly, after new activities are imported. A failure never fails the sync."""
+        try:
+            if not self._changes_due():
+                return
+            self._next_changes = self.clock() + CHANGES_BACKOFF_S  # until it succeeds
+            result = self.check_changes()
+            if result["complete"] and result["listed"]:
+                self._next_changes = 0.0
+        except GarminRetryableError as exc:
+            self._next_changes = self.clock() + max(exc.retry_after_seconds, CHANGES_BACKOFF_S)
+        except Exception as exc:
+            log.warning("Garmin changes not checked (%s)", _safe_error(exc))
+
     def sync_archive(self, limit: int = ARCHIVE_BATCH) -> dict:
         """Store one batch of everything else Garmin reports (see garmin_archive.py).
 
@@ -281,6 +354,7 @@ class GarminSync:
             self._next_attempt = self.clock() + self.interval_s
             if result["imported"]:
                 log.info("Garmin sync imported %s activities", result["imported"])
+            self._maybe_check_changes()
             self._maybe_archive()
             return result
         except GarminRetryableError as exc:
@@ -339,6 +413,7 @@ class GarminSync:
             "last_error": state["last_error"] if state else None,
             "imported_activities": activities,
             "download_failures": failures,
+            "open_changes": self.changes.open_count(),
             "newest_activity_end_to_stored_minutes": latest_delay,
             "poll_interval_s": self.interval_s,
         }

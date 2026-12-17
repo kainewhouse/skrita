@@ -47,6 +47,29 @@ function renderLibrary() {
   $("#routes").replaceChildren(routes.length ? table(["Route", "Distance", "Activities"], routes.map(r=>[r.name, distance(r.distance_m), String(r.activity_count)])) : el("p", "Repeated GPS routes will appear here.", "empty"));
   $("#segment-list").replaceChildren(segments.length ? table(["Segment", "Sport", "Distance"], segments.map(s=>[link(s.name,()=>openSegment(s)),s.sport,distance(s.distance_m)])) : el("p", "Open an activity to define your first segment.", "empty"));
 }
+// Garmin edits and deletions found after import. Nothing changes until the owner chooses.
+function sportLabel(value) { return value ? String(value).replace(/_/g, " ") : "unknown sport"; }
+function changeText(change) {
+  const a = change.activity, d = change.detail, day = a.start ? new Date(a.start).toLocaleDateString(undefined, {month: "short", day: "numeric"}) : "an unknown date", what = `${sportLabel(a.sport).replace(/^./, c => c.toUpperCase())} on ${day}`;
+  if (change.kind === "deleted") return `${what}: no longer in Garmin Connect.`;
+  if (change.kind === "sport") return `${what}: Garmin now lists it as ${sportLabel(d.garmin_type)}.`;
+  const parts = [], b = d.before || {}, n = d.after || {};
+  if (b.start_ms != null && n.start_ms != null && Math.abs(b.start_ms - n.start_ms) > 1000) parts.push(`start ${new Date(b.start_ms).toLocaleTimeString([], {hour: "numeric", minute: "2-digit"})} to ${new Date(n.start_ms).toLocaleTimeString([], {hour: "numeric", minute: "2-digit"})}`);
+  if (b.distance_m != null && n.distance_m != null && Math.abs(b.distance_m - n.distance_m) > Math.max(10, 0.005 * b.distance_m)) parts.push(`distance ${distance(b.distance_m)} to ${distance(n.distance_m)}`);
+  if (b.duration_s != null && n.duration_s != null && Math.abs(b.duration_s - n.duration_s) > Math.max(5, 0.005 * b.duration_s)) parts.push(`time ${duration(b.duration_s)} to ${duration(n.duration_s)}`);
+  return `${what}: edited in Garmin (${parts.join(", ") || "details changed"}).`;
+}
+function changeButtons(change) {
+  const act = (action, done) => async () => { await api(`/api/garmin/changes/${encodeURIComponent(change.external_id)}/${change.kind}`, {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({action})}); notice(done); await refresh(); };
+  if (change.kind === "deleted") return [link("Remove from Skrita", act("accept", "Removed from Skrita. The original file is kept.")), link("Keep as is", act("ignore", "Kept as is."))];
+  if (change.kind === "sport") return [...(change.detail.suggested_sport ? [link("Use Garmin's", act("accept", `Sport changed to ${sportLabel(change.detail.suggested_sport)}.`))] : []), link("Keep as is", act("ignore", "Kept as is."))];
+  return [link("Got it", act("accept", "Noted. Your activity was not changed.")), link("Keep as is", act("ignore", "Kept as is."))];
+}
+async function renderGarminChanges(open) {
+  const box = $("#garmin-changes"), changes = open ? await api("/api/garmin/changes").catch(() => []) : [];
+  box.hidden = !changes.length;
+  box.replaceChildren(...(changes.length ? [el("h4", "Differences found in Garmin Connect"), el("p", "Skrita has not changed anything. Choose what to do with each one.", "muted"), ...changes.map(change => { const row = el("p"); row.append(el("span", changeText(change) + " "), ...changeButtons(change).flatMap(b => [b, document.createTextNode(" ")])); return row; })] : []));
+}
 async function refresh() {
   const [status, summary, records, routes, segments, jobs] = await Promise.all([api("/api/status"), api(`/api/summary?timezone=${encodeURIComponent(Intl.DateTimeFormat().resolvedOptions().timeZone)}`), api("/api/records"), api("/api/routes"), api("/api/segments"), api("/api/jobs")]);
   const outstanding = (status.jobs.queued || 0) + (status.jobs.running || 0);
@@ -54,6 +77,7 @@ async function refresh() {
   state.signature = JSON.stringify(status.jobs);
   const g = status.garmin || {}; $("#garmin-sync").hidden = g.state === "not_connected"; const when = (v) => v ? new Date(v).toLocaleString() : "never";
   $("#garmin-status").textContent = g.state === "not_connected" ? "Not connected." : `${g.state === "error" ? "Needs attention: " + g.last_error + ". " : "Connected. "}Last successful check: ${when(g.last_success)}. Newest activity: ${when(g.newest_activity_start)}.`;
+  await renderGarminChanges(g.open_changes > 0);
   state.library = {summary, records, routes, segments}; renderLibrary();
   $("#jobs").replaceChildren(jobs.length ? table(["Job", "Status", "Details"], jobs.slice(0,20).map(j=>[j.kind,j.status,j.status==="failed" ? link(j.error || "Retry",async()=>{await api(`/api/jobs/${j.id}/retry`,{method:"POST"});notice("Retry queued.");await refresh();}) : `${j.attempts} attempt(s)`])) : el("p", "No imports yet.", "empty"));
   await loadActivities();
