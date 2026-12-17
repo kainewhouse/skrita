@@ -101,6 +101,26 @@ def test_fit_wall_clock_bounds_cover_records_outside_device_elapsed():
     assert result.metrics["device_elapsed_s"].value == 40
 
 
+def test_fit_clock_jump_is_undone_only_when_the_device_total_confirms_it():
+    # Observed twice in real files: the clock skips 2**16 - 1 s mid-recording.
+    (activity,) = parse(fit_bytes(clock_jump_s=65535), "jump.fit")
+    assert (activity.end - activity.start).total_seconds() == 60
+    assert activity.warnings == ["clock_jump_corrected"]
+    assert [(i.end - i.start).total_seconds() for i in activity.timer_intervals] == [60]
+    times = [p.time for p in activity.samples]
+    assert all((b - a).total_seconds() == 1 for a, b in zip(times, times[1:], strict=False))
+    assert activity.laps[0].end == activity.end
+
+    # A real pause of another length, or a total that includes the gap, stays.
+    for options in (
+        {"clock_jump_s": 60000},
+        {"clock_jump_s": 65535, "elapsed_s": 65595},
+        {"clock_jump_s": 65535, "sessions": 2},
+    ):
+        for kept in parse(fit_bytes(**options), "gap.fit"):
+            assert "clock_jump_corrected" not in kept.warnings
+
+
 def test_fit_multisession_late_save_stays_within_following_session():
     first, second = parse(fit_bytes(2, saved_delay_s=500), "multisport.fit")
     assert len(first.samples) == len(second.samples) == 61

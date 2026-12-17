@@ -17,6 +17,48 @@ def degrees(value):
 
 
 MAX_ACTIVITY_S = 7 * 24 * 3600
+CLOCK_JUMP_S = 2**16 - 1
+CLOCK_JUMP_TOLERANCE_S = 2
+CLOCK_JUMP_MAX_GAP_S = 60
+
+
+def repair_clock_jump(messages: dict) -> bool:
+    """Undo a device clock that skipped 2**16 - 1 seconds mid-recording.
+
+    Applied only when the device's own elapsed total says the recording is that
+    much shorter than its last timer stop, and one gap between records accounts
+    for it. The archived original is untouched. See docs/ALGORITHMS.md.
+    """
+    sessions, records = messages.get("session_mesgs", []), messages.get("record_mesgs", [])
+    if len(sessions) != 1:
+        return False
+    start, elapsed = sessions[0].get("start_time"), sessions[0].get("total_elapsed_time")
+    stops = [
+        e["timestamp"]
+        for e in messages.get("event_mesgs", [])
+        if e.get("event") == "timer"
+        and str(e.get("event_type", "")).startswith("stop")
+        and isinstance(e.get("timestamp"), datetime)
+    ]
+    if not isinstance(start, datetime) or not elapsed or not stops:
+        return False
+    shift = round((max(stops) - start).total_seconds() - elapsed)
+    if abs(shift - CLOCK_JUMP_S) > CLOCK_JUMP_TOLERANCE_S:
+        return False
+    times = [r["timestamp"] for r in records if isinstance(r.get("timestamp"), datetime)]
+    jumps = [
+        b
+        for a, b in zip(times, times[1:], strict=False)
+        if 0 < (b - a).total_seconds() - shift <= CLOCK_JUMP_MAX_GAP_S
+    ]
+    if len(jumps) != 1:
+        return False
+    for rows in messages.values():
+        for row in rows:
+            for key in ("timestamp", "start_time"):
+                if isinstance(row.get(key), datetime) and row[key] >= jumps[0]:
+                    row[key] -= timedelta(seconds=shift)
+    return True
 
 
 def activity_bounds(
@@ -66,6 +108,7 @@ def decode(data: bytes, suffix: str = ".fit") -> list[Activity]:
         raise ParseError("FIT contains no sessions or samples")
     if not sessions:
         sessions = [{}]
+    clock_repaired = repair_clock_jump(messages)
     results = []
     for index, session in enumerate(sessions):
         start = session.get("start_time")
@@ -146,7 +189,7 @@ def decode(data: bytes, suffix: str = ".fit") -> list[Activity]:
             for event in messages.get("event_mesgs", [])
             if event.get("event") == "timer" and belongs(event)
         ]
-        warnings: list[str] = []
+        warnings: list[str] = ["clock_jump_corrected"] if clock_repaired else []
         start, end = activity_bounds(
             start, elapsed, saved, samples, timer_events, warnings, len(sessions) == 1
         )

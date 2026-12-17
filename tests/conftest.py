@@ -62,12 +62,14 @@ def fit_bytes(
     records=True,
     elapsed_s=60,
     pre_start_record_s=None,
+    clock_jump_s=0,
 ):
     """stale_session_timestamp mimics Garmin files whose session/lap/activity timestamp
     equals start_time instead of the end of the activity. saved_delay_s mimics a summary
     written after the last record; session_timestamp overrides it (e.g. corrupt values).
     elapsed_s below 60 mimics devices whose elapsed total omits part of the recording
-    (observed in alpine skiing); pre_start_record_s adds a record before start_time."""
+    (observed in alpine skiing); pre_start_record_s adds a record before start_time.
+    clock_jump_s moves the device clock forward between samples 30 and 31."""
     from garmin_fit_sdk import Encoder, Profile
 
     encoder = Encoder()
@@ -91,7 +93,7 @@ def fit_bytes(
             encoder.on_mesg(
                 Profile["mesg_num"]["RECORD"],
                 {
-                    "timestamp": begin + timedelta(seconds=i),
+                    "timestamp": begin + timedelta(seconds=i + (clock_jump_s if i > 30 else 0)),
                     "position_lat": int(40 / 180 * 2**31),
                     "position_long": int((-105 + i * 0.00005) / 180 * 2**31),
                     "distance": i * 5,
@@ -100,7 +102,7 @@ def fit_bytes(
                     "enhanced_altitude": 1600 + i / 10,
                 },
             )
-        end = begin + timedelta(seconds=60)
+        end = begin + timedelta(seconds=60 + clock_jump_s)
         if records:
             encoder.on_mesg(
                 Profile["mesg_num"]["EVENT"],
