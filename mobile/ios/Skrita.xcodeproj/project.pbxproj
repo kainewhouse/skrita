@@ -15,6 +15,7 @@
 		588845E49E62B2969224A9E0 /* HomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C5C6A97F0EAC6F26835E7A2D /* HomeView.swift */; };
 		7A863B2C8F4165B666E7AD98 /* ActivityPhotos.swift in Sources */ = {isa = PBXBuildFile; fileRef = BAEB76076BB7E43624A44605 /* ActivityPhotos.swift */; };
 		80BFF4E37BD7346F66FD01CC /* PowerViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5592898CFBA5B3B46DCB23AB /* PowerViews.swift */; };
+		8D721CBEDDE313A75B079B84 /* PaceViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = EA75CF35121E04245C505899 /* PaceViews.swift */; };
 		A2E45725183969D732DE4816 /* KeychainStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = A59EF37EAE5D6BDD9316E93E /* KeychainStore.swift */; };
 		ABB369E76F557AA6A41B2B7C /* SkritaUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9871460BDE151679C7E5772D /* SkritaUITests.swift */; };
 		BC0C3E67C58C5B23775ECC50 /* ActivityCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = EB110CF5B2008AB54A94FB73 /* ActivityCard.swift */; };
@@ -58,6 +59,7 @@
 		BAEB76076BB7E43624A44605 /* ActivityPhotos.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ActivityPhotos.swift; sourceTree = "<group>"; };
 		C2E847D0345771F8FD49DC5F /* RootView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RootView.swift; sourceTree = "<group>"; };
 		C5C6A97F0EAC6F26835E7A2D /* HomeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeView.swift; sourceTree = "<group>"; };
+		EA75CF35121E04245C505899 /* PaceViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PaceViews.swift; sourceTree = "<group>"; };
 		EB110CF5B2008AB54A94FB73 /* ActivityCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ActivityCard.swift; sourceTree = "<group>"; };
 		ED845856D96DAFE8828EC425 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		FDB8A9E34CF864BB670F13E7 /* ios */ = {isa = PBXFileReference; lastKnownFileType = folder; name = ios; path = .; sourceTree = SOURCE_ROOT; };
@@ -114,6 +116,7 @@
 				ED845856D96DAFE8828EC425 /* Info.plist */,
 				A59EF37EAE5D6BDD9316E93E /* KeychainStore.swift */,
 				B4680C62B87FF0CC5785AFC6 /* LibraryModel.swift */,
+				EA75CF35121E04245C505899 /* PaceViews.swift */,
 				5592898CFBA5B3B46DCB23AB /* PowerViews.swift */,
 				C2E847D0345771F8FD49DC5F /* RootView.swift */,
 				A175F43D048C87F7B3251AA5 /* SkritaApp.swift */,
@@ -275,6 +278,7 @@
 				588845E49E62B2969224A9E0 /* HomeView.swift in Sources */,
 				A2E45725183969D732DE4816 /* KeychainStore.swift in Sources */,
 				389396DAD2F6F3150037A90E /* LibraryModel.swift in Sources */,
+				8D721CBEDDE313A75B079B84 /* PaceViews.swift in Sources */,
 				80BFF4E37BD7346F66FD01CC /* PowerViews.swift in Sources */,
 				2EDB55988D007F3032D1A08C /* RootView.swift in Sources */,
 				055C0CDBE33A08ADDCEA5F85 /* SkritaApp.swift in Sources */,

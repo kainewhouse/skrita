@@ -278,6 +278,9 @@ Use docs/ROADMAP.md for priority. Real-history import/accuracy, Garmin live sync
 - **Pace zones and race predictions (roadmap 15).** Pace method 1.0.0: `pace.py`, `pace_store.py`, migration 015, capability `pace_analysis`, API, CLI `pace-settings` / `race-predictions`, web Pace tab and activity section, iPhone Training → Pace and activity section.
 - **Garmin comparison finished (roadmap 3).** Parser 1.2.0 undoes a 65,535 s watch clock jump, but only where the file's own totals disprove it. Existing imports are not reparsed automatically; two in the live library need it.
 - **Fitness scale.** Live zone weights multiplied by 0.58 with the owner's go-ahead. The code defaults stay 1–5.
+- **Garmin edits and deletions (roadmap 16).** See the checkpoint at the end of this file.
+- **Verification.** Python 346 passed, Ruff and JavaScript clean, Swift core passed. Simulator suite 9 of 10; `testDemoNavigation` failed on one dead tap, confirmed in the simulator log as the known fault (mobile/ios/README.md), and passed alone. Web Pace tab, activity section and the Garmin change buttons were used by hand on synthetic data. The upgrade was rehearsed on a restored copy of the library with no failed jobs.
+- Not checked: Pace screens in dark mode or with large text.
 
 ### Power analysis, web photos, calendar navigation — December 15, 2026
 
