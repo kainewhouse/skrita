@@ -83,6 +83,8 @@ def test_read_only_activity_and_coverage(tmp_path):
         assert "forbidden" not in json.dumps(result)
         assert client.get("/api/garmin/coverage").json()["details"] == 1
         assert client.get("/api/garmin/trends?end=0001-01-01").status_code == 422
+        assert client.get("/api/garmin/trends?end=2026-12-01&span=bogus").status_code == 422
+        assert client.get("/api/garmin/trends?end=2026-12-01&span=1yr").json()["span"] == "1yr"
         assert (
             client.get("/api/garmin/trends?end=2026-12-01").json()["metrics"]["hrv"]["count"] == 0
         )

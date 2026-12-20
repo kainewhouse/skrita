@@ -5,6 +5,12 @@ import SkritaCore
 struct TerrainCard: View {
     let terrain: TerrainSummary
     @State private var selected: Int?
+    @State private var zoom = false
+    private var visible: Range<Int> {
+        guard zoom, terrain.legs.count > 8 else { return terrain.legs.indices }
+        let first = min(max(index - 3, 0), terrain.legs.count - 8)
+        return first..<(first + 8)
+    }
     private var largest: Int { terrain.legs.indices.max { terrain.legs[$0].riseM < terrain.legs[$1].riseM } ?? 0 }
     private var index: Int { selected.flatMap { terrain.legs.indices.contains($0) ? $0 : nil } ?? largest }
     private let units = UnitSystem.saved()
@@ -25,12 +31,18 @@ struct TerrainCard: View {
                         .foregroundStyle(.blue)
                 }.font(.subheadline.bold())
                 if terrain.legs.count > 1 {
-                    Chart(terrain.legs.indices, id: \.self) { i in
+                    if terrain.legs.count > 8 {
+                        Picker("Leg window", selection: $zoom) {
+                            Text("All legs").tag(false)
+                            Text("Around selection").tag(true)
+                        }.pickerStyle(.segmented)
+                    }
+                    Chart(visible, id: \.self) { i in
                         let rise = terrain.legs[i].riseM
                         BarMark(x: .value("Leg", i + 1), y: .value(units.elevationUnit, units.elevation(rise)))
                             .foregroundStyle(color(rise).opacity(index == i ? 1 : 0.53)).cornerRadius(3)
                     }
-                    .chartXScale(domain: 0...(terrain.legs.count + 1))
+                    .chartXScale(domain: visible.lowerBound...(visible.upperBound + 1))
                     .chartXSelection(value: Binding<Int?>(get: { index + 1 }, set: { if let n = $0, (1...terrain.legs.count).contains(n) { selected = n - 1 } }))
                     .chartXAxis(.hidden)
                     .frame(height: 110)

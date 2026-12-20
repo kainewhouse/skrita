@@ -28,7 +28,7 @@ Status values: **next**, **in progress**, **blocked** (with the blocker), **done
 | 20 | Explore routes and create segments | done | Local history scan, repeated routes, seasonal breakdown, suggestions and manual trimming on iPhone. Accuracy remains subject to item 12. |
 | 21 | Sport-specific activity charts | done | Elevation auto-ranging, recorded or interval speed, downhill descent, moving speed in non-foot splits and laps. |
 | 22 | Backcountry ski cards and personal segment history | done | Garmin-backed climbing cards and automatic FIT titles, saved and suggested hits, results chart, selected effort profiles and comparisons. See [MOBILE](MOBILE.md). |
-| 23 | Garmin archive review and sport-specific insights | implemented | Subtype filters, compact feed, terrain estimates, run/walk and ski/lift summaries, Garmin dynamics, training metrics, 28-day trends and archive status. See [MOBILE](MOBILE.md#garmin-insights). Review on the phone, including terrain estimates and larger type. |
+| 23 | Garmin archive review and sport-specific insights | implemented | Subtype filters, compact feed, terrain estimates, run/walk and ski/lift summaries, Garmin dynamics, training metrics, selectable chart history and archive status. See [MOBILE](MOBILE.md#garmin-insights). Review on the phone, including terrain estimates and larger type. |
 
 ## Open questions for the user
 

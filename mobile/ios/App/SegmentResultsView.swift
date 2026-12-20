@@ -16,6 +16,9 @@ struct SegmentResultsView: View {
     @State private var error: String?
     @State private var overlayError: String?
     @State private var fastest = false
+    @State private var historyWindow = HistoryWindow(span: "all")
+    @State private var chartWindow = 1.0
+    @State private var chartPosition = 0.0
     @State private var analyzing = false
     @State private var cursor: Double?
     @State private var aerial = false
@@ -25,7 +28,10 @@ struct SegmentResultsView: View {
     private var effort: SegmentResults.Effort? { results?.efforts.first { $0.id == selected } }
     private var best: [SegmentResults.Effort] { results?.efforts.filter { ($0.rank ?? 4) <= 3 } ?? [] }
     private var ordered: [SegmentResults.Effort] {
-        let list = results?.efforts ?? []
+        let list = (results?.efforts ?? []).filter { item in
+            guard let date = dates[item.id] else { return historyWindow.start == nil }
+            return (historyWindow.start.map { date >= $0 } ?? true) && date < (Calendar.current.dateInterval(of: .day, for: historyWindow.end)?.end ?? historyWindow.end)
+        }
         return fastest ? list : list.sorted { $0.start > $1.start }
     }
     private var point: SegmentEffortAnalysis.Point? {
@@ -146,7 +152,8 @@ struct SegmentResultsView: View {
 
     private func history(_ result: SegmentResults, _ proxy: ScrollViewProxy) -> some View {
         Section {
-            let ranked = result.efforts.filter { $0.rank != nil }
+            HistoryWindowControl(window: $historyWindow)
+            let ranked = ordered.filter { $0.rank != nil }
             if !ranked.isEmpty {
                 HistoryPlot(efforts: ranked, dates: dates, selected: selected, choose: choose)
                 HStack {
@@ -178,8 +185,8 @@ struct SegmentResultsView: View {
                     }.foregroundStyle(.primary)
                 }.accessibilityIdentifier("segmentEffortRow")
             }
-        } header: { Text("\(result.efforts.count) efforts") }
-        footer: { Text("Only eligible efforts appear on the chart and count toward personal ranks.") }
+        } header: { Text("\(ordered.count) efforts") }
+        footer: { Text("Only eligible efforts appear on the chart. Personal ranks cover the entire library.") }
     }
 
     private func analysisSection(_ profile: SegmentEffortAnalysis, _ result: SegmentResults) -> some View {
@@ -204,12 +211,15 @@ struct SegmentResultsView: View {
                 Text("\(distance(point.distanceM)) · \(duration(point.elapsedS)) elapsed").font(.subheadline.bold()).monospacedDigit()
             } else { Text("Slide along a chart to inspect the same point on every plot.").font(.caption).foregroundStyle(.secondary) }
             let length = profile.points.last?.distanceM ?? result.distanceM
+            distanceWindowControls(window: $chartWindow, position: $chartPosition)
+                .onChange(of: chartWindow) { cursor = nil }
+                .onChange(of: chartPosition) { cursor = nil }
             ForEach(EffortMetric.allCases, id: \.self) { metric in
                 let chart = profile.plot(length: length, units: units) { metric.value($0, units) }
                 if !chart.isEmpty {
                     let other = overlay?.plot(length: length, units: units) { metric.value($0, units) } ?? []
                     EffortPlot(metric: metric, units: units, length: length, data: chart,
-                               reference: other, point: point, cursor: $cursor)
+                               reference: other, point: point, cursor: $cursor, window: chartWindow, position: chartPosition)
                 }
             }
         }
@@ -327,10 +337,17 @@ private struct EffortPlot: View {
     let data, reference: [SegmentEffortAnalysis.ChartSample]
     let point: SegmentEffortAnalysis.Point?
     @Binding var cursor: Double?
+    let window: Double
+    let position: Double
 
     var body: some View {
         let title = metric.title(units)
-        let values = (data + reference).map(\.value)
+        let total = max(0.001, units.distance(length))
+        let start = total * (1 - window) * position
+        let domain = start...(start + total * window)
+        let visible = data.filter { domain.contains($0.distance) }
+        let comparison = reference.filter { domain.contains($0.distance) }
+        let values = (visible + comparison).map(\.value)
         let low = values.min() ?? 0, high = values.max() ?? 1
         let padding = max(1, (high - low) * 0.08)
         VStack(alignment: .leading, spacing: 8) {
@@ -343,12 +360,12 @@ private struct EffortPlot: View {
                 }
             }
             Chart {
-                ForEach(reference) { sample in
+                ForEach(comparison) { sample in
                     LineMark(x: .value("Distance", sample.distance), y: .value(title, sample.value),
                              series: .value("Run", "other\(sample.block)"))
                         .foregroundStyle(Color.secondary).lineStyle(.init(lineWidth: 1.4, dash: [4, 3]))
                 }
-                ForEach(data) { sample in
+                ForEach(visible) { sample in
                     LineMark(x: .value("Distance", sample.distance), y: .value(title, sample.value),
                              series: .value("Run", "selected\(sample.block)"))
                         .foregroundStyle(metric.color).lineStyle(.init(lineWidth: 1.8))
@@ -356,7 +373,7 @@ private struct EffortPlot: View {
                 if let cursor { RuleMark(x: .value("Position", cursor)).foregroundStyle(.secondary) }
             }
             .chartXAxisLabel(units.distanceUnit)
-            .chartXScale(domain: 0...max(0.001, units.distance(length)))
+            .chartXScale(domain: domain)
             .chartYScale(domain: (low - padding)...(high + padding))
             .chartXSelection(value: $cursor)
             .frame(height: 125)

@@ -80,10 +80,11 @@ extension APIClient {
     }
 
     /// `start` is an inclusive local day (YYYY-MM-DD); nil means all time.
-    public func powerCurve(sport: String? = nil, start: String? = nil,
+    public func powerCurve(sport: String? = nil, start: String? = nil, end: String? = nil,
                            timezone: String = TimeZone.current.identifier) async throws -> PowerCurve {
         var query = Self.powerQuery(sport, timezone)
         if let start { query.append(URLQueryItem(name: "start", value: start)) }
+        if let end { query.append(URLQueryItem(name: "end", value: end)) }
         return try await get("api/power/curve", query: query)
     }
 

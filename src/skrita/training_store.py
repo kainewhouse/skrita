@@ -172,7 +172,7 @@ class TrainingStore:
             "result": json.loads(row["result_json"]) if ready else None,
         }
 
-    def series(self, start: date, end: date, sport: str | None = None) -> dict:
+    def series(self, start: date | None, end: date, sport: str | None = None) -> dict:
         with self.library.db.connect() as c:
             c.execute("BEGIN")
             revision, plan = self._settings(c)

@@ -9053,6 +9053,412 @@
     },
     "version": "1.0.0"
    },
+   "28D": {
+    "as_of": "2026-04-15",
+    "bucket": "day",
+    "buckets": [
+     {
+      "count": 1,
+      "distance_m": 13434.20649479733,
+      "elevation_gain_m": 244.50000000000296,
+      "end": "2026-03-19",
+      "missing": {
+       "distance_m": 0,
+       "elevation_gain_m": 0,
+       "moving_time_s": 0
+      },
+      "moving_time_s": 4200.0,
+      "start": "2026-03-19"
+     },
+     {
+      "count": 0,
+      "distance_m": 0.0,
+      "elevation_gain_m": 0.0,
+      "end": "2026-03-20",
+      "missing": {
+       "distance_m": 0,
+       "elevation_gain_m": 0,
+       "moving_time_s": 0
+      },
+      "moving_time_s": 0.0,
+      "start": "2026-03-20"
+     },
+     {
+      "count": 1,
+      "distance_m": 51816.90852377978,
+      "elevation_gain_m": 351.9499999998013,
+      "end": "2026-03-21",
+      "missing": {
+       "distance_m": 0,
+       "elevation_gain_m": 0,
+       "moving_time_s": 0
+      },
+      "moving_time_s": 7200.0,
+      "start": "2026-03-21"
+     },
+     {
+      "count": 1,
+      "distance_m": 10795.037361747049,
+      "elevation_gain_m": 351.9499999998013,
+      "end": "2026-03-22",
+      "missing": {
+       "distance_m": 0,
+       "elevation_gain_m": 0,
+       "moving_time_s": 0
+      },
+      "moving_time_s": 7200.0,
+      "start": "2026-03-22"
+     },
+     {
+      "count": 0,
+      "distance_m": 0.0,
+      "elevation_gain_m": 0.0,
+      "end": "2026-03-23",
+      "missing": {
+       "distance_m": 0,
+       "elevation_gain_m": 0,
+       "moving_time_s": 0
+      },
+      "moving_time_s": 0.0,
+      "start": "2026-03-23"
+     },
+     {
+      "count": 1,
+      "distance_m": 8995.729175105038,
+      "elevation_gain_m": 147.09999999997967,
+      "end": "2026-03-24",
+      "missing": {
+       "distance_m": 0,
+       "elevation_gain_m": 0,
+       "moving_time_s": 0
+      },
+      "moving_time_s": 3000.0,
+      "start": "2026-03-24"
+     },
+     {
+      "count": 0,
+      "distance_m": 0.0,
+      "elevation_gain_m": 0.0,
+      "end": "2026-03-25",
+      "missing": {
+       "distance_m": 0,
+       "elevation_gain_m": 0,
+       "moving_time_s": 0
+      },
+      "moving_time_s": 0.0,
+      "start": "2026-03-25"
+     },
+     {
+      "count": 1,
+      "distance_m": 41979.481936608,
+      "elevation_gain_m": 338.7499999999252,
+      "end": "2026-03-26",
+      "missing": {
+       "distance_m": 0,
+       "elevation_gain_m": 0,
+       "moving_time_s": 0
+      },
+      "moving_time_s": 6000.0,
+      "start": "2026-03-26"
+     },
+     {
+      "count": 0,
+      "distance_m": 0.0,
+      "elevation_gain_m": 0.0,
+      "end": "2026-03-27",
+      "missing": {
+       "distance_m": 0,
+       "elevation_gain_m": 0,
+       "moving_time_s": 0
+      },
+      "moving_time_s": 0.0,
+      "start": "2026-03-27"
+     },
+     {
+      "count": 0,
+      "distance_m": 0.0,
+      "elevation_gain_m": 0.0,
+      "end": "2026-03-28",
+      "missing": {
+       "distance_m": 0,
+       "elevation_gain_m": 0,
+       "moving_time_s": 0
+      },
+      "moving_time_s": 0.0,
+      "start": "2026-03-28"
+     },
+     {
+      "count": 0,
+      "distance_m": 0.0,
+      "elevation_gain_m": 0.0,
+      "end": "2026-03-29",
+      "missing": {
+       "distance_m": 0,
+       "elevation_gain_m": 0,
+       "moving_time_s": 0
+      },
+      "moving_time_s": 0.0,
+      "start": "2026-03-29"
+     },
+     {
+      "count": 0,
+      "distance_m": 0.0,
+      "elevation_gain_m": 0.0,
+      "end": "2026-03-30",
+      "missing": {
+       "distance_m": 0,
+       "elevation_gain_m": 0,
+       "moving_time_s": 0
+      },
+      "moving_time_s": 0.0,
+      "start": "2026-03-30"
+     },
+     {
+      "count": 1,
+      "distance_m": 51094.28786967392,
+      "elevation_gain_m": 351.9499999998013,
+      "end": "2026-03-31",
+      "missing": {
+       "distance_m": 0,
+       "elevation_gain_m": 0,
+       "moving_time_s": 0
+      },
+      "moving_time_s": 7200.0,
+      "start": "2026-03-31"
+     },
+     {
+      "count": 0,
+      "distance_m": 0.0,
+      "elevation_gain_m": 0.0,
+      "end": "2026-04-01",
+      "missing": {
+       "distance_m": 0,
+       "elevation_gain_m": 0,
+       "moving_time_s": 0
+      },
+      "moving_time_s": 0.0,
+      "start": "2026-04-01"
+     },
+     {
+      "count": 1,
+      "distance_m": 10074.781969777683,
+      "elevation_gain_m": 351.9499999998013,
+      "end": "2026-04-02",
+      "missing": {
+       "distance_m": 0,
+       "elevation_gain_m": 0,
+       "moving_time_s": 0
+      },
+      "moving_time_s": 7200.0,
+      "start": "2026-04-02"
+     },
+     {
+      "count": 0,
+      "distance_m": 0.0,
+      "elevation_gain_m": 0.0,
+      "end": "2026-04-03",
+      "missing": {
+       "distance_m": 0,
+       "elevation_gain_m": 0,
+       "moving_time_s": 0
+      },
+      "moving_time_s": 0.0,
+      "start": "2026-04-03"
+     },
+     {
+      "count": 1,
+      "distance_m": 17270.80722419889,
+      "elevation_gain_m": 246.6999999999564,
+      "end": "2026-04-04",
+      "missing": {
+       "distance_m": 0,
+       "elevation_gain_m": 0,
+       "moving_time_s": 0
+      },
+      "moving_time_s": 4800.0,
+      "start": "2026-04-04"
+     },
+     {
+      "count": 0,
+      "distance_m": 0.0,
+      "elevation_gain_m": 0.0,
+      "end": "2026-04-05",
+      "missing": {
+       "distance_m": 0,
+       "elevation_gain_m": 0,
+       "moving_time_s": 0
+      },
+      "moving_time_s": 0.0,
+      "start": "2026-04-05"
+     },
+     {
+      "count": 0,
+      "distance_m": 0.0,
+      "elevation_gain_m": 0.0,
+      "end": "2026-04-06",
+      "missing": {
+       "distance_m": 0,
+       "elevation_gain_m": 0,
+       "moving_time_s": 0
+      },
+      "moving_time_s": 0.0,
+      "start": "2026-04-06"
+     },
+     {
+      "count": 1,
+      "distance_m": 12593.1189037142,
+      "elevation_gain_m": 445.8799999998912,
+      "end": "2026-04-07",
+      "missing": {
+       "distance_m": 0,
+       "elevation_gain_m": 0,
+       "moving_time_s": 0
+      },
+      "moving_time_s": 8400.0,
+      "start": "2026-04-07"
+     },
+     {
+      "count": 0,
+      "distance_m": 0.0,
+      "elevation_gain_m": 0.0,
+      "end": "2026-04-08",
+      "missing": {
+       "distance_m": 0,
+       "elevation_gain_m": 0,
+       "moving_time_s": 0
+      },
+      "moving_time_s": 0.0,
+      "start": "2026-04-08"
+     },
+     {
+      "count": 1,
+      "distance_m": 22187.557728234875,
+      "elevation_gain_m": 338.7499999999252,
+      "end": "2026-04-09",
+      "missing": {
+       "distance_m": 0,
+       "elevation_gain_m": 0,
+       "moving_time_s": 0
+      },
+      "moving_time_s": 6000.0,
+      "start": "2026-04-09"
+     },
+     {
+      "count": 0,
+      "distance_m": 0.0,
+      "elevation_gain_m": 0.0,
+      "end": "2026-04-10",
+      "missing": {
+       "distance_m": 0,
+       "elevation_gain_m": 0,
+       "moving_time_s": 0
+      },
+      "moving_time_s": 0.0,
+      "start": "2026-04-10"
+     },
+     {
+      "count": 1,
+      "distance_m": 9594.482018953928,
+      "elevation_gain_m": 147.09999999997967,
+      "end": "2026-04-11",
+      "missing": {
+       "distance_m": 0,
+       "elevation_gain_m": 0,
+       "moving_time_s": 0
+      },
+      "moving_time_s": 3000.0,
+      "start": "2026-04-11"
+     },
+     {
+      "count": 1,
+      "distance_m": 43174.53415424653,
+      "elevation_gain_m": 338.7499999999252,
+      "end": "2026-04-12",
+      "missing": {
+       "distance_m": 0,
+       "elevation_gain_m": 0,
+       "moving_time_s": 0
+      },
+      "moving_time_s": 6000.0,
+      "start": "2026-04-12"
+     },
+     {
+      "count": 0,
+      "distance_m": 0.0,
+      "elevation_gain_m": 0.0,
+      "end": "2026-04-13",
+      "missing": {
+       "distance_m": 0,
+       "elevation_gain_m": 0,
+       "moving_time_s": 0
+      },
+      "moving_time_s": 0.0,
+      "start": "2026-04-13"
+     },
+     {
+      "count": 1,
+      "distance_m": 16789.857553360416,
+      "elevation_gain_m": 246.6999999999564,
+      "end": "2026-04-14",
+      "missing": {
+       "distance_m": 0,
+       "elevation_gain_m": 0,
+       "moving_time_s": 0
+      },
+      "moving_time_s": 4800.0,
+      "start": "2026-04-14"
+     },
+     {
+      "count": 0,
+      "distance_m": 0.0,
+      "elevation_gain_m": 0.0,
+      "end": "2026-04-15",
+      "missing": {
+       "distance_m": 0,
+       "elevation_gain_m": 0,
+       "moving_time_s": 0
+      },
+      "moving_time_s": 0.0,
+      "start": "2026-04-15"
+     }
+    ],
+    "change_pct": {
+     "count": 8.333333333333334,
+     "distance_m": 13.968175556523313,
+     "elevation_gain_m": 4.074670735022683,
+     "moving_time_s": 5.042016806722689
+    },
+    "end": "2026-04-15",
+    "prior_end": "2026-03-18",
+    "prior_start": "2026-02-19",
+    "prior_totals": {
+     "count": 12,
+     "distance_m": 271830.9645665511,
+     "elevation_gain_m": 3749.2599999988806,
+     "missing": {
+      "distance_m": 0,
+      "elevation_gain_m": 0,
+      "moving_time_s": 0
+     },
+     "moving_time_s": 71400.0
+    },
+    "range": "28D",
+    "sport": null,
+    "start": "2026-03-19",
+    "timezone": "America/Denver",
+    "totals": {
+     "count": 13,
+     "distance_m": 309800.7909141976,
+     "elevation_gain_m": 3902.0299999987465,
+     "missing": {
+      "distance_m": 0,
+      "elevation_gain_m": 0,
+      "moving_time_s": 0
+     },
+     "moving_time_s": 75000.0
+    },
+    "version": "1.0.0"
+   },
    "3M": {
     "as_of": "2026-04-15",
     "bucket": "week",
@@ -9274,6 +9680,529 @@
       "moving_time_s": 0
      },
      "moving_time_s": 207000.0
+    },
+    "version": "1.0.0"
+   },
+   "3Y": {
+    "as_of": "2026-04-15",
+    "bucket": "month",
+    "buckets": [
+     {
+      "count": 0,
+      "distance_m": 0.0,
+      "elevation_gain_m": 0.0,
+      "end": "2023-04-30",
+      "missing": {
+       "distance_m": 0,
+       "elevation_gain_m": 0,
+       "moving_time_s": 0
+      },
+      "moving_time_s": 0.0,
+      "start": "2023-04-16"
+     },
+     {
+      "count": 0,
+      "distance_m": 0.0,
+      "elevation_gain_m": 0.0,
+      "end": "2023-05-31",
+      "missing": {
+       "distance_m": 0,
+       "elevation_gain_m": 0,
+       "moving_time_s": 0
+      },
+      "moving_time_s": 0.0,
+      "start": "2023-05-01"
+     },
+     {
+      "count": 0,
+      "distance_m": 0.0,
+      "elevation_gain_m": 0.0,
+      "end": "2023-06-30",
+      "missing": {
+       "distance_m": 0,
+       "elevation_gain_m": 0,
+       "moving_time_s": 0
+      },
+      "moving_time_s": 0.0,
+      "start": "2023-06-01"
+     },
+     {
+      "count": 0,
+      "distance_m": 0.0,
+      "elevation_gain_m": 0.0,
+      "end": "2023-07-31",
+      "missing": {
+       "distance_m": 0,
+       "elevation_gain_m": 0,
+       "moving_time_s": 0
+      },
+      "moving_time_s": 0.0,
+      "start": "2023-07-01"
+     },
+     {
+      "count": 0,
+      "distance_m": 0.0,
+      "elevation_gain_m": 0.0,
+      "end": "2023-08-31",
+      "missing": {
+       "distance_m": 0,
+       "elevation_gain_m": 0,
+       "moving_time_s": 0
+      },
+      "moving_time_s": 0.0,
+      "start": "2023-08-01"
+     },
+     {
+      "count": 0,
+      "distance_m": 0.0,
+      "elevation_gain_m": 0.0,
+      "end": "2023-09-30",
+      "missing": {
+       "distance_m": 0,
+       "elevation_gain_m": 0,
+       "moving_time_s": 0
+      },
+      "moving_time_s": 0.0,
+      "start": "2023-09-01"
+     },
+     {
+      "count": 0,
+      "distance_m": 0.0,
+      "elevation_gain_m": 0.0,
+      "end": "2023-10-31",
+      "missing": {
+       "distance_m": 0,
+       "elevation_gain_m": 0,
+       "moving_time_s": 0
+      },
+      "moving_time_s": 0.0,
+      "start": "2023-10-01"
+     },
+     {
+      "count": 0,
+      "distance_m": 0.0,
+      "elevation_gain_m": 0.0,
+      "end": "2023-11-30",
+      "missing": {
+       "distance_m": 0,
+       "elevation_gain_m": 0,
+       "moving_time_s": 0
+      },
+      "moving_time_s": 0.0,
+      "start": "2023-11-01"
+     },
+     {
+      "count": 0,
+      "distance_m": 0.0,
+      "elevation_gain_m": 0.0,
+      "end": "2023-12-31",
+      "missing": {
+       "distance_m": 0,
+       "elevation_gain_m": 0,
+       "moving_time_s": 0
+      },
+      "moving_time_s": 0.0,
+      "start": "2023-12-01"
+     },
+     {
+      "count": 0,
+      "distance_m": 0.0,
+      "elevation_gain_m": 0.0,
+      "end": "2024-01-31",
+      "missing": {
+       "distance_m": 0,
+       "elevation_gain_m": 0,
+       "moving_time_s": 0
+      },
+      "moving_time_s": 0.0,
+      "start": "2024-01-01"
+     },
+     {
+      "count": 0,
+      "distance_m": 0.0,
+      "elevation_gain_m": 0.0,
+      "end": "2024-02-29",
+      "missing": {
+       "distance_m": 0,
+       "elevation_gain_m": 0,
+       "moving_time_s": 0
+      },
+      "moving_time_s": 0.0,
+      "start": "2024-02-01"
+     },
+     {
+      "count": 0,
+      "distance_m": 0.0,
+      "elevation_gain_m": 0.0,
+      "end": "2024-03-31",
+      "missing": {
+       "distance_m": 0,
+       "elevation_gain_m": 0,
+       "moving_time_s": 0
+      },
+      "moving_time_s": 0.0,
+      "start": "2024-03-01"
+     },
+     {
+      "count": 0,
+      "distance_m": 0.0,
+      "elevation_gain_m": 0.0,
+      "end": "2024-04-30",
+      "missing": {
+       "distance_m": 0,
+       "elevation_gain_m": 0,
+       "moving_time_s": 0
+      },
+      "moving_time_s": 0.0,
+      "start": "2024-04-01"
+     },
+     {
+      "count": 0,
+      "distance_m": 0.0,
+      "elevation_gain_m": 0.0,
+      "end": "2024-05-31",
+      "missing": {
+       "distance_m": 0,
+       "elevation_gain_m": 0,
+       "moving_time_s": 0
+      },
+      "moving_time_s": 0.0,
+      "start": "2024-05-01"
+     },
+     {
+      "count": 0,
+      "distance_m": 0.0,
+      "elevation_gain_m": 0.0,
+      "end": "2024-06-30",
+      "missing": {
+       "distance_m": 0,
+       "elevation_gain_m": 0,
+       "moving_time_s": 0
+      },
+      "moving_time_s": 0.0,
+      "start": "2024-06-01"
+     },
+     {
+      "count": 0,
+      "distance_m": 0.0,
+      "elevation_gain_m": 0.0,
+      "end": "2024-07-31",
+      "missing": {
+       "distance_m": 0,
+       "elevation_gain_m": 0,
+       "moving_time_s": 0
+      },
+      "moving_time_s": 0.0,
+      "start": "2024-07-01"
+     },
+     {
+      "count": 0,
+      "distance_m": 0.0,
+      "elevation_gain_m": 0.0,
+      "end": "2024-08-31",
+      "missing": {
+       "distance_m": 0,
+       "elevation_gain_m": 0,
+       "moving_time_s": 0
+      },
+      "moving_time_s": 0.0,
+      "start": "2024-08-01"
+     },
+     {
+      "count": 0,
+      "distance_m": 0.0,
+      "elevation_gain_m": 0.0,
+      "end": "2024-09-30",
+      "missing": {
+       "distance_m": 0,
+       "elevation_gain_m": 0,
+       "moving_time_s": 0
+      },
+      "moving_time_s": 0.0,
+      "start": "2024-09-01"
+     },
+     {
+      "count": 0,
+      "distance_m": 0.0,
+      "elevation_gain_m": 0.0,
+      "end": "2024-10-31",
+      "missing": {
+       "distance_m": 0,
+       "elevation_gain_m": 0,
+       "moving_time_s": 0
+      },
+      "moving_time_s": 0.0,
+      "start": "2024-10-01"
+     },
+     {
+      "count": 0,
+      "distance_m": 0.0,
+      "elevation_gain_m": 0.0,
+      "end": "2024-11-30",
+      "missing": {
+       "distance_m": 0,
+       "elevation_gain_m": 0,
+       "moving_time_s": 0
+      },
+      "moving_time_s": 0.0,
+      "start": "2024-11-01"
+     },
+     {
+      "count": 0,
+      "distance_m": 0.0,
+      "elevation_gain_m": 0.0,
+      "end": "2024-12-31",
+      "missing": {
+       "distance_m": 0,
+       "elevation_gain_m": 0,
+       "moving_time_s": 0
+      },
+      "moving_time_s": 0.0,
+      "start": "2024-12-01"
+     },
+     {
+      "count": 0,
+      "distance_m": 0.0,
+      "elevation_gain_m": 0.0,
+      "end": "2025-01-31",
+      "missing": {
+       "distance_m": 0,
+       "elevation_gain_m": 0,
+       "moving_time_s": 0
+      },
+      "moving_time_s": 0.0,
+      "start": "2025-01-01"
+     },
+     {
+      "count": 0,
+      "distance_m": 0.0,
+      "elevation_gain_m": 0.0,
+      "end": "2025-02-28",
+      "missing": {
+       "distance_m": 0,
+       "elevation_gain_m": 0,
+       "moving_time_s": 0
+      },
+      "moving_time_s": 0.0,
+      "start": "2025-02-01"
+     },
+     {
+      "count": 0,
+      "distance_m": 0.0,
+      "elevation_gain_m": 0.0,
+      "end": "2025-03-31",
+      "missing": {
+       "distance_m": 0,
+       "elevation_gain_m": 0,
+       "moving_time_s": 0
+      },
+      "moving_time_s": 0.0,
+      "start": "2025-03-01"
+     },
+     {
+      "count": 0,
+      "distance_m": 0.0,
+      "elevation_gain_m": 0.0,
+      "end": "2025-04-30",
+      "missing": {
+       "distance_m": 0,
+       "elevation_gain_m": 0,
+       "moving_time_s": 0
+      },
+      "moving_time_s": 0.0,
+      "start": "2025-04-01"
+     },
+     {
+      "count": 0,
+      "distance_m": 0.0,
+      "elevation_gain_m": 0.0,
+      "end": "2025-05-31",
+      "missing": {
+       "distance_m": 0,
+       "elevation_gain_m": 0,
+       "moving_time_s": 0
+      },
+      "moving_time_s": 0.0,
+      "start": "2025-05-01"
+     },
+     {
+      "count": 0,
+      "distance_m": 0.0,
+      "elevation_gain_m": 0.0,
+      "end": "2025-06-30",
+      "missing": {
+       "distance_m": 0,
+       "elevation_gain_m": 0,
+       "moving_time_s": 0
+      },
+      "moving_time_s": 0.0,
+      "start": "2025-06-01"
+     },
+     {
+      "count": 0,
+      "distance_m": 0.0,
+      "elevation_gain_m": 0.0,
+      "end": "2025-07-31",
+      "missing": {
+       "distance_m": 0,
+       "elevation_gain_m": 0,
+       "moving_time_s": 0
+      },
+      "moving_time_s": 0.0,
+      "start": "2025-07-01"
+     },
+     {
+      "count": 0,
+      "distance_m": 0.0,
+      "elevation_gain_m": 0.0,
+      "end": "2025-08-31",
+      "missing": {
+       "distance_m": 0,
+       "elevation_gain_m": 0,
+       "moving_time_s": 0
+      },
+      "moving_time_s": 0.0,
+      "start": "2025-08-01"
+     },
+     {
+      "count": 0,
+      "distance_m": 0.0,
+      "elevation_gain_m": 0.0,
+      "end": "2025-09-30",
+      "missing": {
+       "distance_m": 0,
+       "elevation_gain_m": 0,
+       "moving_time_s": 0
+      },
+      "moving_time_s": 0.0,
+      "start": "2025-09-01"
+     },
+     {
+      "count": 0,
+      "distance_m": 0.0,
+      "elevation_gain_m": 0.0,
+      "end": "2025-10-31",
+      "missing": {
+       "distance_m": 0,
+       "elevation_gain_m": 0,
+       "moving_time_s": 0
+      },
+      "moving_time_s": 0.0,
+      "start": "2025-10-01"
+     },
+     {
+      "count": 0,
+      "distance_m": 0.0,
+      "elevation_gain_m": 0.0,
+      "end": "2025-11-30",
+      "missing": {
+       "distance_m": 0,
+       "elevation_gain_m": 0,
+       "moving_time_s": 0
+      },
+      "moving_time_s": 0.0,
+      "start": "2025-11-01"
+     },
+     {
+      "count": 1,
+      "distance_m": 9000.00372248519,
+      "elevation_gain_m": 147.09999999997967,
+      "end": "2025-12-31",
+      "missing": {
+       "distance_m": 0,
+       "elevation_gain_m": 0,
+       "moving_time_s": 0
+      },
+      "moving_time_s": 3000.0,
+      "start": "2025-12-01"
+     },
+     {
+      "count": 10,
+      "distance_m": 237463.923528968,
+      "elevation_gain_m": 3051.029999999165,
+      "end": "2026-01-31",
+      "missing": {
+       "distance_m": 0,
+       "elevation_gain_m": 0,
+       "moving_time_s": 0
+      },
+      "moving_time_s": 57600.0,
+      "start": "2026-01-01"
+     },
+     {
+      "count": 12,
+      "distance_m": 272515.5192105469,
+      "elevation_gain_m": 3754.6099999989347,
+      "end": "2026-02-28",
+      "missing": {
+       "distance_m": 0,
+       "elevation_gain_m": 0,
+       "moving_time_s": 0
+      },
+      "moving_time_s": 71400.0,
+      "start": "2026-02-01"
+     },
+     {
+      "count": 13,
+      "distance_m": 320443.68009163503,
+      "elevation_gain_m": 4007.2799999985928,
+      "end": "2026-03-31",
+      "missing": {
+       "distance_m": 0,
+       "elevation_gain_m": 0,
+       "moving_time_s": 0
+      },
+      "moving_time_s": 77400.0,
+      "start": "2026-03-01"
+     },
+     {
+      "count": 7,
+      "distance_m": 131685.13955248654,
+      "elevation_gain_m": 2115.829999999435,
+      "end": "2026-04-15",
+      "missing": {
+       "distance_m": 0,
+       "elevation_gain_m": 0,
+       "moving_time_s": 0
+      },
+      "moving_time_s": 40200.0,
+      "start": "2026-04-01"
+     }
+    ],
+    "change_pct": {
+     "count": null,
+     "distance_m": null,
+     "elevation_gain_m": null,
+     "moving_time_s": null
+    },
+    "end": "2026-04-15",
+    "prior_end": "2023-04-15",
+    "prior_start": "2020-04-15",
+    "prior_totals": {
+     "count": 0,
+     "distance_m": 0.0,
+     "elevation_gain_m": 0.0,
+     "missing": {
+      "distance_m": 0,
+      "elevation_gain_m": 0,
+      "moving_time_s": 0
+     },
+     "moving_time_s": 0.0
+    },
+    "range": "3Y",
+    "sport": null,
+    "start": "2023-04-16",
+    "timezone": "America/Denver",
+    "totals": {
+     "count": 43,
+     "distance_m": 971108.2661061217,
+     "elevation_gain_m": 13075.849999996111,
+     "missing": {
+      "distance_m": 0,
+      "elevation_gain_m": 0,
+      "moving_time_s": 0
+     },
+     "moving_time_s": 249600.0
     },
     "version": "1.0.0"
    },
@@ -9800,6 +10729,113 @@
       "moving_time_s": 0
      },
      "moving_time_s": 19800.0
+    },
+    "version": "1.0.0"
+   },
+   "ALL": {
+    "as_of": "2026-04-15",
+    "bucket": "month",
+    "buckets": [
+     {
+      "count": 1,
+      "distance_m": 9000.00372248519,
+      "elevation_gain_m": 147.09999999997967,
+      "end": "2025-12-31",
+      "missing": {
+       "distance_m": 0,
+       "elevation_gain_m": 0,
+       "moving_time_s": 0
+      },
+      "moving_time_s": 3000.0,
+      "start": "2025-12-30"
+     },
+     {
+      "count": 10,
+      "distance_m": 237463.923528968,
+      "elevation_gain_m": 3051.029999999165,
+      "end": "2026-01-31",
+      "missing": {
+       "distance_m": 0,
+       "elevation_gain_m": 0,
+       "moving_time_s": 0
+      },
+      "moving_time_s": 57600.0,
+      "start": "2026-01-01"
+     },
+     {
+      "count": 12,
+      "distance_m": 272515.5192105469,
+      "elevation_gain_m": 3754.6099999989347,
+      "end": "2026-02-28",
+      "missing": {
+       "distance_m": 0,
+       "elevation_gain_m": 0,
+       "moving_time_s": 0
+      },
+      "moving_time_s": 71400.0,
+      "start": "2026-02-01"
+     },
+     {
+      "count": 13,
+      "distance_m": 320443.68009163503,
+      "elevation_gain_m": 4007.2799999985928,
+      "end": "2026-03-31",
+      "missing": {
+       "distance_m": 0,
+       "elevation_gain_m": 0,
+       "moving_time_s": 0
+      },
+      "moving_time_s": 77400.0,
+      "start": "2026-03-01"
+     },
+     {
+      "count": 7,
+      "distance_m": 131685.13955248654,
+      "elevation_gain_m": 2115.829999999435,
+      "end": "2026-04-15",
+      "missing": {
+       "distance_m": 0,
+       "elevation_gain_m": 0,
+       "moving_time_s": 0
+      },
+      "moving_time_s": 40200.0,
+      "start": "2026-04-01"
+     }
+    ],
+    "change_pct": {
+     "count": null,
+     "distance_m": null,
+     "elevation_gain_m": null,
+     "moving_time_s": null
+    },
+    "end": "2026-04-15",
+    "prior_end": "2025-12-30",
+    "prior_start": "2025-12-30",
+    "prior_totals": {
+     "count": 0,
+     "distance_m": 0.0,
+     "elevation_gain_m": 0.0,
+     "missing": {
+      "distance_m": 0,
+      "elevation_gain_m": 0,
+      "moving_time_s": 0
+     },
+     "moving_time_s": 0.0
+    },
+    "range": "ALL",
+    "sport": null,
+    "start": "2025-12-30",
+    "timezone": "America/Denver",
+    "totals": {
+     "count": 43,
+     "distance_m": 971108.2661061217,
+     "elevation_gain_m": 13075.849999996111,
+     "missing": {
+      "distance_m": 0,
+      "elevation_gain_m": 0,
+      "moving_time_s": 0
+     },
+     "moving_time_s": 249600.0
     },
     "version": "1.0.0"
    },
@@ -11231,6 +12267,412 @@
     },
     "version": "1.0.0"
    },
+   "28D": {
+    "as_of": "2026-04-15",
+    "bucket": "day",
+    "buckets": [
+     {
+      "count": 0,
+      "distance_m": 0.0,
+      "elevation_gain_m": 0.0,
+      "end": "2026-03-19",
+      "missing": {
+       "distance_m": 0,
+       "elevation_gain_m": 0,
+       "moving_time_s": 0
+      },
+      "moving_time_s": 0.0,
+      "start": "2026-03-19"
+     },
+     {
+      "count": 0,
+      "distance_m": 0.0,
+      "elevation_gain_m": 0.0,
+      "end": "2026-03-20",
+      "missing": {
+       "distance_m": 0,
+       "elevation_gain_m": 0,
+       "moving_time_s": 0
+      },
+      "moving_time_s": 0.0,
+      "start": "2026-03-20"
+     },
+     {
+      "count": 0,
+      "distance_m": 0.0,
+      "elevation_gain_m": 0.0,
+      "end": "2026-03-21",
+      "missing": {
+       "distance_m": 0,
+       "elevation_gain_m": 0,
+       "moving_time_s": 0
+      },
+      "moving_time_s": 0.0,
+      "start": "2026-03-21"
+     },
+     {
+      "count": 0,
+      "distance_m": 0.0,
+      "elevation_gain_m": 0.0,
+      "end": "2026-03-22",
+      "missing": {
+       "distance_m": 0,
+       "elevation_gain_m": 0,
+       "moving_time_s": 0
+      },
+      "moving_time_s": 0.0,
+      "start": "2026-03-22"
+     },
+     {
+      "count": 0,
+      "distance_m": 0.0,
+      "elevation_gain_m": 0.0,
+      "end": "2026-03-23",
+      "missing": {
+       "distance_m": 0,
+       "elevation_gain_m": 0,
+       "moving_time_s": 0
+      },
+      "moving_time_s": 0.0,
+      "start": "2026-03-23"
+     },
+     {
+      "count": 0,
+      "distance_m": 0.0,
+      "elevation_gain_m": 0.0,
+      "end": "2026-03-24",
+      "missing": {
+       "distance_m": 0,
+       "elevation_gain_m": 0,
+       "moving_time_s": 0
+      },
+      "moving_time_s": 0.0,
+      "start": "2026-03-24"
+     },
+     {
+      "count": 0,
+      "distance_m": 0.0,
+      "elevation_gain_m": 0.0,
+      "end": "2026-03-25",
+      "missing": {
+       "distance_m": 0,
+       "elevation_gain_m": 0,
+       "moving_time_s": 0
+      },
+      "moving_time_s": 0.0,
+      "start": "2026-03-25"
+     },
+     {
+      "count": 0,
+      "distance_m": 0.0,
+      "elevation_gain_m": 0.0,
+      "end": "2026-03-26",
+      "missing": {
+       "distance_m": 0,
+       "elevation_gain_m": 0,
+       "moving_time_s": 0
+      },
+      "moving_time_s": 0.0,
+      "start": "2026-03-26"
+     },
+     {
+      "count": 0,
+      "distance_m": 0.0,
+      "elevation_gain_m": 0.0,
+      "end": "2026-03-27",
+      "missing": {
+       "distance_m": 0,
+       "elevation_gain_m": 0,
+       "moving_time_s": 0
+      },
+      "moving_time_s": 0.0,
+      "start": "2026-03-27"
+     },
+     {
+      "count": 0,
+      "distance_m": 0.0,
+      "elevation_gain_m": 0.0,
+      "end": "2026-03-28",
+      "missing": {
+       "distance_m": 0,
+       "elevation_gain_m": 0,
+       "moving_time_s": 0
+      },
+      "moving_time_s": 0.0,
+      "start": "2026-03-28"
+     },
+     {
+      "count": 0,
+      "distance_m": 0.0,
+      "elevation_gain_m": 0.0,
+      "end": "2026-03-29",
+      "missing": {
+       "distance_m": 0,
+       "elevation_gain_m": 0,
+       "moving_time_s": 0
+      },
+      "moving_time_s": 0.0,
+      "start": "2026-03-29"
+     },
+     {
+      "count": 0,
+      "distance_m": 0.0,
+      "elevation_gain_m": 0.0,
+      "end": "2026-03-30",
+      "missing": {
+       "distance_m": 0,
+       "elevation_gain_m": 0,
+       "moving_time_s": 0
+      },
+      "moving_time_s": 0.0,
+      "start": "2026-03-30"
+     },
+     {
+      "count": 0,
+      "distance_m": 0.0,
+      "elevation_gain_m": 0.0,
+      "end": "2026-03-31",
+      "missing": {
+       "distance_m": 0,
+       "elevation_gain_m": 0,
+       "moving_time_s": 0
+      },
+      "moving_time_s": 0.0,
+      "start": "2026-03-31"
+     },
+     {
+      "count": 0,
+      "distance_m": 0.0,
+      "elevation_gain_m": 0.0,
+      "end": "2026-04-01",
+      "missing": {
+       "distance_m": 0,
+       "elevation_gain_m": 0,
+       "moving_time_s": 0
+      },
+      "moving_time_s": 0.0,
+      "start": "2026-04-01"
+     },
+     {
+      "count": 0,
+      "distance_m": 0.0,
+      "elevation_gain_m": 0.0,
+      "end": "2026-04-02",
+      "missing": {
+       "distance_m": 0,
+       "elevation_gain_m": 0,
+       "moving_time_s": 0
+      },
+      "moving_time_s": 0.0,
+      "start": "2026-04-02"
+     },
+     {
+      "count": 0,
+      "distance_m": 0.0,
+      "elevation_gain_m": 0.0,
+      "end": "2026-04-03",
+      "missing": {
+       "distance_m": 0,
+       "elevation_gain_m": 0,
+       "moving_time_s": 0
+      },
+      "moving_time_s": 0.0,
+      "start": "2026-04-03"
+     },
+     {
+      "count": 1,
+      "distance_m": 17270.80722419889,
+      "elevation_gain_m": 246.6999999999564,
+      "end": "2026-04-04",
+      "missing": {
+       "distance_m": 0,
+       "elevation_gain_m": 0,
+       "moving_time_s": 0
+      },
+      "moving_time_s": 4800.0,
+      "start": "2026-04-04"
+     },
+     {
+      "count": 0,
+      "distance_m": 0.0,
+      "elevation_gain_m": 0.0,
+      "end": "2026-04-05",
+      "missing": {
+       "distance_m": 0,
+       "elevation_gain_m": 0,
+       "moving_time_s": 0
+      },
+      "moving_time_s": 0.0,
+      "start": "2026-04-05"
+     },
+     {
+      "count": 0,
+      "distance_m": 0.0,
+      "elevation_gain_m": 0.0,
+      "end": "2026-04-06",
+      "missing": {
+       "distance_m": 0,
+       "elevation_gain_m": 0,
+       "moving_time_s": 0
+      },
+      "moving_time_s": 0.0,
+      "start": "2026-04-06"
+     },
+     {
+      "count": 0,
+      "distance_m": 0.0,
+      "elevation_gain_m": 0.0,
+      "end": "2026-04-07",
+      "missing": {
+       "distance_m": 0,
+       "elevation_gain_m": 0,
+       "moving_time_s": 0
+      },
+      "moving_time_s": 0.0,
+      "start": "2026-04-07"
+     },
+     {
+      "count": 0,
+      "distance_m": 0.0,
+      "elevation_gain_m": 0.0,
+      "end": "2026-04-08",
+      "missing": {
+       "distance_m": 0,
+       "elevation_gain_m": 0,
+       "moving_time_s": 0
+      },
+      "moving_time_s": 0.0,
+      "start": "2026-04-08"
+     },
+     {
+      "count": 1,
+      "distance_m": 22187.557728234875,
+      "elevation_gain_m": 338.7499999999252,
+      "end": "2026-04-09",
+      "missing": {
+       "distance_m": 0,
+       "elevation_gain_m": 0,
+       "moving_time_s": 0
+      },
+      "moving_time_s": 6000.0,
+      "start": "2026-04-09"
+     },
+     {
+      "count": 0,
+      "distance_m": 0.0,
+      "elevation_gain_m": 0.0,
+      "end": "2026-04-10",
+      "missing": {
+       "distance_m": 0,
+       "elevation_gain_m": 0,
+       "moving_time_s": 0
+      },
+      "moving_time_s": 0.0,
+      "start": "2026-04-10"
+     },
+     {
+      "count": 0,
+      "distance_m": 0.0,
+      "elevation_gain_m": 0.0,
+      "end": "2026-04-11",
+      "missing": {
+       "distance_m": 0,
+       "elevation_gain_m": 0,
+       "moving_time_s": 0
+      },
+      "moving_time_s": 0.0,
+      "start": "2026-04-11"
+     },
+     {
+      "count": 0,
+      "distance_m": 0.0,
+      "elevation_gain_m": 0.0,
+      "end": "2026-04-12",
+      "missing": {
+       "distance_m": 0,
+       "elevation_gain_m": 0,
+       "moving_time_s": 0
+      },
+      "moving_time_s": 0.0,
+      "start": "2026-04-12"
+     },
+     {
+      "count": 0,
+      "distance_m": 0.0,
+      "elevation_gain_m": 0.0,
+      "end": "2026-04-13",
+      "missing": {
+       "distance_m": 0,
+       "elevation_gain_m": 0,
+       "moving_time_s": 0
+      },
+      "moving_time_s": 0.0,
+      "start": "2026-04-13"
+     },
+     {
+      "count": 1,
+      "distance_m": 16789.857553360416,
+      "elevation_gain_m": 246.6999999999564,
+      "end": "2026-04-14",
+      "missing": {
+       "distance_m": 0,
+       "elevation_gain_m": 0,
+       "moving_time_s": 0
+      },
+      "moving_time_s": 4800.0,
+      "start": "2026-04-14"
+     },
+     {
+      "count": 0,
+      "distance_m": 0.0,
+      "elevation_gain_m": 0.0,
+      "end": "2026-04-15",
+      "missing": {
+       "distance_m": 0,
+       "elevation_gain_m": 0,
+       "moving_time_s": 0
+      },
+      "moving_time_s": 0.0,
+      "start": "2026-04-15"
+     }
+    ],
+    "change_pct": {
+     "count": 0.0,
+     "distance_m": -8.59431002091983,
+     "elevation_gain_m": -9.959965375458564,
+     "moving_time_s": -7.142857142857143
+    },
+    "end": "2026-04-15",
+    "prior_end": "2026-03-18",
+    "prior_start": "2026-02-19",
+    "prior_totals": {
+     "count": 3,
+     "distance_m": 61536.893949017394,
+     "elevation_gain_m": 924.1999999998068,
+     "missing": {
+      "distance_m": 0,
+      "elevation_gain_m": 0,
+      "moving_time_s": 0
+     },
+     "moving_time_s": 16800.0
+    },
+    "range": "28D",
+    "sport": "cross_country_skiing",
+    "start": "2026-03-19",
+    "timezone": "America/Denver",
+    "totals": {
+     "count": 3,
+     "distance_m": 56248.22250579418,
+     "elevation_gain_m": 832.149999999838,
+     "missing": {
+      "distance_m": 0,
+      "elevation_gain_m": 0,
+      "moving_time_s": 0
+     },
+     "moving_time_s": 15600.0
+    },
+    "version": "1.0.0"
+   },
    "3M": {
     "as_of": "2026-04-15",
     "bucket": "week",
@@ -11452,6 +12894,529 @@
       "moving_time_s": 0
      },
      "moving_time_s": 52800.0
+    },
+    "version": "1.0.0"
+   },
+   "3Y": {
+    "as_of": "2026-04-15",
+    "bucket": "month",
+    "buckets": [
+     {
+      "count": 0,
+      "distance_m": 0.0,
+      "elevation_gain_m": 0.0,
+      "end": "2023-04-30",
+      "missing": {
+       "distance_m": 0,
+       "elevation_gain_m": 0,
+       "moving_time_s": 0
+      },
+      "moving_time_s": 0.0,
+      "start": "2023-04-16"
+     },
+     {
+      "count": 0,
+      "distance_m": 0.0,
+      "elevation_gain_m": 0.0,
+      "end": "2023-05-31",
+      "missing": {
+       "distance_m": 0,
+       "elevation_gain_m": 0,
+       "moving_time_s": 0
+      },
+      "moving_time_s": 0.0,
+      "start": "2023-05-01"
+     },
+     {
+      "count": 0,
+      "distance_m": 0.0,
+      "elevation_gain_m": 0.0,
+      "end": "2023-06-30",
+      "missing": {
+       "distance_m": 0,
+       "elevation_gain_m": 0,
+       "moving_time_s": 0
+      },
+      "moving_time_s": 0.0,
+      "start": "2023-06-01"
+     },
+     {
+      "count": 0,
+      "distance_m": 0.0,
+      "elevation_gain_m": 0.0,
+      "end": "2023-07-31",
+      "missing": {
+       "distance_m": 0,
+       "elevation_gain_m": 0,
+       "moving_time_s": 0
+      },
+      "moving_time_s": 0.0,
+      "start": "2023-07-01"
+     },
+     {
+      "count": 0,
+      "distance_m": 0.0,
+      "elevation_gain_m": 0.0,
+      "end": "2023-08-31",
+      "missing": {
+       "distance_m": 0,
+       "elevation_gain_m": 0,
+       "moving_time_s": 0
+      },
+      "moving_time_s": 0.0,
+      "start": "2023-08-01"
+     },
+     {
+      "count": 0,
+      "distance_m": 0.0,
+      "elevation_gain_m": 0.0,
+      "end": "2023-09-30",
+      "missing": {
+       "distance_m": 0,
+       "elevation_gain_m": 0,
+       "moving_time_s": 0
+      },
+      "moving_time_s": 0.0,
+      "start": "2023-09-01"
+     },
+     {
+      "count": 0,
+      "distance_m": 0.0,
+      "elevation_gain_m": 0.0,
+      "end": "2023-10-31",
+      "missing": {
+       "distance_m": 0,
+       "elevation_gain_m": 0,
+       "moving_time_s": 0
+      },
+      "moving_time_s": 0.0,
+      "start": "2023-10-01"
+     },
+     {
+      "count": 0,
+      "distance_m": 0.0,
+      "elevation_gain_m": 0.0,
+      "end": "2023-11-30",
+      "missing": {
+       "distance_m": 0,
+       "elevation_gain_m": 0,
+       "moving_time_s": 0
+      },
+      "moving_time_s": 0.0,
+      "start": "2023-11-01"
+     },
+     {
+      "count": 0,
+      "distance_m": 0.0,
+      "elevation_gain_m": 0.0,
+      "end": "2023-12-31",
+      "missing": {
+       "distance_m": 0,
+       "elevation_gain_m": 0,
+       "moving_time_s": 0
+      },
+      "moving_time_s": 0.0,
+      "start": "2023-12-01"
+     },
+     {
+      "count": 0,
+      "distance_m": 0.0,
+      "elevation_gain_m": 0.0,
+      "end": "2024-01-31",
+      "missing": {
+       "distance_m": 0,
+       "elevation_gain_m": 0,
+       "moving_time_s": 0
+      },
+      "moving_time_s": 0.0,
+      "start": "2024-01-01"
+     },
+     {
+      "count": 0,
+      "distance_m": 0.0,
+      "elevation_gain_m": 0.0,
+      "end": "2024-02-29",
+      "missing": {
+       "distance_m": 0,
+       "elevation_gain_m": 0,
+       "moving_time_s": 0
+      },
+      "moving_time_s": 0.0,
+      "start": "2024-02-01"
+     },
+     {
+      "count": 0,
+      "distance_m": 0.0,
+      "elevation_gain_m": 0.0,
+      "end": "2024-03-31",
+      "missing": {
+       "distance_m": 0,
+       "elevation_gain_m": 0,
+       "moving_time_s": 0
+      },
+      "moving_time_s": 0.0,
+      "start": "2024-03-01"
+     },
+     {
+      "count": 0,
+      "distance_m": 0.0,
+      "elevation_gain_m": 0.0,
+      "end": "2024-04-30",
+      "missing": {
+       "distance_m": 0,
+       "elevation_gain_m": 0,
+       "moving_time_s": 0
+      },
+      "moving_time_s": 0.0,
+      "start": "2024-04-01"
+     },
+     {
+      "count": 0,
+      "distance_m": 0.0,
+      "elevation_gain_m": 0.0,
+      "end": "2024-05-31",
+      "missing": {
+       "distance_m": 0,
+       "elevation_gain_m": 0,
+       "moving_time_s": 0
+      },
+      "moving_time_s": 0.0,
+      "start": "2024-05-01"
+     },
+     {
+      "count": 0,
+      "distance_m": 0.0,
+      "elevation_gain_m": 0.0,
+      "end": "2024-06-30",
+      "missing": {
+       "distance_m": 0,
+       "elevation_gain_m": 0,
+       "moving_time_s": 0
+      },
+      "moving_time_s": 0.0,
+      "start": "2024-06-01"
+     },
+     {
+      "count": 0,
+      "distance_m": 0.0,
+      "elevation_gain_m": 0.0,
+      "end": "2024-07-31",
+      "missing": {
+       "distance_m": 0,
+       "elevation_gain_m": 0,
+       "moving_time_s": 0
+      },
+      "moving_time_s": 0.0,
+      "start": "2024-07-01"
+     },
+     {
+      "count": 0,
+      "distance_m": 0.0,
+      "elevation_gain_m": 0.0,
+      "end": "2024-08-31",
+      "missing": {
+       "distance_m": 0,
+       "elevation_gain_m": 0,
+       "moving_time_s": 0
+      },
+      "moving_time_s": 0.0,
+      "start": "2024-08-01"
+     },
+     {
+      "count": 0,
+      "distance_m": 0.0,
+      "elevation_gain_m": 0.0,
+      "end": "2024-09-30",
+      "missing": {
+       "distance_m": 0,
+       "elevation_gain_m": 0,
+       "moving_time_s": 0
+      },
+      "moving_time_s": 0.0,
+      "start": "2024-09-01"
+     },
+     {
+      "count": 0,
+      "distance_m": 0.0,
+      "elevation_gain_m": 0.0,
+      "end": "2024-10-31",
+      "missing": {
+       "distance_m": 0,
+       "elevation_gain_m": 0,
+       "moving_time_s": 0
+      },
+      "moving_time_s": 0.0,
+      "start": "2024-10-01"
+     },
+     {
+      "count": 0,
+      "distance_m": 0.0,
+      "elevation_gain_m": 0.0,
+      "end": "2024-11-30",
+      "missing": {
+       "distance_m": 0,
+       "elevation_gain_m": 0,
+       "moving_time_s": 0
+      },
+      "moving_time_s": 0.0,
+      "start": "2024-11-01"
+     },
+     {
+      "count": 0,
+      "distance_m": 0.0,
+      "elevation_gain_m": 0.0,
+      "end": "2024-12-31",
+      "missing": {
+       "distance_m": 0,
+       "elevation_gain_m": 0,
+       "moving_time_s": 0
+      },
+      "moving_time_s": 0.0,
+      "start": "2024-12-01"
+     },
+     {
+      "count": 0,
+      "distance_m": 0.0,
+      "elevation_gain_m": 0.0,
+      "end": "2025-01-31",
+      "missing": {
+       "distance_m": 0,
+       "elevation_gain_m": 0,
+       "moving_time_s": 0
+      },
+      "moving_time_s": 0.0,
+      "start": "2025-01-01"
+     },
+     {
+      "count": 0,
+      "distance_m": 0.0,
+      "elevation_gain_m": 0.0,
+      "end": "2025-02-28",
+      "missing": {
+       "distance_m": 0,
+       "elevation_gain_m": 0,
+       "moving_time_s": 0
+      },
+      "moving_time_s": 0.0,
+      "start": "2025-02-01"
+     },
+     {
+      "count": 0,
+      "distance_m": 0.0,
+      "elevation_gain_m": 0.0,
+      "end": "2025-03-31",
+      "missing": {
+       "distance_m": 0,
+       "elevation_gain_m": 0,
+       "moving_time_s": 0
+      },
+      "moving_time_s": 0.0,
+      "start": "2025-03-01"
+     },
+     {
+      "count": 0,
+      "distance_m": 0.0,
+      "elevation_gain_m": 0.0,
+      "end": "2025-04-30",
+      "missing": {
+       "distance_m": 0,
+       "elevation_gain_m": 0,
+       "moving_time_s": 0
+      },
+      "moving_time_s": 0.0,
+      "start": "2025-04-01"
+     },
+     {
+      "count": 0,
+      "distance_m": 0.0,
+      "elevation_gain_m": 0.0,
+      "end": "2025-05-31",
+      "missing": {
+       "distance_m": 0,
+       "elevation_gain_m": 0,
+       "moving_time_s": 0
+      },
+      "moving_time_s": 0.0,
+      "start": "2025-05-01"
+     },
+     {
+      "count": 0,
+      "distance_m": 0.0,
+      "elevation_gain_m": 0.0,
+      "end": "2025-06-30",
+      "missing": {
+       "distance_m": 0,
+       "elevation_gain_m": 0,
+       "moving_time_s": 0
+      },
+      "moving_time_s": 0.0,
+      "start": "2025-06-01"
+     },
+     {
+      "count": 0,
+      "distance_m": 0.0,
+      "elevation_gain_m": 0.0,
+      "end": "2025-07-31",
+      "missing": {
+       "distance_m": 0,
+       "elevation_gain_m": 0,
+       "moving_time_s": 0
+      },
+      "moving_time_s": 0.0,
+      "start": "2025-07-01"
+     },
+     {
+      "count": 0,
+      "distance_m": 0.0,
+      "elevation_gain_m": 0.0,
+      "end": "2025-08-31",
+      "missing": {
+       "distance_m": 0,
+       "elevation_gain_m": 0,
+       "moving_time_s": 0
+      },
+      "moving_time_s": 0.0,
+      "start": "2025-08-01"
+     },
+     {
+      "count": 0,
+      "distance_m": 0.0,
+      "elevation_gain_m": 0.0,
+      "end": "2025-09-30",
+      "missing": {
+       "distance_m": 0,
+       "elevation_gain_m": 0,
+       "moving_time_s": 0
+      },
+      "moving_time_s": 0.0,
+      "start": "2025-09-01"
+     },
+     {
+      "count": 0,
+      "distance_m": 0.0,
+      "elevation_gain_m": 0.0,
+      "end": "2025-10-31",
+      "missing": {
+       "distance_m": 0,
+       "elevation_gain_m": 0,
+       "moving_time_s": 0
+      },
+      "moving_time_s": 0.0,
+      "start": "2025-10-01"
+     },
+     {
+      "count": 0,
+      "distance_m": 0.0,
+      "elevation_gain_m": 0.0,
+      "end": "2025-11-30",
+      "missing": {
+       "distance_m": 0,
+       "elevation_gain_m": 0,
+       "moving_time_s": 0
+      },
+      "moving_time_s": 0.0,
+      "start": "2025-11-01"
+     },
+     {
+      "count": 0,
+      "distance_m": 0.0,
+      "elevation_gain_m": 0.0,
+      "end": "2025-12-31",
+      "missing": {
+       "distance_m": 0,
+       "elevation_gain_m": 0,
+       "moving_time_s": 0
+      },
+      "moving_time_s": 0.0,
+      "start": "2025-12-01"
+     },
+     {
+      "count": 3,
+      "distance_m": 56274.956237400664,
+      "elevation_gain_m": 832.149999999838,
+      "end": "2026-01-31",
+      "missing": {
+       "distance_m": 0,
+       "elevation_gain_m": 0,
+       "moving_time_s": 0
+      },
+      "moving_time_s": 15600.0,
+      "start": "2026-01-01"
+     },
+     {
+      "count": 3,
+      "distance_m": 56027.65627847874,
+      "elevation_gain_m": 832.149999999838,
+      "end": "2026-02-28",
+      "missing": {
+       "distance_m": 0,
+       "elevation_gain_m": 0,
+       "moving_time_s": 0
+      },
+      "moving_time_s": 15600.0,
+      "start": "2026-02-01"
+     },
+     {
+      "count": 3,
+      "distance_m": 61536.893949017394,
+      "elevation_gain_m": 924.1999999998068,
+      "end": "2026-03-31",
+      "missing": {
+       "distance_m": 0,
+       "elevation_gain_m": 0,
+       "moving_time_s": 0
+      },
+      "moving_time_s": 16800.0,
+      "start": "2026-03-01"
+     },
+     {
+      "count": 3,
+      "distance_m": 56248.22250579418,
+      "elevation_gain_m": 832.149999999838,
+      "end": "2026-04-15",
+      "missing": {
+       "distance_m": 0,
+       "elevation_gain_m": 0,
+       "moving_time_s": 0
+      },
+      "moving_time_s": 15600.0,
+      "start": "2026-04-01"
+     }
+    ],
+    "change_pct": {
+     "count": null,
+     "distance_m": null,
+     "elevation_gain_m": null,
+     "moving_time_s": null
+    },
+    "end": "2026-04-15",
+    "prior_end": "2023-04-15",
+    "prior_start": "2020-04-15",
+    "prior_totals": {
+     "count": 0,
+     "distance_m": 0.0,
+     "elevation_gain_m": 0.0,
+     "missing": {
+      "distance_m": 0,
+      "elevation_gain_m": 0,
+      "moving_time_s": 0
+     },
+     "moving_time_s": 0.0
+    },
+    "range": "3Y",
+    "sport": "cross_country_skiing",
+    "start": "2023-04-16",
+    "timezone": "America/Denver",
+    "totals": {
+     "count": 12,
+     "distance_m": 230087.72897069098,
+     "elevation_gain_m": 3420.6499999993202,
+     "missing": {
+      "distance_m": 0,
+      "elevation_gain_m": 0,
+      "moving_time_s": 0
+     },
+     "moving_time_s": 63600.0
     },
     "version": "1.0.0"
    },
@@ -11978,6 +13943,100 @@
       "moving_time_s": 0
      },
      "moving_time_s": 10800.0
+    },
+    "version": "1.0.0"
+   },
+   "ALL": {
+    "as_of": "2026-04-15",
+    "bucket": "month",
+    "buckets": [
+     {
+      "count": 3,
+      "distance_m": 56274.956237400664,
+      "elevation_gain_m": 832.149999999838,
+      "end": "2026-01-31",
+      "missing": {
+       "distance_m": 0,
+       "elevation_gain_m": 0,
+       "moving_time_s": 0
+      },
+      "moving_time_s": 15600.0,
+      "start": "2026-01-10"
+     },
+     {
+      "count": 3,
+      "distance_m": 56027.65627847874,
+      "elevation_gain_m": 832.149999999838,
+      "end": "2026-02-28",
+      "missing": {
+       "distance_m": 0,
+       "elevation_gain_m": 0,
+       "moving_time_s": 0
+      },
+      "moving_time_s": 15600.0,
+      "start": "2026-02-01"
+     },
+     {
+      "count": 3,
+      "distance_m": 61536.893949017394,
+      "elevation_gain_m": 924.1999999998068,
+      "end": "2026-03-31",
+      "missing": {
+       "distance_m": 0,
+       "elevation_gain_m": 0,
+       "moving_time_s": 0
+      },
+      "moving_time_s": 16800.0,
+      "start": "2026-03-01"
+     },
+     {
+      "count": 3,
+      "distance_m": 56248.22250579418,
+      "elevation_gain_m": 832.149999999838,
+      "end": "2026-04-15",
+      "missing": {
+       "distance_m": 0,
+       "elevation_gain_m": 0,
+       "moving_time_s": 0
+      },
+      "moving_time_s": 15600.0,
+      "start": "2026-04-01"
+     }
+    ],
+    "change_pct": {
+     "count": null,
+     "distance_m": null,
+     "elevation_gain_m": null,
+     "moving_time_s": null
+    },
+    "end": "2026-04-15",
+    "prior_end": "2026-01-10",
+    "prior_start": "2026-01-10",
+    "prior_totals": {
+     "count": 0,
+     "distance_m": 0.0,
+     "elevation_gain_m": 0.0,
+     "missing": {
+      "distance_m": 0,
+      "elevation_gain_m": 0,
+      "moving_time_s": 0
+     },
+     "moving_time_s": 0.0
+    },
+    "range": "ALL",
+    "sport": "cross_country_skiing",
+    "start": "2026-01-10",
+    "timezone": "America/Denver",
+    "totals": {
+     "count": 12,
+     "distance_m": 230087.72897069098,
+     "elevation_gain_m": 3420.6499999993202,
+     "missing": {
+      "distance_m": 0,
+      "elevation_gain_m": 0,
+      "moving_time_s": 0
+     },
+     "moving_time_s": 63600.0
     },
     "version": "1.0.0"
    },
@@ -13409,6 +15468,412 @@
     },
     "version": "1.0.0"
    },
+   "28D": {
+    "as_of": "2026-04-15",
+    "bucket": "day",
+    "buckets": [
+     {
+      "count": 0,
+      "distance_m": 0.0,
+      "elevation_gain_m": 0.0,
+      "end": "2026-03-19",
+      "missing": {
+       "distance_m": 0,
+       "elevation_gain_m": 0,
+       "moving_time_s": 0
+      },
+      "moving_time_s": 0.0,
+      "start": "2026-03-19"
+     },
+     {
+      "count": 0,
+      "distance_m": 0.0,
+      "elevation_gain_m": 0.0,
+      "end": "2026-03-20",
+      "missing": {
+       "distance_m": 0,
+       "elevation_gain_m": 0,
+       "moving_time_s": 0
+      },
+      "moving_time_s": 0.0,
+      "start": "2026-03-20"
+     },
+     {
+      "count": 1,
+      "distance_m": 51816.90852377978,
+      "elevation_gain_m": 351.9499999998013,
+      "end": "2026-03-21",
+      "missing": {
+       "distance_m": 0,
+       "elevation_gain_m": 0,
+       "moving_time_s": 0
+      },
+      "moving_time_s": 7200.0,
+      "start": "2026-03-21"
+     },
+     {
+      "count": 0,
+      "distance_m": 0.0,
+      "elevation_gain_m": 0.0,
+      "end": "2026-03-22",
+      "missing": {
+       "distance_m": 0,
+       "elevation_gain_m": 0,
+       "moving_time_s": 0
+      },
+      "moving_time_s": 0.0,
+      "start": "2026-03-22"
+     },
+     {
+      "count": 0,
+      "distance_m": 0.0,
+      "elevation_gain_m": 0.0,
+      "end": "2026-03-23",
+      "missing": {
+       "distance_m": 0,
+       "elevation_gain_m": 0,
+       "moving_time_s": 0
+      },
+      "moving_time_s": 0.0,
+      "start": "2026-03-23"
+     },
+     {
+      "count": 0,
+      "distance_m": 0.0,
+      "elevation_gain_m": 0.0,
+      "end": "2026-03-24",
+      "missing": {
+       "distance_m": 0,
+       "elevation_gain_m": 0,
+       "moving_time_s": 0
+      },
+      "moving_time_s": 0.0,
+      "start": "2026-03-24"
+     },
+     {
+      "count": 0,
+      "distance_m": 0.0,
+      "elevation_gain_m": 0.0,
+      "end": "2026-03-25",
+      "missing": {
+       "distance_m": 0,
+       "elevation_gain_m": 0,
+       "moving_time_s": 0
+      },
+      "moving_time_s": 0.0,
+      "start": "2026-03-25"
+     },
+     {
+      "count": 1,
+      "distance_m": 41979.481936608,
+      "elevation_gain_m": 338.7499999999252,
+      "end": "2026-03-26",
+      "missing": {
+       "distance_m": 0,
+       "elevation_gain_m": 0,
+       "moving_time_s": 0
+      },
+      "moving_time_s": 6000.0,
+      "start": "2026-03-26"
+     },
+     {
+      "count": 0,
+      "distance_m": 0.0,
+      "elevation_gain_m": 0.0,
+      "end": "2026-03-27",
+      "missing": {
+       "distance_m": 0,
+       "elevation_gain_m": 0,
+       "moving_time_s": 0
+      },
+      "moving_time_s": 0.0,
+      "start": "2026-03-27"
+     },
+     {
+      "count": 0,
+      "distance_m": 0.0,
+      "elevation_gain_m": 0.0,
+      "end": "2026-03-28",
+      "missing": {
+       "distance_m": 0,
+       "elevation_gain_m": 0,
+       "moving_time_s": 0
+      },
+      "moving_time_s": 0.0,
+      "start": "2026-03-28"
+     },
+     {
+      "count": 0,
+      "distance_m": 0.0,
+      "elevation_gain_m": 0.0,
+      "end": "2026-03-29",
+      "missing": {
+       "distance_m": 0,
+       "elevation_gain_m": 0,
+       "moving_time_s": 0
+      },
+      "moving_time_s": 0.0,
+      "start": "2026-03-29"
+     },
+     {
+      "count": 0,
+      "distance_m": 0.0,
+      "elevation_gain_m": 0.0,
+      "end": "2026-03-30",
+      "missing": {
+       "distance_m": 0,
+       "elevation_gain_m": 0,
+       "moving_time_s": 0
+      },
+      "moving_time_s": 0.0,
+      "start": "2026-03-30"
+     },
+     {
+      "count": 1,
+      "distance_m": 51094.28786967392,
+      "elevation_gain_m": 351.9499999998013,
+      "end": "2026-03-31",
+      "missing": {
+       "distance_m": 0,
+       "elevation_gain_m": 0,
+       "moving_time_s": 0
+      },
+      "moving_time_s": 7200.0,
+      "start": "2026-03-31"
+     },
+     {
+      "count": 0,
+      "distance_m": 0.0,
+      "elevation_gain_m": 0.0,
+      "end": "2026-04-01",
+      "missing": {
+       "distance_m": 0,
+       "elevation_gain_m": 0,
+       "moving_time_s": 0
+      },
+      "moving_time_s": 0.0,
+      "start": "2026-04-01"
+     },
+     {
+      "count": 0,
+      "distance_m": 0.0,
+      "elevation_gain_m": 0.0,
+      "end": "2026-04-02",
+      "missing": {
+       "distance_m": 0,
+       "elevation_gain_m": 0,
+       "moving_time_s": 0
+      },
+      "moving_time_s": 0.0,
+      "start": "2026-04-02"
+     },
+     {
+      "count": 0,
+      "distance_m": 0.0,
+      "elevation_gain_m": 0.0,
+      "end": "2026-04-03",
+      "missing": {
+       "distance_m": 0,
+       "elevation_gain_m": 0,
+       "moving_time_s": 0
+      },
+      "moving_time_s": 0.0,
+      "start": "2026-04-03"
+     },
+     {
+      "count": 0,
+      "distance_m": 0.0,
+      "elevation_gain_m": 0.0,
+      "end": "2026-04-04",
+      "missing": {
+       "distance_m": 0,
+       "elevation_gain_m": 0,
+       "moving_time_s": 0
+      },
+      "moving_time_s": 0.0,
+      "start": "2026-04-04"
+     },
+     {
+      "count": 0,
+      "distance_m": 0.0,
+      "elevation_gain_m": 0.0,
+      "end": "2026-04-05",
+      "missing": {
+       "distance_m": 0,
+       "elevation_gain_m": 0,
+       "moving_time_s": 0
+      },
+      "moving_time_s": 0.0,
+      "start": "2026-04-05"
+     },
+     {
+      "count": 0,
+      "distance_m": 0.0,
+      "elevation_gain_m": 0.0,
+      "end": "2026-04-06",
+      "missing": {
+       "distance_m": 0,
+       "elevation_gain_m": 0,
+       "moving_time_s": 0
+      },
+      "moving_time_s": 0.0,
+      "start": "2026-04-06"
+     },
+     {
+      "count": 0,
+      "distance_m": 0.0,
+      "elevation_gain_m": 0.0,
+      "end": "2026-04-07",
+      "missing": {
+       "distance_m": 0,
+       "elevation_gain_m": 0,
+       "moving_time_s": 0
+      },
+      "moving_time_s": 0.0,
+      "start": "2026-04-07"
+     },
+     {
+      "count": 0,
+      "distance_m": 0.0,
+      "elevation_gain_m": 0.0,
+      "end": "2026-04-08",
+      "missing": {
+       "distance_m": 0,
+       "elevation_gain_m": 0,
+       "moving_time_s": 0
+      },
+      "moving_time_s": 0.0,
+      "start": "2026-04-08"
+     },
+     {
+      "count": 0,
+      "distance_m": 0.0,
+      "elevation_gain_m": 0.0,
+      "end": "2026-04-09",
+      "missing": {
+       "distance_m": 0,
+       "elevation_gain_m": 0,
+       "moving_time_s": 0
+      },
+      "moving_time_s": 0.0,
+      "start": "2026-04-09"
+     },
+     {
+      "count": 0,
+      "distance_m": 0.0,
+      "elevation_gain_m": 0.0,
+      "end": "2026-04-10",
+      "missing": {
+       "distance_m": 0,
+       "elevation_gain_m": 0,
+       "moving_time_s": 0
+      },
+      "moving_time_s": 0.0,
+      "start": "2026-04-10"
+     },
+     {
+      "count": 0,
+      "distance_m": 0.0,
+      "elevation_gain_m": 0.0,
+      "end": "2026-04-11",
+      "missing": {
+       "distance_m": 0,
+       "elevation_gain_m": 0,
+       "moving_time_s": 0
+      },
+      "moving_time_s": 0.0,
+      "start": "2026-04-11"
+     },
+     {
+      "count": 1,
+      "distance_m": 43174.53415424653,
+      "elevation_gain_m": 338.7499999999252,
+      "end": "2026-04-12",
+      "missing": {
+       "distance_m": 0,
+       "elevation_gain_m": 0,
+       "moving_time_s": 0
+      },
+      "moving_time_s": 6000.0,
+      "start": "2026-04-12"
+     },
+     {
+      "count": 0,
+      "distance_m": 0.0,
+      "elevation_gain_m": 0.0,
+      "end": "2026-04-13",
+      "missing": {
+       "distance_m": 0,
+       "elevation_gain_m": 0,
+       "moving_time_s": 0
+      },
+      "moving_time_s": 0.0,
+      "start": "2026-04-13"
+     },
+     {
+      "count": 0,
+      "distance_m": 0.0,
+      "elevation_gain_m": 0.0,
+      "end": "2026-04-14",
+      "missing": {
+       "distance_m": 0,
+       "elevation_gain_m": 0,
+       "moving_time_s": 0
+      },
+      "moving_time_s": 0.0,
+      "start": "2026-04-14"
+     },
+     {
+      "count": 0,
+      "distance_m": 0.0,
+      "elevation_gain_m": 0.0,
+      "end": "2026-04-15",
+      "missing": {
+       "distance_m": 0,
+       "elevation_gain_m": 0,
+       "moving_time_s": 0
+      },
+      "moving_time_s": 0.0,
+      "start": "2026-04-15"
+     }
+    ],
+    "change_pct": {
+     "count": 33.333333333333336,
+     "distance_m": 29.990913085330288,
+     "elevation_gain_m": 32.489330072419186,
+     "moving_time_s": 29.41176470588235
+    },
+    "end": "2026-04-15",
+    "prior_end": "2026-03-18",
+    "prior_start": "2026-02-19",
+    "prior_totals": {
+     "count": 3,
+     "distance_m": 144675.6607985791,
+     "elevation_gain_m": 1042.6499999995278,
+     "missing": {
+      "distance_m": 0,
+      "elevation_gain_m": 0,
+      "moving_time_s": 0
+     },
+     "moving_time_s": 20400.0
+    },
+    "range": "28D",
+    "sport": "cycling",
+    "start": "2026-03-19",
+    "timezone": "America/Denver",
+    "totals": {
+     "count": 4,
+     "distance_m": 188065.21248430823,
+     "elevation_gain_m": 1381.399999999453,
+     "missing": {
+      "distance_m": 0,
+      "elevation_gain_m": 0,
+      "moving_time_s": 0
+     },
+     "moving_time_s": 26400.0
+    },
+    "version": "1.0.0"
+   },
    "3M": {
     "as_of": "2026-04-15",
     "bucket": "week",
@@ -13630,6 +16095,529 @@
       "moving_time_s": 0
      },
      "moving_time_s": 60000.0
+    },
+    "version": "1.0.0"
+   },
+   "3Y": {
+    "as_of": "2026-04-15",
+    "bucket": "month",
+    "buckets": [
+     {
+      "count": 0,
+      "distance_m": 0.0,
+      "elevation_gain_m": 0.0,
+      "end": "2023-04-30",
+      "missing": {
+       "distance_m": 0,
+       "elevation_gain_m": 0,
+       "moving_time_s": 0
+      },
+      "moving_time_s": 0.0,
+      "start": "2023-04-16"
+     },
+     {
+      "count": 0,
+      "distance_m": 0.0,
+      "elevation_gain_m": 0.0,
+      "end": "2023-05-31",
+      "missing": {
+       "distance_m": 0,
+       "elevation_gain_m": 0,
+       "moving_time_s": 0
+      },
+      "moving_time_s": 0.0,
+      "start": "2023-05-01"
+     },
+     {
+      "count": 0,
+      "distance_m": 0.0,
+      "elevation_gain_m": 0.0,
+      "end": "2023-06-30",
+      "missing": {
+       "distance_m": 0,
+       "elevation_gain_m": 0,
+       "moving_time_s": 0
+      },
+      "moving_time_s": 0.0,
+      "start": "2023-06-01"
+     },
+     {
+      "count": 0,
+      "distance_m": 0.0,
+      "elevation_gain_m": 0.0,
+      "end": "2023-07-31",
+      "missing": {
+       "distance_m": 0,
+       "elevation_gain_m": 0,
+       "moving_time_s": 0
+      },
+      "moving_time_s": 0.0,
+      "start": "2023-07-01"
+     },
+     {
+      "count": 0,
+      "distance_m": 0.0,
+      "elevation_gain_m": 0.0,
+      "end": "2023-08-31",
+      "missing": {
+       "distance_m": 0,
+       "elevation_gain_m": 0,
+       "moving_time_s": 0
+      },
+      "moving_time_s": 0.0,
+      "start": "2023-08-01"
+     },
+     {
+      "count": 0,
+      "distance_m": 0.0,
+      "elevation_gain_m": 0.0,
+      "end": "2023-09-30",
+      "missing": {
+       "distance_m": 0,
+       "elevation_gain_m": 0,
+       "moving_time_s": 0
+      },
+      "moving_time_s": 0.0,
+      "start": "2023-09-01"
+     },
+     {
+      "count": 0,
+      "distance_m": 0.0,
+      "elevation_gain_m": 0.0,
+      "end": "2023-10-31",
+      "missing": {
+       "distance_m": 0,
+       "elevation_gain_m": 0,
+       "moving_time_s": 0
+      },
+      "moving_time_s": 0.0,
+      "start": "2023-10-01"
+     },
+     {
+      "count": 0,
+      "distance_m": 0.0,
+      "elevation_gain_m": 0.0,
+      "end": "2023-11-30",
+      "missing": {
+       "distance_m": 0,
+       "elevation_gain_m": 0,
+       "moving_time_s": 0
+      },
+      "moving_time_s": 0.0,
+      "start": "2023-11-01"
+     },
+     {
+      "count": 0,
+      "distance_m": 0.0,
+      "elevation_gain_m": 0.0,
+      "end": "2023-12-31",
+      "missing": {
+       "distance_m": 0,
+       "elevation_gain_m": 0,
+       "moving_time_s": 0
+      },
+      "moving_time_s": 0.0,
+      "start": "2023-12-01"
+     },
+     {
+      "count": 0,
+      "distance_m": 0.0,
+      "elevation_gain_m": 0.0,
+      "end": "2024-01-31",
+      "missing": {
+       "distance_m": 0,
+       "elevation_gain_m": 0,
+       "moving_time_s": 0
+      },
+      "moving_time_s": 0.0,
+      "start": "2024-01-01"
+     },
+     {
+      "count": 0,
+      "distance_m": 0.0,
+      "elevation_gain_m": 0.0,
+      "end": "2024-02-29",
+      "missing": {
+       "distance_m": 0,
+       "elevation_gain_m": 0,
+       "moving_time_s": 0
+      },
+      "moving_time_s": 0.0,
+      "start": "2024-02-01"
+     },
+     {
+      "count": 0,
+      "distance_m": 0.0,
+      "elevation_gain_m": 0.0,
+      "end": "2024-03-31",
+      "missing": {
+       "distance_m": 0,
+       "elevation_gain_m": 0,
+       "moving_time_s": 0
+      },
+      "moving_time_s": 0.0,
+      "start": "2024-03-01"
+     },
+     {
+      "count": 0,
+      "distance_m": 0.0,
+      "elevation_gain_m": 0.0,
+      "end": "2024-04-30",
+      "missing": {
+       "distance_m": 0,
+       "elevation_gain_m": 0,
+       "moving_time_s": 0
+      },
+      "moving_time_s": 0.0,
+      "start": "2024-04-01"
+     },
+     {
+      "count": 0,
+      "distance_m": 0.0,
+      "elevation_gain_m": 0.0,
+      "end": "2024-05-31",
+      "missing": {
+       "distance_m": 0,
+       "elevation_gain_m": 0,
+       "moving_time_s": 0
+      },
+      "moving_time_s": 0.0,
+      "start": "2024-05-01"
+     },
+     {
+      "count": 0,
+      "distance_m": 0.0,
+      "elevation_gain_m": 0.0,
+      "end": "2024-06-30",
+      "missing": {
+       "distance_m": 0,
+       "elevation_gain_m": 0,
+       "moving_time_s": 0
+      },
+      "moving_time_s": 0.0,
+      "start": "2024-06-01"
+     },
+     {
+      "count": 0,
+      "distance_m": 0.0,
+      "elevation_gain_m": 0.0,
+      "end": "2024-07-31",
+      "missing": {
+       "distance_m": 0,
+       "elevation_gain_m": 0,
+       "moving_time_s": 0
+      },
+      "moving_time_s": 0.0,
+      "start": "2024-07-01"
+     },
+     {
+      "count": 0,
+      "distance_m": 0.0,
+      "elevation_gain_m": 0.0,
+      "end": "2024-08-31",
+      "missing": {
+       "distance_m": 0,
+       "elevation_gain_m": 0,
+       "moving_time_s": 0
+      },
+      "moving_time_s": 0.0,
+      "start": "2024-08-01"
+     },
+     {
+      "count": 0,
+      "distance_m": 0.0,
+      "elevation_gain_m": 0.0,
+      "end": "2024-09-30",
+      "missing": {
+       "distance_m": 0,
+       "elevation_gain_m": 0,
+       "moving_time_s": 0
+      },
+      "moving_time_s": 0.0,
+      "start": "2024-09-01"
+     },
+     {
+      "count": 0,
+      "distance_m": 0.0,
+      "elevation_gain_m": 0.0,
+      "end": "2024-10-31",
+      "missing": {
+       "distance_m": 0,
+       "elevation_gain_m": 0,
+       "moving_time_s": 0
+      },
+      "moving_time_s": 0.0,
+      "start": "2024-10-01"
+     },
+     {
+      "count": 0,
+      "distance_m": 0.0,
+      "elevation_gain_m": 0.0,
+      "end": "2024-11-30",
+      "missing": {
+       "distance_m": 0,
+       "elevation_gain_m": 0,
+       "moving_time_s": 0
+      },
+      "moving_time_s": 0.0,
+      "start": "2024-11-01"
+     },
+     {
+      "count": 0,
+      "distance_m": 0.0,
+      "elevation_gain_m": 0.0,
+      "end": "2024-12-31",
+      "missing": {
+       "distance_m": 0,
+       "elevation_gain_m": 0,
+       "moving_time_s": 0
+      },
+      "moving_time_s": 0.0,
+      "start": "2024-12-01"
+     },
+     {
+      "count": 0,
+      "distance_m": 0.0,
+      "elevation_gain_m": 0.0,
+      "end": "2025-01-31",
+      "missing": {
+       "distance_m": 0,
+       "elevation_gain_m": 0,
+       "moving_time_s": 0
+      },
+      "moving_time_s": 0.0,
+      "start": "2025-01-01"
+     },
+     {
+      "count": 0,
+      "distance_m": 0.0,
+      "elevation_gain_m": 0.0,
+      "end": "2025-02-28",
+      "missing": {
+       "distance_m": 0,
+       "elevation_gain_m": 0,
+       "moving_time_s": 0
+      },
+      "moving_time_s": 0.0,
+      "start": "2025-02-01"
+     },
+     {
+      "count": 0,
+      "distance_m": 0.0,
+      "elevation_gain_m": 0.0,
+      "end": "2025-03-31",
+      "missing": {
+       "distance_m": 0,
+       "elevation_gain_m": 0,
+       "moving_time_s": 0
+      },
+      "moving_time_s": 0.0,
+      "start": "2025-03-01"
+     },
+     {
+      "count": 0,
+      "distance_m": 0.0,
+      "elevation_gain_m": 0.0,
+      "end": "2025-04-30",
+      "missing": {
+       "distance_m": 0,
+       "elevation_gain_m": 0,
+       "moving_time_s": 0
+      },
+      "moving_time_s": 0.0,
+      "start": "2025-04-01"
+     },
+     {
+      "count": 0,
+      "distance_m": 0.0,
+      "elevation_gain_m": 0.0,
+      "end": "2025-05-31",
+      "missing": {
+       "distance_m": 0,
+       "elevation_gain_m": 0,
+       "moving_time_s": 0
+      },
+      "moving_time_s": 0.0,
+      "start": "2025-05-01"
+     },
+     {
+      "count": 0,
+      "distance_m": 0.0,
+      "elevation_gain_m": 0.0,
+      "end": "2025-06-30",
+      "missing": {
+       "distance_m": 0,
+       "elevation_gain_m": 0,
+       "moving_time_s": 0
+      },
+      "moving_time_s": 0.0,
+      "start": "2025-06-01"
+     },
+     {
+      "count": 0,
+      "distance_m": 0.0,
+      "elevation_gain_m": 0.0,
+      "end": "2025-07-31",
+      "missing": {
+       "distance_m": 0,
+       "elevation_gain_m": 0,
+       "moving_time_s": 0
+      },
+      "moving_time_s": 0.0,
+      "start": "2025-07-01"
+     },
+     {
+      "count": 0,
+      "distance_m": 0.0,
+      "elevation_gain_m": 0.0,
+      "end": "2025-08-31",
+      "missing": {
+       "distance_m": 0,
+       "elevation_gain_m": 0,
+       "moving_time_s": 0
+      },
+      "moving_time_s": 0.0,
+      "start": "2025-08-01"
+     },
+     {
+      "count": 0,
+      "distance_m": 0.0,
+      "elevation_gain_m": 0.0,
+      "end": "2025-09-30",
+      "missing": {
+       "distance_m": 0,
+       "elevation_gain_m": 0,
+       "moving_time_s": 0
+      },
+      "moving_time_s": 0.0,
+      "start": "2025-09-01"
+     },
+     {
+      "count": 0,
+      "distance_m": 0.0,
+      "elevation_gain_m": 0.0,
+      "end": "2025-10-31",
+      "missing": {
+       "distance_m": 0,
+       "elevation_gain_m": 0,
+       "moving_time_s": 0
+      },
+      "moving_time_s": 0.0,
+      "start": "2025-10-01"
+     },
+     {
+      "count": 0,
+      "distance_m": 0.0,
+      "elevation_gain_m": 0.0,
+      "end": "2025-11-30",
+      "missing": {
+       "distance_m": 0,
+       "elevation_gain_m": 0,
+       "moving_time_s": 0
+      },
+      "moving_time_s": 0.0,
+      "start": "2025-11-01"
+     },
+     {
+      "count": 0,
+      "distance_m": 0.0,
+      "elevation_gain_m": 0.0,
+      "end": "2025-12-31",
+      "missing": {
+       "distance_m": 0,
+       "elevation_gain_m": 0,
+       "moving_time_s": 0
+      },
+      "moving_time_s": 0.0,
+      "start": "2025-12-01"
+     },
+     {
+      "count": 3,
+      "distance_m": 136313.0540491974,
+      "elevation_gain_m": 1029.4499999996517,
+      "end": "2026-01-31",
+      "missing": {
+       "distance_m": 0,
+       "elevation_gain_m": 0,
+       "moving_time_s": 0
+      },
+      "moving_time_s": 19200.0,
+      "start": "2026-01-01"
+     },
+     {
+      "count": 3,
+      "distance_m": 146124.86735848704,
+      "elevation_gain_m": 1042.6499999995278,
+      "end": "2026-02-28",
+      "missing": {
+       "distance_m": 0,
+       "elevation_gain_m": 0,
+       "moving_time_s": 0
+      },
+      "moving_time_s": 20400.0,
+      "start": "2026-02-01"
+     },
+     {
+      "count": 4,
+      "distance_m": 195273.30377575816,
+      "elevation_gain_m": 1394.5999999993292,
+      "end": "2026-03-31",
+      "missing": {
+       "distance_m": 0,
+       "elevation_gain_m": 0,
+       "moving_time_s": 0
+      },
+      "moving_time_s": 27600.0,
+      "start": "2026-03-01"
+     },
+     {
+      "count": 1,
+      "distance_m": 43174.53415424653,
+      "elevation_gain_m": 338.7499999999252,
+      "end": "2026-04-15",
+      "missing": {
+       "distance_m": 0,
+       "elevation_gain_m": 0,
+       "moving_time_s": 0
+      },
+      "moving_time_s": 6000.0,
+      "start": "2026-04-01"
+     }
+    ],
+    "change_pct": {
+     "count": null,
+     "distance_m": null,
+     "elevation_gain_m": null,
+     "moving_time_s": null
+    },
+    "end": "2026-04-15",
+    "prior_end": "2023-04-15",
+    "prior_start": "2020-04-15",
+    "prior_totals": {
+     "count": 0,
+     "distance_m": 0.0,
+     "elevation_gain_m": 0.0,
+     "missing": {
+      "distance_m": 0,
+      "elevation_gain_m": 0,
+      "moving_time_s": 0
+     },
+     "moving_time_s": 0.0
+    },
+    "range": "3Y",
+    "sport": "cycling",
+    "start": "2023-04-16",
+    "timezone": "America/Denver",
+    "totals": {
+     "count": 11,
+     "distance_m": 520885.75933768915,
+     "elevation_gain_m": 3805.4499999984346,
+     "missing": {
+      "distance_m": 0,
+      "elevation_gain_m": 0,
+      "moving_time_s": 0
+     },
+     "moving_time_s": 73200.0
     },
     "version": "1.0.0"
    },
@@ -14156,6 +17144,100 @@
       "moving_time_s": 0
      },
      "moving_time_s": 6000.0
+    },
+    "version": "1.0.0"
+   },
+   "ALL": {
+    "as_of": "2026-04-15",
+    "bucket": "month",
+    "buckets": [
+     {
+      "count": 3,
+      "distance_m": 136313.0540491974,
+      "elevation_gain_m": 1029.4499999996517,
+      "end": "2026-01-31",
+      "missing": {
+       "distance_m": 0,
+       "elevation_gain_m": 0,
+       "moving_time_s": 0
+      },
+      "moving_time_s": 19200.0,
+      "start": "2026-01-01"
+     },
+     {
+      "count": 3,
+      "distance_m": 146124.86735848704,
+      "elevation_gain_m": 1042.6499999995278,
+      "end": "2026-02-28",
+      "missing": {
+       "distance_m": 0,
+       "elevation_gain_m": 0,
+       "moving_time_s": 0
+      },
+      "moving_time_s": 20400.0,
+      "start": "2026-02-01"
+     },
+     {
+      "count": 4,
+      "distance_m": 195273.30377575816,
+      "elevation_gain_m": 1394.5999999993292,
+      "end": "2026-03-31",
+      "missing": {
+       "distance_m": 0,
+       "elevation_gain_m": 0,
+       "moving_time_s": 0
+      },
+      "moving_time_s": 27600.0,
+      "start": "2026-03-01"
+     },
+     {
+      "count": 1,
+      "distance_m": 43174.53415424653,
+      "elevation_gain_m": 338.7499999999252,
+      "end": "2026-04-15",
+      "missing": {
+       "distance_m": 0,
+       "elevation_gain_m": 0,
+       "moving_time_s": 0
+      },
+      "moving_time_s": 6000.0,
+      "start": "2026-04-01"
+     }
+    ],
+    "change_pct": {
+     "count": null,
+     "distance_m": null,
+     "elevation_gain_m": null,
+     "moving_time_s": null
+    },
+    "end": "2026-04-15",
+    "prior_end": "2026-01-01",
+    "prior_start": "2026-01-01",
+    "prior_totals": {
+     "count": 0,
+     "distance_m": 0.0,
+     "elevation_gain_m": 0.0,
+     "missing": {
+      "distance_m": 0,
+      "elevation_gain_m": 0,
+      "moving_time_s": 0
+     },
+     "moving_time_s": 0.0
+    },
+    "range": "ALL",
+    "sport": "cycling",
+    "start": "2026-01-01",
+    "timezone": "America/Denver",
+    "totals": {
+     "count": 11,
+     "distance_m": 520885.75933768915,
+     "elevation_gain_m": 3805.4499999984346,
+     "missing": {
+      "distance_m": 0,
+      "elevation_gain_m": 0,
+      "moving_time_s": 0
+     },
+     "moving_time_s": 73200.0
     },
     "version": "1.0.0"
    },
@@ -15587,6 +18669,412 @@
     },
     "version": "1.0.0"
    },
+   "28D": {
+    "as_of": "2026-04-15",
+    "bucket": "day",
+    "buckets": [
+     {
+      "count": 0,
+      "distance_m": 0.0,
+      "elevation_gain_m": 0.0,
+      "end": "2026-03-19",
+      "missing": {
+       "distance_m": 0,
+       "elevation_gain_m": 0,
+       "moving_time_s": 0
+      },
+      "moving_time_s": 0.0,
+      "start": "2026-03-19"
+     },
+     {
+      "count": 0,
+      "distance_m": 0.0,
+      "elevation_gain_m": 0.0,
+      "end": "2026-03-20",
+      "missing": {
+       "distance_m": 0,
+       "elevation_gain_m": 0,
+       "moving_time_s": 0
+      },
+      "moving_time_s": 0.0,
+      "start": "2026-03-20"
+     },
+     {
+      "count": 0,
+      "distance_m": 0.0,
+      "elevation_gain_m": 0.0,
+      "end": "2026-03-21",
+      "missing": {
+       "distance_m": 0,
+       "elevation_gain_m": 0,
+       "moving_time_s": 0
+      },
+      "moving_time_s": 0.0,
+      "start": "2026-03-21"
+     },
+     {
+      "count": 1,
+      "distance_m": 10795.037361747049,
+      "elevation_gain_m": 351.9499999998013,
+      "end": "2026-03-22",
+      "missing": {
+       "distance_m": 0,
+       "elevation_gain_m": 0,
+       "moving_time_s": 0
+      },
+      "moving_time_s": 7200.0,
+      "start": "2026-03-22"
+     },
+     {
+      "count": 0,
+      "distance_m": 0.0,
+      "elevation_gain_m": 0.0,
+      "end": "2026-03-23",
+      "missing": {
+       "distance_m": 0,
+       "elevation_gain_m": 0,
+       "moving_time_s": 0
+      },
+      "moving_time_s": 0.0,
+      "start": "2026-03-23"
+     },
+     {
+      "count": 0,
+      "distance_m": 0.0,
+      "elevation_gain_m": 0.0,
+      "end": "2026-03-24",
+      "missing": {
+       "distance_m": 0,
+       "elevation_gain_m": 0,
+       "moving_time_s": 0
+      },
+      "moving_time_s": 0.0,
+      "start": "2026-03-24"
+     },
+     {
+      "count": 0,
+      "distance_m": 0.0,
+      "elevation_gain_m": 0.0,
+      "end": "2026-03-25",
+      "missing": {
+       "distance_m": 0,
+       "elevation_gain_m": 0,
+       "moving_time_s": 0
+      },
+      "moving_time_s": 0.0,
+      "start": "2026-03-25"
+     },
+     {
+      "count": 0,
+      "distance_m": 0.0,
+      "elevation_gain_m": 0.0,
+      "end": "2026-03-26",
+      "missing": {
+       "distance_m": 0,
+       "elevation_gain_m": 0,
+       "moving_time_s": 0
+      },
+      "moving_time_s": 0.0,
+      "start": "2026-03-26"
+     },
+     {
+      "count": 0,
+      "distance_m": 0.0,
+      "elevation_gain_m": 0.0,
+      "end": "2026-03-27",
+      "missing": {
+       "distance_m": 0,
+       "elevation_gain_m": 0,
+       "moving_time_s": 0
+      },
+      "moving_time_s": 0.0,
+      "start": "2026-03-27"
+     },
+     {
+      "count": 0,
+      "distance_m": 0.0,
+      "elevation_gain_m": 0.0,
+      "end": "2026-03-28",
+      "missing": {
+       "distance_m": 0,
+       "elevation_gain_m": 0,
+       "moving_time_s": 0
+      },
+      "moving_time_s": 0.0,
+      "start": "2026-03-28"
+     },
+     {
+      "count": 0,
+      "distance_m": 0.0,
+      "elevation_gain_m": 0.0,
+      "end": "2026-03-29",
+      "missing": {
+       "distance_m": 0,
+       "elevation_gain_m": 0,
+       "moving_time_s": 0
+      },
+      "moving_time_s": 0.0,
+      "start": "2026-03-29"
+     },
+     {
+      "count": 0,
+      "distance_m": 0.0,
+      "elevation_gain_m": 0.0,
+      "end": "2026-03-30",
+      "missing": {
+       "distance_m": 0,
+       "elevation_gain_m": 0,
+       "moving_time_s": 0
+      },
+      "moving_time_s": 0.0,
+      "start": "2026-03-30"
+     },
+     {
+      "count": 0,
+      "distance_m": 0.0,
+      "elevation_gain_m": 0.0,
+      "end": "2026-03-31",
+      "missing": {
+       "distance_m": 0,
+       "elevation_gain_m": 0,
+       "moving_time_s": 0
+      },
+      "moving_time_s": 0.0,
+      "start": "2026-03-31"
+     },
+     {
+      "count": 0,
+      "distance_m": 0.0,
+      "elevation_gain_m": 0.0,
+      "end": "2026-04-01",
+      "missing": {
+       "distance_m": 0,
+       "elevation_gain_m": 0,
+       "moving_time_s": 0
+      },
+      "moving_time_s": 0.0,
+      "start": "2026-04-01"
+     },
+     {
+      "count": 1,
+      "distance_m": 10074.781969777683,
+      "elevation_gain_m": 351.9499999998013,
+      "end": "2026-04-02",
+      "missing": {
+       "distance_m": 0,
+       "elevation_gain_m": 0,
+       "moving_time_s": 0
+      },
+      "moving_time_s": 7200.0,
+      "start": "2026-04-02"
+     },
+     {
+      "count": 0,
+      "distance_m": 0.0,
+      "elevation_gain_m": 0.0,
+      "end": "2026-04-03",
+      "missing": {
+       "distance_m": 0,
+       "elevation_gain_m": 0,
+       "moving_time_s": 0
+      },
+      "moving_time_s": 0.0,
+      "start": "2026-04-03"
+     },
+     {
+      "count": 0,
+      "distance_m": 0.0,
+      "elevation_gain_m": 0.0,
+      "end": "2026-04-04",
+      "missing": {
+       "distance_m": 0,
+       "elevation_gain_m": 0,
+       "moving_time_s": 0
+      },
+      "moving_time_s": 0.0,
+      "start": "2026-04-04"
+     },
+     {
+      "count": 0,
+      "distance_m": 0.0,
+      "elevation_gain_m": 0.0,
+      "end": "2026-04-05",
+      "missing": {
+       "distance_m": 0,
+       "elevation_gain_m": 0,
+       "moving_time_s": 0
+      },
+      "moving_time_s": 0.0,
+      "start": "2026-04-05"
+     },
+     {
+      "count": 0,
+      "distance_m": 0.0,
+      "elevation_gain_m": 0.0,
+      "end": "2026-04-06",
+      "missing": {
+       "distance_m": 0,
+       "elevation_gain_m": 0,
+       "moving_time_s": 0
+      },
+      "moving_time_s": 0.0,
+      "start": "2026-04-06"
+     },
+     {
+      "count": 1,
+      "distance_m": 12593.1189037142,
+      "elevation_gain_m": 445.8799999998912,
+      "end": "2026-04-07",
+      "missing": {
+       "distance_m": 0,
+       "elevation_gain_m": 0,
+       "moving_time_s": 0
+      },
+      "moving_time_s": 8400.0,
+      "start": "2026-04-07"
+     },
+     {
+      "count": 0,
+      "distance_m": 0.0,
+      "elevation_gain_m": 0.0,
+      "end": "2026-04-08",
+      "missing": {
+       "distance_m": 0,
+       "elevation_gain_m": 0,
+       "moving_time_s": 0
+      },
+      "moving_time_s": 0.0,
+      "start": "2026-04-08"
+     },
+     {
+      "count": 0,
+      "distance_m": 0.0,
+      "elevation_gain_m": 0.0,
+      "end": "2026-04-09",
+      "missing": {
+       "distance_m": 0,
+       "elevation_gain_m": 0,
+       "moving_time_s": 0
+      },
+      "moving_time_s": 0.0,
+      "start": "2026-04-09"
+     },
+     {
+      "count": 0,
+      "distance_m": 0.0,
+      "elevation_gain_m": 0.0,
+      "end": "2026-04-10",
+      "missing": {
+       "distance_m": 0,
+       "elevation_gain_m": 0,
+       "moving_time_s": 0
+      },
+      "moving_time_s": 0.0,
+      "start": "2026-04-10"
+     },
+     {
+      "count": 0,
+      "distance_m": 0.0,
+      "elevation_gain_m": 0.0,
+      "end": "2026-04-11",
+      "missing": {
+       "distance_m": 0,
+       "elevation_gain_m": 0,
+       "moving_time_s": 0
+      },
+      "moving_time_s": 0.0,
+      "start": "2026-04-11"
+     },
+     {
+      "count": 0,
+      "distance_m": 0.0,
+      "elevation_gain_m": 0.0,
+      "end": "2026-04-12",
+      "missing": {
+       "distance_m": 0,
+       "elevation_gain_m": 0,
+       "moving_time_s": 0
+      },
+      "moving_time_s": 0.0,
+      "start": "2026-04-12"
+     },
+     {
+      "count": 0,
+      "distance_m": 0.0,
+      "elevation_gain_m": 0.0,
+      "end": "2026-04-13",
+      "missing": {
+       "distance_m": 0,
+       "elevation_gain_m": 0,
+       "moving_time_s": 0
+      },
+      "moving_time_s": 0.0,
+      "start": "2026-04-13"
+     },
+     {
+      "count": 0,
+      "distance_m": 0.0,
+      "elevation_gain_m": 0.0,
+      "end": "2026-04-14",
+      "missing": {
+       "distance_m": 0,
+       "elevation_gain_m": 0,
+       "moving_time_s": 0
+      },
+      "moving_time_s": 0.0,
+      "start": "2026-04-14"
+     },
+     {
+      "count": 0,
+      "distance_m": 0.0,
+      "elevation_gain_m": 0.0,
+      "end": "2026-04-15",
+      "missing": {
+       "distance_m": 0,
+       "elevation_gain_m": 0,
+       "moving_time_s": 0
+      },
+      "moving_time_s": 0.0,
+      "start": "2026-04-15"
+     }
+    ],
+    "change_pct": {
+     "count": 0.0,
+     "distance_m": -0.7278139728795381,
+     "elevation_gain_m": -7.552403695404983,
+     "moving_time_s": -5.0
+    },
+    "end": "2026-04-15",
+    "prior_end": "2026-03-18",
+    "prior_start": "2026-02-19",
+    "prior_totals": {
+     "count": 3,
+     "distance_m": 33708.27174703003,
+     "elevation_gain_m": 1243.7099999995837,
+     "missing": {
+      "distance_m": 0,
+      "elevation_gain_m": 0,
+      "moving_time_s": 0
+     },
+     "moving_time_s": 24000.0
+    },
+    "range": "28D",
+    "sport": "hiking",
+    "start": "2026-03-19",
+    "timezone": "America/Denver",
+    "totals": {
+     "count": 3,
+     "distance_m": 33462.93823523894,
+     "elevation_gain_m": 1149.7799999994938,
+     "missing": {
+      "distance_m": 0,
+      "elevation_gain_m": 0,
+      "moving_time_s": 0
+     },
+     "moving_time_s": 22800.0
+    },
+    "version": "1.0.0"
+   },
    "3M": {
     "as_of": "2026-04-15",
     "bucket": "week",
@@ -15808,6 +19296,529 @@
       "moving_time_s": 0
      },
      "moving_time_s": 62400.0
+    },
+    "version": "1.0.0"
+   },
+   "3Y": {
+    "as_of": "2026-04-15",
+    "bucket": "month",
+    "buckets": [
+     {
+      "count": 0,
+      "distance_m": 0.0,
+      "elevation_gain_m": 0.0,
+      "end": "2023-04-30",
+      "missing": {
+       "distance_m": 0,
+       "elevation_gain_m": 0,
+       "moving_time_s": 0
+      },
+      "moving_time_s": 0.0,
+      "start": "2023-04-16"
+     },
+     {
+      "count": 0,
+      "distance_m": 0.0,
+      "elevation_gain_m": 0.0,
+      "end": "2023-05-31",
+      "missing": {
+       "distance_m": 0,
+       "elevation_gain_m": 0,
+       "moving_time_s": 0
+      },
+      "moving_time_s": 0.0,
+      "start": "2023-05-01"
+     },
+     {
+      "count": 0,
+      "distance_m": 0.0,
+      "elevation_gain_m": 0.0,
+      "end": "2023-06-30",
+      "missing": {
+       "distance_m": 0,
+       "elevation_gain_m": 0,
+       "moving_time_s": 0
+      },
+      "moving_time_s": 0.0,
+      "start": "2023-06-01"
+     },
+     {
+      "count": 0,
+      "distance_m": 0.0,
+      "elevation_gain_m": 0.0,
+      "end": "2023-07-31",
+      "missing": {
+       "distance_m": 0,
+       "elevation_gain_m": 0,
+       "moving_time_s": 0
+      },
+      "moving_time_s": 0.0,
+      "start": "2023-07-01"
+     },
+     {
+      "count": 0,
+      "distance_m": 0.0,
+      "elevation_gain_m": 0.0,
+      "end": "2023-08-31",
+      "missing": {
+       "distance_m": 0,
+       "elevation_gain_m": 0,
+       "moving_time_s": 0
+      },
+      "moving_time_s": 0.0,
+      "start": "2023-08-01"
+     },
+     {
+      "count": 0,
+      "distance_m": 0.0,
+      "elevation_gain_m": 0.0,
+      "end": "2023-09-30",
+      "missing": {
+       "distance_m": 0,
+       "elevation_gain_m": 0,
+       "moving_time_s": 0
+      },
+      "moving_time_s": 0.0,
+      "start": "2023-09-01"
+     },
+     {
+      "count": 0,
+      "distance_m": 0.0,
+      "elevation_gain_m": 0.0,
+      "end": "2023-10-31",
+      "missing": {
+       "distance_m": 0,
+       "elevation_gain_m": 0,
+       "moving_time_s": 0
+      },
+      "moving_time_s": 0.0,
+      "start": "2023-10-01"
+     },
+     {
+      "count": 0,
+      "distance_m": 0.0,
+      "elevation_gain_m": 0.0,
+      "end": "2023-11-30",
+      "missing": {
+       "distance_m": 0,
+       "elevation_gain_m": 0,
+       "moving_time_s": 0
+      },
+      "moving_time_s": 0.0,
+      "start": "2023-11-01"
+     },
+     {
+      "count": 0,
+      "distance_m": 0.0,
+      "elevation_gain_m": 0.0,
+      "end": "2023-12-31",
+      "missing": {
+       "distance_m": 0,
+       "elevation_gain_m": 0,
+       "moving_time_s": 0
+      },
+      "moving_time_s": 0.0,
+      "start": "2023-12-01"
+     },
+     {
+      "count": 0,
+      "distance_m": 0.0,
+      "elevation_gain_m": 0.0,
+      "end": "2024-01-31",
+      "missing": {
+       "distance_m": 0,
+       "elevation_gain_m": 0,
+       "moving_time_s": 0
+      },
+      "moving_time_s": 0.0,
+      "start": "2024-01-01"
+     },
+     {
+      "count": 0,
+      "distance_m": 0.0,
+      "elevation_gain_m": 0.0,
+      "end": "2024-02-29",
+      "missing": {
+       "distance_m": 0,
+       "elevation_gain_m": 0,
+       "moving_time_s": 0
+      },
+      "moving_time_s": 0.0,
+      "start": "2024-02-01"
+     },
+     {
+      "count": 0,
+      "distance_m": 0.0,
+      "elevation_gain_m": 0.0,
+      "end": "2024-03-31",
+      "missing": {
+       "distance_m": 0,
+       "elevation_gain_m": 0,
+       "moving_time_s": 0
+      },
+      "moving_time_s": 0.0,
+      "start": "2024-03-01"
+     },
+     {
+      "count": 0,
+      "distance_m": 0.0,
+      "elevation_gain_m": 0.0,
+      "end": "2024-04-30",
+      "missing": {
+       "distance_m": 0,
+       "elevation_gain_m": 0,
+       "moving_time_s": 0
+      },
+      "moving_time_s": 0.0,
+      "start": "2024-04-01"
+     },
+     {
+      "count": 0,
+      "distance_m": 0.0,
+      "elevation_gain_m": 0.0,
+      "end": "2024-05-31",
+      "missing": {
+       "distance_m": 0,
+       "elevation_gain_m": 0,
+       "moving_time_s": 0
+      },
+      "moving_time_s": 0.0,
+      "start": "2024-05-01"
+     },
+     {
+      "count": 0,
+      "distance_m": 0.0,
+      "elevation_gain_m": 0.0,
+      "end": "2024-06-30",
+      "missing": {
+       "distance_m": 0,
+       "elevation_gain_m": 0,
+       "moving_time_s": 0
+      },
+      "moving_time_s": 0.0,
+      "start": "2024-06-01"
+     },
+     {
+      "count": 0,
+      "distance_m": 0.0,
+      "elevation_gain_m": 0.0,
+      "end": "2024-07-31",
+      "missing": {
+       "distance_m": 0,
+       "elevation_gain_m": 0,
+       "moving_time_s": 0
+      },
+      "moving_time_s": 0.0,
+      "start": "2024-07-01"
+     },
+     {
+      "count": 0,
+      "distance_m": 0.0,
+      "elevation_gain_m": 0.0,
+      "end": "2024-08-31",
+      "missing": {
+       "distance_m": 0,
+       "elevation_gain_m": 0,
+       "moving_time_s": 0
+      },
+      "moving_time_s": 0.0,
+      "start": "2024-08-01"
+     },
+     {
+      "count": 0,
+      "distance_m": 0.0,
+      "elevation_gain_m": 0.0,
+      "end": "2024-09-30",
+      "missing": {
+       "distance_m": 0,
+       "elevation_gain_m": 0,
+       "moving_time_s": 0
+      },
+      "moving_time_s": 0.0,
+      "start": "2024-09-01"
+     },
+     {
+      "count": 0,
+      "distance_m": 0.0,
+      "elevation_gain_m": 0.0,
+      "end": "2024-10-31",
+      "missing": {
+       "distance_m": 0,
+       "elevation_gain_m": 0,
+       "moving_time_s": 0
+      },
+      "moving_time_s": 0.0,
+      "start": "2024-10-01"
+     },
+     {
+      "count": 0,
+      "distance_m": 0.0,
+      "elevation_gain_m": 0.0,
+      "end": "2024-11-30",
+      "missing": {
+       "distance_m": 0,
+       "elevation_gain_m": 0,
+       "moving_time_s": 0
+      },
+      "moving_time_s": 0.0,
+      "start": "2024-11-01"
+     },
+     {
+      "count": 0,
+      "distance_m": 0.0,
+      "elevation_gain_m": 0.0,
+      "end": "2024-12-31",
+      "missing": {
+       "distance_m": 0,
+       "elevation_gain_m": 0,
+       "moving_time_s": 0
+      },
+      "moving_time_s": 0.0,
+      "start": "2024-12-01"
+     },
+     {
+      "count": 0,
+      "distance_m": 0.0,
+      "elevation_gain_m": 0.0,
+      "end": "2025-01-31",
+      "missing": {
+       "distance_m": 0,
+       "elevation_gain_m": 0,
+       "moving_time_s": 0
+      },
+      "moving_time_s": 0.0,
+      "start": "2025-01-01"
+     },
+     {
+      "count": 0,
+      "distance_m": 0.0,
+      "elevation_gain_m": 0.0,
+      "end": "2025-02-28",
+      "missing": {
+       "distance_m": 0,
+       "elevation_gain_m": 0,
+       "moving_time_s": 0
+      },
+      "moving_time_s": 0.0,
+      "start": "2025-02-01"
+     },
+     {
+      "count": 0,
+      "distance_m": 0.0,
+      "elevation_gain_m": 0.0,
+      "end": "2025-03-31",
+      "missing": {
+       "distance_m": 0,
+       "elevation_gain_m": 0,
+       "moving_time_s": 0
+      },
+      "moving_time_s": 0.0,
+      "start": "2025-03-01"
+     },
+     {
+      "count": 0,
+      "distance_m": 0.0,
+      "elevation_gain_m": 0.0,
+      "end": "2025-04-30",
+      "missing": {
+       "distance_m": 0,
+       "elevation_gain_m": 0,
+       "moving_time_s": 0
+      },
+      "moving_time_s": 0.0,
+      "start": "2025-04-01"
+     },
+     {
+      "count": 0,
+      "distance_m": 0.0,
+      "elevation_gain_m": 0.0,
+      "end": "2025-05-31",
+      "missing": {
+       "distance_m": 0,
+       "elevation_gain_m": 0,
+       "moving_time_s": 0
+      },
+      "moving_time_s": 0.0,
+      "start": "2025-05-01"
+     },
+     {
+      "count": 0,
+      "distance_m": 0.0,
+      "elevation_gain_m": 0.0,
+      "end": "2025-06-30",
+      "missing": {
+       "distance_m": 0,
+       "elevation_gain_m": 0,
+       "moving_time_s": 0
+      },
+      "moving_time_s": 0.0,
+      "start": "2025-06-01"
+     },
+     {
+      "count": 0,
+      "distance_m": 0.0,
+      "elevation_gain_m": 0.0,
+      "end": "2025-07-31",
+      "missing": {
+       "distance_m": 0,
+       "elevation_gain_m": 0,
+       "moving_time_s": 0
+      },
+      "moving_time_s": 0.0,
+      "start": "2025-07-01"
+     },
+     {
+      "count": 0,
+      "distance_m": 0.0,
+      "elevation_gain_m": 0.0,
+      "end": "2025-08-31",
+      "missing": {
+       "distance_m": 0,
+       "elevation_gain_m": 0,
+       "moving_time_s": 0
+      },
+      "moving_time_s": 0.0,
+      "start": "2025-08-01"
+     },
+     {
+      "count": 0,
+      "distance_m": 0.0,
+      "elevation_gain_m": 0.0,
+      "end": "2025-09-30",
+      "missing": {
+       "distance_m": 0,
+       "elevation_gain_m": 0,
+       "moving_time_s": 0
+      },
+      "moving_time_s": 0.0,
+      "start": "2025-09-01"
+     },
+     {
+      "count": 0,
+      "distance_m": 0.0,
+      "elevation_gain_m": 0.0,
+      "end": "2025-10-31",
+      "missing": {
+       "distance_m": 0,
+       "elevation_gain_m": 0,
+       "moving_time_s": 0
+      },
+      "moving_time_s": 0.0,
+      "start": "2025-10-01"
+     },
+     {
+      "count": 0,
+      "distance_m": 0.0,
+      "elevation_gain_m": 0.0,
+      "end": "2025-11-30",
+      "missing": {
+       "distance_m": 0,
+       "elevation_gain_m": 0,
+       "moving_time_s": 0
+      },
+      "moving_time_s": 0.0,
+      "start": "2025-11-01"
+     },
+     {
+      "count": 0,
+      "distance_m": 0.0,
+      "elevation_gain_m": 0.0,
+      "end": "2025-12-31",
+      "missing": {
+       "distance_m": 0,
+       "elevation_gain_m": 0,
+       "moving_time_s": 0
+      },
+      "moving_time_s": 0.0,
+      "start": "2025-12-01"
+     },
+     {
+      "count": 2,
+      "distance_m": 22678.673672693054,
+      "elevation_gain_m": 797.8299999996925,
+      "end": "2026-01-31",
+      "missing": {
+       "distance_m": 0,
+       "elevation_gain_m": 0,
+       "moving_time_s": 0
+      },
+      "moving_time_s": 15600.0,
+      "start": "2026-01-01"
+     },
+     {
+      "count": 3,
+      "distance_m": 34311.814533596895,
+      "elevation_gain_m": 1243.7099999995837,
+      "end": "2026-02-28",
+      "missing": {
+       "distance_m": 0,
+       "elevation_gain_m": 0,
+       "moving_time_s": 0
+      },
+      "moving_time_s": 24000.0,
+      "start": "2026-02-01"
+     },
+     {
+      "count": 3,
+      "distance_m": 31907.287864127706,
+      "elevation_gain_m": 1149.7799999994938,
+      "end": "2026-03-31",
+      "missing": {
+       "distance_m": 0,
+       "elevation_gain_m": 0,
+       "moving_time_s": 0
+      },
+      "moving_time_s": 22800.0,
+      "start": "2026-03-01"
+     },
+     {
+      "count": 2,
+      "distance_m": 22667.900873491883,
+      "elevation_gain_m": 797.8299999996925,
+      "end": "2026-04-15",
+      "missing": {
+       "distance_m": 0,
+       "elevation_gain_m": 0,
+       "moving_time_s": 0
+      },
+      "moving_time_s": 15600.0,
+      "start": "2026-04-01"
+     }
+    ],
+    "change_pct": {
+     "count": null,
+     "distance_m": null,
+     "elevation_gain_m": null,
+     "moving_time_s": null
+    },
+    "end": "2026-04-15",
+    "prior_end": "2023-04-15",
+    "prior_start": "2020-04-15",
+    "prior_totals": {
+     "count": 0,
+     "distance_m": 0.0,
+     "elevation_gain_m": 0.0,
+     "missing": {
+      "distance_m": 0,
+      "elevation_gain_m": 0,
+      "moving_time_s": 0
+     },
+     "moving_time_s": 0.0
+    },
+    "range": "3Y",
+    "sport": "hiking",
+    "start": "2023-04-16",
+    "timezone": "America/Denver",
+    "totals": {
+     "count": 10,
+     "distance_m": 111565.67694390954,
+     "elevation_gain_m": 3989.1499999984626,
+     "missing": {
+      "distance_m": 0,
+      "elevation_gain_m": 0,
+      "moving_time_s": 0
+     },
+     "moving_time_s": 78000.0
     },
     "version": "1.0.0"
    },
@@ -16334,6 +20345,100 @@
       "moving_time_s": 0
      },
      "moving_time_s": 0.0
+    },
+    "version": "1.0.0"
+   },
+   "ALL": {
+    "as_of": "2026-04-15",
+    "bucket": "month",
+    "buckets": [
+     {
+      "count": 2,
+      "distance_m": 22678.673672693054,
+      "elevation_gain_m": 797.8299999996925,
+      "end": "2026-01-31",
+      "missing": {
+       "distance_m": 0,
+       "elevation_gain_m": 0,
+       "moving_time_s": 0
+      },
+      "moving_time_s": 15600.0,
+      "start": "2026-01-08"
+     },
+     {
+      "count": 3,
+      "distance_m": 34311.814533596895,
+      "elevation_gain_m": 1243.7099999995837,
+      "end": "2026-02-28",
+      "missing": {
+       "distance_m": 0,
+       "elevation_gain_m": 0,
+       "moving_time_s": 0
+      },
+      "moving_time_s": 24000.0,
+      "start": "2026-02-01"
+     },
+     {
+      "count": 3,
+      "distance_m": 31907.287864127706,
+      "elevation_gain_m": 1149.7799999994938,
+      "end": "2026-03-31",
+      "missing": {
+       "distance_m": 0,
+       "elevation_gain_m": 0,
+       "moving_time_s": 0
+      },
+      "moving_time_s": 22800.0,
+      "start": "2026-03-01"
+     },
+     {
+      "count": 2,
+      "distance_m": 22667.900873491883,
+      "elevation_gain_m": 797.8299999996925,
+      "end": "2026-04-15",
+      "missing": {
+       "distance_m": 0,
+       "elevation_gain_m": 0,
+       "moving_time_s": 0
+      },
+      "moving_time_s": 15600.0,
+      "start": "2026-04-01"
+     }
+    ],
+    "change_pct": {
+     "count": null,
+     "distance_m": null,
+     "elevation_gain_m": null,
+     "moving_time_s": null
+    },
+    "end": "2026-04-15",
+    "prior_end": "2026-01-08",
+    "prior_start": "2026-01-08",
+    "prior_totals": {
+     "count": 0,
+     "distance_m": 0.0,
+     "elevation_gain_m": 0.0,
+     "missing": {
+      "distance_m": 0,
+      "elevation_gain_m": 0,
+      "moving_time_s": 0
+     },
+     "moving_time_s": 0.0
+    },
+    "range": "ALL",
+    "sport": "hiking",
+    "start": "2026-01-08",
+    "timezone": "America/Denver",
+    "totals": {
+     "count": 10,
+     "distance_m": 111565.67694390954,
+     "elevation_gain_m": 3989.1499999984626,
+     "missing": {
+      "distance_m": 0,
+      "elevation_gain_m": 0,
+      "moving_time_s": 0
+     },
+     "moving_time_s": 78000.0
     },
     "version": "1.0.0"
    },
@@ -17765,6 +21870,412 @@
     },
     "version": "1.0.0"
    },
+   "28D": {
+    "as_of": "2026-04-15",
+    "bucket": "day",
+    "buckets": [
+     {
+      "count": 1,
+      "distance_m": 13434.20649479733,
+      "elevation_gain_m": 244.50000000000296,
+      "end": "2026-03-19",
+      "missing": {
+       "distance_m": 0,
+       "elevation_gain_m": 0,
+       "moving_time_s": 0
+      },
+      "moving_time_s": 4200.0,
+      "start": "2026-03-19"
+     },
+     {
+      "count": 0,
+      "distance_m": 0.0,
+      "elevation_gain_m": 0.0,
+      "end": "2026-03-20",
+      "missing": {
+       "distance_m": 0,
+       "elevation_gain_m": 0,
+       "moving_time_s": 0
+      },
+      "moving_time_s": 0.0,
+      "start": "2026-03-20"
+     },
+     {
+      "count": 0,
+      "distance_m": 0.0,
+      "elevation_gain_m": 0.0,
+      "end": "2026-03-21",
+      "missing": {
+       "distance_m": 0,
+       "elevation_gain_m": 0,
+       "moving_time_s": 0
+      },
+      "moving_time_s": 0.0,
+      "start": "2026-03-21"
+     },
+     {
+      "count": 0,
+      "distance_m": 0.0,
+      "elevation_gain_m": 0.0,
+      "end": "2026-03-22",
+      "missing": {
+       "distance_m": 0,
+       "elevation_gain_m": 0,
+       "moving_time_s": 0
+      },
+      "moving_time_s": 0.0,
+      "start": "2026-03-22"
+     },
+     {
+      "count": 0,
+      "distance_m": 0.0,
+      "elevation_gain_m": 0.0,
+      "end": "2026-03-23",
+      "missing": {
+       "distance_m": 0,
+       "elevation_gain_m": 0,
+       "moving_time_s": 0
+      },
+      "moving_time_s": 0.0,
+      "start": "2026-03-23"
+     },
+     {
+      "count": 1,
+      "distance_m": 8995.729175105038,
+      "elevation_gain_m": 147.09999999997967,
+      "end": "2026-03-24",
+      "missing": {
+       "distance_m": 0,
+       "elevation_gain_m": 0,
+       "moving_time_s": 0
+      },
+      "moving_time_s": 3000.0,
+      "start": "2026-03-24"
+     },
+     {
+      "count": 0,
+      "distance_m": 0.0,
+      "elevation_gain_m": 0.0,
+      "end": "2026-03-25",
+      "missing": {
+       "distance_m": 0,
+       "elevation_gain_m": 0,
+       "moving_time_s": 0
+      },
+      "moving_time_s": 0.0,
+      "start": "2026-03-25"
+     },
+     {
+      "count": 0,
+      "distance_m": 0.0,
+      "elevation_gain_m": 0.0,
+      "end": "2026-03-26",
+      "missing": {
+       "distance_m": 0,
+       "elevation_gain_m": 0,
+       "moving_time_s": 0
+      },
+      "moving_time_s": 0.0,
+      "start": "2026-03-26"
+     },
+     {
+      "count": 0,
+      "distance_m": 0.0,
+      "elevation_gain_m": 0.0,
+      "end": "2026-03-27",
+      "missing": {
+       "distance_m": 0,
+       "elevation_gain_m": 0,
+       "moving_time_s": 0
+      },
+      "moving_time_s": 0.0,
+      "start": "2026-03-27"
+     },
+     {
+      "count": 0,
+      "distance_m": 0.0,
+      "elevation_gain_m": 0.0,
+      "end": "2026-03-28",
+      "missing": {
+       "distance_m": 0,
+       "elevation_gain_m": 0,
+       "moving_time_s": 0
+      },
+      "moving_time_s": 0.0,
+      "start": "2026-03-28"
+     },
+     {
+      "count": 0,
+      "distance_m": 0.0,
+      "elevation_gain_m": 0.0,
+      "end": "2026-03-29",
+      "missing": {
+       "distance_m": 0,
+       "elevation_gain_m": 0,
+       "moving_time_s": 0
+      },
+      "moving_time_s": 0.0,
+      "start": "2026-03-29"
+     },
+     {
+      "count": 0,
+      "distance_m": 0.0,
+      "elevation_gain_m": 0.0,
+      "end": "2026-03-30",
+      "missing": {
+       "distance_m": 0,
+       "elevation_gain_m": 0,
+       "moving_time_s": 0
+      },
+      "moving_time_s": 0.0,
+      "start": "2026-03-30"
+     },
+     {
+      "count": 0,
+      "distance_m": 0.0,
+      "elevation_gain_m": 0.0,
+      "end": "2026-03-31",
+      "missing": {
+       "distance_m": 0,
+       "elevation_gain_m": 0,
+       "moving_time_s": 0
+      },
+      "moving_time_s": 0.0,
+      "start": "2026-03-31"
+     },
+     {
+      "count": 0,
+      "distance_m": 0.0,
+      "elevation_gain_m": 0.0,
+      "end": "2026-04-01",
+      "missing": {
+       "distance_m": 0,
+       "elevation_gain_m": 0,
+       "moving_time_s": 0
+      },
+      "moving_time_s": 0.0,
+      "start": "2026-04-01"
+     },
+     {
+      "count": 0,
+      "distance_m": 0.0,
+      "elevation_gain_m": 0.0,
+      "end": "2026-04-02",
+      "missing": {
+       "distance_m": 0,
+       "elevation_gain_m": 0,
+       "moving_time_s": 0
+      },
+      "moving_time_s": 0.0,
+      "start": "2026-04-02"
+     },
+     {
+      "count": 0,
+      "distance_m": 0.0,
+      "elevation_gain_m": 0.0,
+      "end": "2026-04-03",
+      "missing": {
+       "distance_m": 0,
+       "elevation_gain_m": 0,
+       "moving_time_s": 0
+      },
+      "moving_time_s": 0.0,
+      "start": "2026-04-03"
+     },
+     {
+      "count": 0,
+      "distance_m": 0.0,
+      "elevation_gain_m": 0.0,
+      "end": "2026-04-04",
+      "missing": {
+       "distance_m": 0,
+       "elevation_gain_m": 0,
+       "moving_time_s": 0
+      },
+      "moving_time_s": 0.0,
+      "start": "2026-04-04"
+     },
+     {
+      "count": 0,
+      "distance_m": 0.0,
+      "elevation_gain_m": 0.0,
+      "end": "2026-04-05",
+      "missing": {
+       "distance_m": 0,
+       "elevation_gain_m": 0,
+       "moving_time_s": 0
+      },
+      "moving_time_s": 0.0,
+      "start": "2026-04-05"
+     },
+     {
+      "count": 0,
+      "distance_m": 0.0,
+      "elevation_gain_m": 0.0,
+      "end": "2026-04-06",
+      "missing": {
+       "distance_m": 0,
+       "elevation_gain_m": 0,
+       "moving_time_s": 0
+      },
+      "moving_time_s": 0.0,
+      "start": "2026-04-06"
+     },
+     {
+      "count": 0,
+      "distance_m": 0.0,
+      "elevation_gain_m": 0.0,
+      "end": "2026-04-07",
+      "missing": {
+       "distance_m": 0,
+       "elevation_gain_m": 0,
+       "moving_time_s": 0
+      },
+      "moving_time_s": 0.0,
+      "start": "2026-04-07"
+     },
+     {
+      "count": 0,
+      "distance_m": 0.0,
+      "elevation_gain_m": 0.0,
+      "end": "2026-04-08",
+      "missing": {
+       "distance_m": 0,
+       "elevation_gain_m": 0,
+       "moving_time_s": 0
+      },
+      "moving_time_s": 0.0,
+      "start": "2026-04-08"
+     },
+     {
+      "count": 0,
+      "distance_m": 0.0,
+      "elevation_gain_m": 0.0,
+      "end": "2026-04-09",
+      "missing": {
+       "distance_m": 0,
+       "elevation_gain_m": 0,
+       "moving_time_s": 0
+      },
+      "moving_time_s": 0.0,
+      "start": "2026-04-09"
+     },
+     {
+      "count": 0,
+      "distance_m": 0.0,
+      "elevation_gain_m": 0.0,
+      "end": "2026-04-10",
+      "missing": {
+       "distance_m": 0,
+       "elevation_gain_m": 0,
+       "moving_time_s": 0
+      },
+      "moving_time_s": 0.0,
+      "start": "2026-04-10"
+     },
+     {
+      "count": 1,
+      "distance_m": 9594.482018953928,
+      "elevation_gain_m": 147.09999999997967,
+      "end": "2026-04-11",
+      "missing": {
+       "distance_m": 0,
+       "elevation_gain_m": 0,
+       "moving_time_s": 0
+      },
+      "moving_time_s": 3000.0,
+      "start": "2026-04-11"
+     },
+     {
+      "count": 0,
+      "distance_m": 0.0,
+      "elevation_gain_m": 0.0,
+      "end": "2026-04-12",
+      "missing": {
+       "distance_m": 0,
+       "elevation_gain_m": 0,
+       "moving_time_s": 0
+      },
+      "moving_time_s": 0.0,
+      "start": "2026-04-12"
+     },
+     {
+      "count": 0,
+      "distance_m": 0.0,
+      "elevation_gain_m": 0.0,
+      "end": "2026-04-13",
+      "missing": {
+       "distance_m": 0,
+       "elevation_gain_m": 0,
+       "moving_time_s": 0
+      },
+      "moving_time_s": 0.0,
+      "start": "2026-04-13"
+     },
+     {
+      "count": 0,
+      "distance_m": 0.0,
+      "elevation_gain_m": 0.0,
+      "end": "2026-04-14",
+      "missing": {
+       "distance_m": 0,
+       "elevation_gain_m": 0,
+       "moving_time_s": 0
+      },
+      "moving_time_s": 0.0,
+      "start": "2026-04-14"
+     },
+     {
+      "count": 0,
+      "distance_m": 0.0,
+      "elevation_gain_m": 0.0,
+      "end": "2026-04-15",
+      "missing": {
+       "distance_m": 0,
+       "elevation_gain_m": 0,
+       "moving_time_s": 0
+      },
+      "moving_time_s": 0.0,
+      "start": "2026-04-15"
+     }
+    ],
+    "change_pct": {
+     "count": 0.0,
+     "distance_m": 0.35812949688329454,
+     "elevation_gain_m": 0.0,
+     "moving_time_s": 0.0
+    },
+    "end": "2026-04-15",
+    "prior_end": "2026-03-18",
+    "prior_start": "2026-02-19",
+    "prior_totals": {
+     "count": 3,
+     "distance_m": 31910.13807192455,
+     "elevation_gain_m": 538.6999999999623,
+     "missing": {
+      "distance_m": 0,
+      "elevation_gain_m": 0,
+      "moving_time_s": 0
+     },
+     "moving_time_s": 10200.0
+    },
+    "range": "28D",
+    "sport": "running",
+    "start": "2026-03-19",
+    "timezone": "America/Denver",
+    "totals": {
+     "count": 3,
+     "distance_m": 32024.417688856298,
+     "elevation_gain_m": 538.6999999999623,
+     "missing": {
+      "distance_m": 0,
+      "elevation_gain_m": 0,
+      "moving_time_s": 0
+     },
+     "moving_time_s": 10200.0
+    },
+    "version": "1.0.0"
+   },
    "3M": {
     "as_of": "2026-04-15",
     "bucket": "week",
@@ -17986,6 +22497,529 @@
       "moving_time_s": 0
      },
      "moving_time_s": 31800.0
+    },
+    "version": "1.0.0"
+   },
+   "3Y": {
+    "as_of": "2026-04-15",
+    "bucket": "month",
+    "buckets": [
+     {
+      "count": 0,
+      "distance_m": 0.0,
+      "elevation_gain_m": 0.0,
+      "end": "2023-04-30",
+      "missing": {
+       "distance_m": 0,
+       "elevation_gain_m": 0,
+       "moving_time_s": 0
+      },
+      "moving_time_s": 0.0,
+      "start": "2023-04-16"
+     },
+     {
+      "count": 0,
+      "distance_m": 0.0,
+      "elevation_gain_m": 0.0,
+      "end": "2023-05-31",
+      "missing": {
+       "distance_m": 0,
+       "elevation_gain_m": 0,
+       "moving_time_s": 0
+      },
+      "moving_time_s": 0.0,
+      "start": "2023-05-01"
+     },
+     {
+      "count": 0,
+      "distance_m": 0.0,
+      "elevation_gain_m": 0.0,
+      "end": "2023-06-30",
+      "missing": {
+       "distance_m": 0,
+       "elevation_gain_m": 0,
+       "moving_time_s": 0
+      },
+      "moving_time_s": 0.0,
+      "start": "2023-06-01"
+     },
+     {
+      "count": 0,
+      "distance_m": 0.0,
+      "elevation_gain_m": 0.0,
+      "end": "2023-07-31",
+      "missing": {
+       "distance_m": 0,
+       "elevation_gain_m": 0,
+       "moving_time_s": 0
+      },
+      "moving_time_s": 0.0,
+      "start": "2023-07-01"
+     },
+     {
+      "count": 0,
+      "distance_m": 0.0,
+      "elevation_gain_m": 0.0,
+      "end": "2023-08-31",
+      "missing": {
+       "distance_m": 0,
+       "elevation_gain_m": 0,
+       "moving_time_s": 0
+      },
+      "moving_time_s": 0.0,
+      "start": "2023-08-01"
+     },
+     {
+      "count": 0,
+      "distance_m": 0.0,
+      "elevation_gain_m": 0.0,
+      "end": "2023-09-30",
+      "missing": {
+       "distance_m": 0,
+       "elevation_gain_m": 0,
+       "moving_time_s": 0
+      },
+      "moving_time_s": 0.0,
+      "start": "2023-09-01"
+     },
+     {
+      "count": 0,
+      "distance_m": 0.0,
+      "elevation_gain_m": 0.0,
+      "end": "2023-10-31",
+      "missing": {
+       "distance_m": 0,
+       "elevation_gain_m": 0,
+       "moving_time_s": 0
+      },
+      "moving_time_s": 0.0,
+      "start": "2023-10-01"
+     },
+     {
+      "count": 0,
+      "distance_m": 0.0,
+      "elevation_gain_m": 0.0,
+      "end": "2023-11-30",
+      "missing": {
+       "distance_m": 0,
+       "elevation_gain_m": 0,
+       "moving_time_s": 0
+      },
+      "moving_time_s": 0.0,
+      "start": "2023-11-01"
+     },
+     {
+      "count": 0,
+      "distance_m": 0.0,
+      "elevation_gain_m": 0.0,
+      "end": "2023-12-31",
+      "missing": {
+       "distance_m": 0,
+       "elevation_gain_m": 0,
+       "moving_time_s": 0
+      },
+      "moving_time_s": 0.0,
+      "start": "2023-12-01"
+     },
+     {
+      "count": 0,
+      "distance_m": 0.0,
+      "elevation_gain_m": 0.0,
+      "end": "2024-01-31",
+      "missing": {
+       "distance_m": 0,
+       "elevation_gain_m": 0,
+       "moving_time_s": 0
+      },
+      "moving_time_s": 0.0,
+      "start": "2024-01-01"
+     },
+     {
+      "count": 0,
+      "distance_m": 0.0,
+      "elevation_gain_m": 0.0,
+      "end": "2024-02-29",
+      "missing": {
+       "distance_m": 0,
+       "elevation_gain_m": 0,
+       "moving_time_s": 0
+      },
+      "moving_time_s": 0.0,
+      "start": "2024-02-01"
+     },
+     {
+      "count": 0,
+      "distance_m": 0.0,
+      "elevation_gain_m": 0.0,
+      "end": "2024-03-31",
+      "missing": {
+       "distance_m": 0,
+       "elevation_gain_m": 0,
+       "moving_time_s": 0
+      },
+      "moving_time_s": 0.0,
+      "start": "2024-03-01"
+     },
+     {
+      "count": 0,
+      "distance_m": 0.0,
+      "elevation_gain_m": 0.0,
+      "end": "2024-04-30",
+      "missing": {
+       "distance_m": 0,
+       "elevation_gain_m": 0,
+       "moving_time_s": 0
+      },
+      "moving_time_s": 0.0,
+      "start": "2024-04-01"
+     },
+     {
+      "count": 0,
+      "distance_m": 0.0,
+      "elevation_gain_m": 0.0,
+      "end": "2024-05-31",
+      "missing": {
+       "distance_m": 0,
+       "elevation_gain_m": 0,
+       "moving_time_s": 0
+      },
+      "moving_time_s": 0.0,
+      "start": "2024-05-01"
+     },
+     {
+      "count": 0,
+      "distance_m": 0.0,
+      "elevation_gain_m": 0.0,
+      "end": "2024-06-30",
+      "missing": {
+       "distance_m": 0,
+       "elevation_gain_m": 0,
+       "moving_time_s": 0
+      },
+      "moving_time_s": 0.0,
+      "start": "2024-06-01"
+     },
+     {
+      "count": 0,
+      "distance_m": 0.0,
+      "elevation_gain_m": 0.0,
+      "end": "2024-07-31",
+      "missing": {
+       "distance_m": 0,
+       "elevation_gain_m": 0,
+       "moving_time_s": 0
+      },
+      "moving_time_s": 0.0,
+      "start": "2024-07-01"
+     },
+     {
+      "count": 0,
+      "distance_m": 0.0,
+      "elevation_gain_m": 0.0,
+      "end": "2024-08-31",
+      "missing": {
+       "distance_m": 0,
+       "elevation_gain_m": 0,
+       "moving_time_s": 0
+      },
+      "moving_time_s": 0.0,
+      "start": "2024-08-01"
+     },
+     {
+      "count": 0,
+      "distance_m": 0.0,
+      "elevation_gain_m": 0.0,
+      "end": "2024-09-30",
+      "missing": {
+       "distance_m": 0,
+       "elevation_gain_m": 0,
+       "moving_time_s": 0
+      },
+      "moving_time_s": 0.0,
+      "start": "2024-09-01"
+     },
+     {
+      "count": 0,
+      "distance_m": 0.0,
+      "elevation_gain_m": 0.0,
+      "end": "2024-10-31",
+      "missing": {
+       "distance_m": 0,
+       "elevation_gain_m": 0,
+       "moving_time_s": 0
+      },
+      "moving_time_s": 0.0,
+      "start": "2024-10-01"
+     },
+     {
+      "count": 0,
+      "distance_m": 0.0,
+      "elevation_gain_m": 0.0,
+      "end": "2024-11-30",
+      "missing": {
+       "distance_m": 0,
+       "elevation_gain_m": 0,
+       "moving_time_s": 0
+      },
+      "moving_time_s": 0.0,
+      "start": "2024-11-01"
+     },
+     {
+      "count": 0,
+      "distance_m": 0.0,
+      "elevation_gain_m": 0.0,
+      "end": "2024-12-31",
+      "missing": {
+       "distance_m": 0,
+       "elevation_gain_m": 0,
+       "moving_time_s": 0
+      },
+      "moving_time_s": 0.0,
+      "start": "2024-12-01"
+     },
+     {
+      "count": 0,
+      "distance_m": 0.0,
+      "elevation_gain_m": 0.0,
+      "end": "2025-01-31",
+      "missing": {
+       "distance_m": 0,
+       "elevation_gain_m": 0,
+       "moving_time_s": 0
+      },
+      "moving_time_s": 0.0,
+      "start": "2025-01-01"
+     },
+     {
+      "count": 0,
+      "distance_m": 0.0,
+      "elevation_gain_m": 0.0,
+      "end": "2025-02-28",
+      "missing": {
+       "distance_m": 0,
+       "elevation_gain_m": 0,
+       "moving_time_s": 0
+      },
+      "moving_time_s": 0.0,
+      "start": "2025-02-01"
+     },
+     {
+      "count": 0,
+      "distance_m": 0.0,
+      "elevation_gain_m": 0.0,
+      "end": "2025-03-31",
+      "missing": {
+       "distance_m": 0,
+       "elevation_gain_m": 0,
+       "moving_time_s": 0
+      },
+      "moving_time_s": 0.0,
+      "start": "2025-03-01"
+     },
+     {
+      "count": 0,
+      "distance_m": 0.0,
+      "elevation_gain_m": 0.0,
+      "end": "2025-04-30",
+      "missing": {
+       "distance_m": 0,
+       "elevation_gain_m": 0,
+       "moving_time_s": 0
+      },
+      "moving_time_s": 0.0,
+      "start": "2025-04-01"
+     },
+     {
+      "count": 0,
+      "distance_m": 0.0,
+      "elevation_gain_m": 0.0,
+      "end": "2025-05-31",
+      "missing": {
+       "distance_m": 0,
+       "elevation_gain_m": 0,
+       "moving_time_s": 0
+      },
+      "moving_time_s": 0.0,
+      "start": "2025-05-01"
+     },
+     {
+      "count": 0,
+      "distance_m": 0.0,
+      "elevation_gain_m": 0.0,
+      "end": "2025-06-30",
+      "missing": {
+       "distance_m": 0,
+       "elevation_gain_m": 0,
+       "moving_time_s": 0
+      },
+      "moving_time_s": 0.0,
+      "start": "2025-06-01"
+     },
+     {
+      "count": 0,
+      "distance_m": 0.0,
+      "elevation_gain_m": 0.0,
+      "end": "2025-07-31",
+      "missing": {
+       "distance_m": 0,
+       "elevation_gain_m": 0,
+       "moving_time_s": 0
+      },
+      "moving_time_s": 0.0,
+      "start": "2025-07-01"
+     },
+     {
+      "count": 0,
+      "distance_m": 0.0,
+      "elevation_gain_m": 0.0,
+      "end": "2025-08-31",
+      "missing": {
+       "distance_m": 0,
+       "elevation_gain_m": 0,
+       "moving_time_s": 0
+      },
+      "moving_time_s": 0.0,
+      "start": "2025-08-01"
+     },
+     {
+      "count": 0,
+      "distance_m": 0.0,
+      "elevation_gain_m": 0.0,
+      "end": "2025-09-30",
+      "missing": {
+       "distance_m": 0,
+       "elevation_gain_m": 0,
+       "moving_time_s": 0
+      },
+      "moving_time_s": 0.0,
+      "start": "2025-09-01"
+     },
+     {
+      "count": 0,
+      "distance_m": 0.0,
+      "elevation_gain_m": 0.0,
+      "end": "2025-10-31",
+      "missing": {
+       "distance_m": 0,
+       "elevation_gain_m": 0,
+       "moving_time_s": 0
+      },
+      "moving_time_s": 0.0,
+      "start": "2025-10-01"
+     },
+     {
+      "count": 0,
+      "distance_m": 0.0,
+      "elevation_gain_m": 0.0,
+      "end": "2025-11-30",
+      "missing": {
+       "distance_m": 0,
+       "elevation_gain_m": 0,
+       "moving_time_s": 0
+      },
+      "moving_time_s": 0.0,
+      "start": "2025-11-01"
+     },
+     {
+      "count": 1,
+      "distance_m": 9000.00372248519,
+      "elevation_gain_m": 147.09999999997967,
+      "end": "2025-12-31",
+      "missing": {
+       "distance_m": 0,
+       "elevation_gain_m": 0,
+       "moving_time_s": 0
+      },
+      "moving_time_s": 3000.0,
+      "start": "2025-12-01"
+     },
+     {
+      "count": 2,
+      "distance_m": 22197.23956967691,
+      "elevation_gain_m": 391.59999999998263,
+      "end": "2026-01-31",
+      "missing": {
+       "distance_m": 0,
+       "elevation_gain_m": 0,
+       "moving_time_s": 0
+      },
+      "moving_time_s": 7200.0,
+      "start": "2026-01-01"
+     },
+     {
+      "count": 3,
+      "distance_m": 36051.18103998422,
+      "elevation_gain_m": 636.0999999999856,
+      "end": "2026-02-28",
+      "missing": {
+       "distance_m": 0,
+       "elevation_gain_m": 0,
+       "moving_time_s": 0
+      },
+      "moving_time_s": 11400.0,
+      "start": "2026-02-01"
+     },
+     {
+      "count": 3,
+      "distance_m": 31726.19450273175,
+      "elevation_gain_m": 538.6999999999623,
+      "end": "2026-03-31",
+      "missing": {
+       "distance_m": 0,
+       "elevation_gain_m": 0,
+       "moving_time_s": 0
+      },
+      "moving_time_s": 10200.0,
+      "start": "2026-03-01"
+     },
+     {
+      "count": 1,
+      "distance_m": 9594.482018953928,
+      "elevation_gain_m": 147.09999999997967,
+      "end": "2026-04-15",
+      "missing": {
+       "distance_m": 0,
+       "elevation_gain_m": 0,
+       "moving_time_s": 0
+      },
+      "moving_time_s": 3000.0,
+      "start": "2026-04-01"
+     }
+    ],
+    "change_pct": {
+     "count": null,
+     "distance_m": null,
+     "elevation_gain_m": null,
+     "moving_time_s": null
+    },
+    "end": "2026-04-15",
+    "prior_end": "2023-04-15",
+    "prior_start": "2020-04-15",
+    "prior_totals": {
+     "count": 0,
+     "distance_m": 0.0,
+     "elevation_gain_m": 0.0,
+     "missing": {
+      "distance_m": 0,
+      "elevation_gain_m": 0,
+      "moving_time_s": 0
+     },
+     "moving_time_s": 0.0
+    },
+    "range": "3Y",
+    "sport": "running",
+    "start": "2023-04-16",
+    "timezone": "America/Denver",
+    "totals": {
+     "count": 10,
+     "distance_m": 108569.100853832,
+     "elevation_gain_m": 1860.5999999998899,
+     "missing": {
+      "distance_m": 0,
+      "elevation_gain_m": 0,
+      "moving_time_s": 0
+     },
+     "moving_time_s": 34800.0
     },
     "version": "1.0.0"
    },
@@ -18512,6 +23546,113 @@
       "moving_time_s": 0
      },
      "moving_time_s": 3000.0
+    },
+    "version": "1.0.0"
+   },
+   "ALL": {
+    "as_of": "2026-04-15",
+    "bucket": "month",
+    "buckets": [
+     {
+      "count": 1,
+      "distance_m": 9000.00372248519,
+      "elevation_gain_m": 147.09999999997967,
+      "end": "2025-12-31",
+      "missing": {
+       "distance_m": 0,
+       "elevation_gain_m": 0,
+       "moving_time_s": 0
+      },
+      "moving_time_s": 3000.0,
+      "start": "2025-12-30"
+     },
+     {
+      "count": 2,
+      "distance_m": 22197.23956967691,
+      "elevation_gain_m": 391.59999999998263,
+      "end": "2026-01-31",
+      "missing": {
+       "distance_m": 0,
+       "elevation_gain_m": 0,
+       "moving_time_s": 0
+      },
+      "moving_time_s": 7200.0,
+      "start": "2026-01-01"
+     },
+     {
+      "count": 3,
+      "distance_m": 36051.18103998422,
+      "elevation_gain_m": 636.0999999999856,
+      "end": "2026-02-28",
+      "missing": {
+       "distance_m": 0,
+       "elevation_gain_m": 0,
+       "moving_time_s": 0
+      },
+      "moving_time_s": 11400.0,
+      "start": "2026-02-01"
+     },
+     {
+      "count": 3,
+      "distance_m": 31726.19450273175,
+      "elevation_gain_m": 538.6999999999623,
+      "end": "2026-03-31",
+      "missing": {
+       "distance_m": 0,
+       "elevation_gain_m": 0,
+       "moving_time_s": 0
+      },
+      "moving_time_s": 10200.0,
+      "start": "2026-03-01"
+     },
+     {
+      "count": 1,
+      "distance_m": 9594.482018953928,
+      "elevation_gain_m": 147.09999999997967,
+      "end": "2026-04-15",
+      "missing": {
+       "distance_m": 0,
+       "elevation_gain_m": 0,
+       "moving_time_s": 0
+      },
+      "moving_time_s": 3000.0,
+      "start": "2026-04-01"
+     }
+    ],
+    "change_pct": {
+     "count": null,
+     "distance_m": null,
+     "elevation_gain_m": null,
+     "moving_time_s": null
+    },
+    "end": "2026-04-15",
+    "prior_end": "2025-12-30",
+    "prior_start": "2025-12-30",
+    "prior_totals": {
+     "count": 0,
+     "distance_m": 0.0,
+     "elevation_gain_m": 0.0,
+     "missing": {
+      "distance_m": 0,
+      "elevation_gain_m": 0,
+      "moving_time_s": 0
+     },
+     "moving_time_s": 0.0
+    },
+    "range": "ALL",
+    "sport": "running",
+    "start": "2025-12-30",
+    "timezone": "America/Denver",
+    "totals": {
+     "count": 10,
+     "distance_m": 108569.100853832,
+     "elevation_gain_m": 1860.5999999998899,
+     "missing": {
+      "distance_m": 0,
+      "elevation_gain_m": 0,
+      "moving_time_s": 0
+     },
+     "moving_time_s": 34800.0
     },
     "version": "1.0.0"
    },

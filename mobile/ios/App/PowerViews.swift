@@ -5,10 +5,10 @@ import SkritaCore
 extension LibraryModel {
     var supportsPower: Bool { !isDemo && snapshot?.library.capabilities.features.contains("power_analysis") == true }
 
-    func power(sport: String?, start: String?) async throws -> (PowerCurve, FtpHistory) {
+    func power(sport: String?, start: String?, end: String?) async throws -> (PowerCurve, FtpHistory) {
         let current = connectionGeneration
         guard let client = photoClient, supportsPower else { throw APIError.unauthorized }
-        let curve = try await client.powerCurve(sport: sport, start: start)
+        let curve = try await client.powerCurve(sport: sport, start: start, end: end)
         let history = try await client.ftpHistory(sport: sport ?? curve.sport)
         guard current == connectionGeneration else { throw APIError.cancelled }
         return (curve, history)
@@ -37,14 +37,32 @@ func powerWarning(_ code: String) -> String {
 struct PowerCurveChart: View {
     let points: [(seconds: Int, watts: Double)]
     @State private var selection: Double?
+    @State private var band = 0
+    private var visible: [(seconds: Int, watts: Double)] {
+        switch band {
+        case 1: return points.filter { $0.seconds <= 60 }
+        case 2: return points.filter { (60...1200).contains($0.seconds) }
+        case 3: return points.filter { $0.seconds >= 1200 }
+        default: return points
+        }
+    }
 
     private var selected: (seconds: Int, watts: Double)? {
         guard let selection, selection > 0 else { return nil }
-        return points.min { abs(log(Double($0.seconds) / selection)) < abs(log(Double($1.seconds) / selection)) }
+        return visible.min { abs(log(Double($0.seconds) / selection)) < abs(log(Double($1.seconds) / selection)) }
     }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
+            if (self.points.last?.seconds ?? 0) > 60 {
+                Picker("Effort duration", selection: $band) {
+                    Text("All").tag(0)
+                    Text("≤1m").tag(1)
+                    Text("1–20m").tag(2)
+                    if (self.points.last?.seconds ?? 0) > 1200 { Text("≥20m").tag(3) }
+                }.pickerStyle(.segmented).onChange(of: band) { selection = nil }
+            }
+            let points = self.visible
             Text(selected.map { "\(powerDuration($0.seconds)) · \(number($0.watts, suffix: "W"))" } ?? "Touch and hold to read a duration")
                 .font(.caption).foregroundStyle(.secondary).monospacedDigit()
             Chart {
@@ -59,7 +77,7 @@ struct PowerCurveChart: View {
             }
             .chartXScale(domain: Double(points.first?.seconds ?? 1)...Double(max(points.last?.seconds ?? 2, (points.first?.seconds ?? 1) + 1)), type: .log)
             .chartXAxis {
-                AxisMarks(values: [1.0, 5, 30, 300, 1200, 7200].filter { $0 <= Double(points.last?.seconds ?? 2) }) { value in
+                AxisMarks(values: [1.0, 5, 30, 300, 1200, 7200].filter { $0 >= Double(points.first?.seconds ?? 1) && $0 <= Double(points.last?.seconds ?? 2) }) { value in
                     AxisGridLine()
                     AxisValueLabel { if let seconds = value.as(Double.self) { Text(powerDuration(Int(seconds))).fixedSize() } }
                 }
@@ -119,7 +137,7 @@ struct ActivityPowerSection: View {
 struct PowerView: View {
     @EnvironmentObject private var model: LibraryModel
     @State private var sport: String?
-    @State private var days = 0
+    @State private var window = HistoryWindow(span: "all")
     @State private var curve: PowerCurve?
     @State private var history: FtpHistory?
     @State private var error: String?
@@ -136,9 +154,7 @@ struct PowerView: View {
                             ForEach(sports) { Text("\(sportName($0.sport)) (\($0.count))").tag($0.sport) }
                         }
                     }
-                    Picker("Range", selection: $days) {
-                        Text("6 weeks").tag(42); Text("3 months").tag(90); Text("1 year").tag(365); Text("All").tag(0)
-                    }.pickerStyle(.segmented).accessibilityIdentifier("powerRange")
+                    HistoryWindowControl(window: $window, identifier: "powerRange")
                 }
                 if let error { Section { Text(error).font(.caption).foregroundStyle(.orange) } }
                 if loading && curve == nil { Section { ProgressView("Loading power") } }
@@ -147,7 +163,7 @@ struct PowerView: View {
             }
         }
         .navigationTitle("Power")
-        .task(id: "\(model.connectionGeneration)|\(sport ?? "")|\(days)") { await load() }
+        .task(id: "\(model.connectionGeneration)|\(sport ?? "")|\(window.key)") { await load() }
     }
 
     @ViewBuilder private func curveSection(_ data: PowerCurve) -> some View {
@@ -175,9 +191,14 @@ struct PowerView: View {
             if data.configured.isEmpty { Text("No FTP entered yet.") }
             ForEach(data.configured.reversed()) { LabeledContent("From \($0.effectiveFrom)", value: number($0.ftpW, suffix: "W")) }
         } header: { Text("Your FTP") } footer: { Text("Enter FTP in the Skrita web app. Cycling and running are separate.") }
-        if !data.estimates.isEmpty {
+        let start = window.start.map { ActivitySearchQuery.day($0, in: .current) }
+        let end = ActivitySearchQuery.day(window.end, in: .current)
+        let estimates = data.estimates.filter { estimate in
+            (start.map { estimate.date >= $0 } ?? true) && estimate.date <= end
+        }
+        if !estimates.isEmpty {
             Section {
-                ForEach(data.estimates.suffix(12).reversed()) { estimate in
+                ForEach(estimates.reversed()) { estimate in
                     LabeledContent(estimate.month, value: number(estimate.estimatedFtpW, suffix: "W"))
                 }
             } header: { Text("Monthly estimates") } footer: {
@@ -188,10 +209,11 @@ struct PowerView: View {
 
     private func load() async {
         guard model.supportsPower else { curve = nil; history = nil; return }
-        loading = true; error = nil
+        loading = true; error = nil; curve = nil; history = nil
         do {
-            let start = days == 0 ? nil : Calendar.current.date(byAdding: .day, value: 1 - days, to: Date()).map { ActivitySearchQuery.day($0, in: .current) }
-            let loaded = try await model.power(sport: sport, start: start)
+            let start = window.start.map { ActivitySearchQuery.day($0, in: .current) }
+            let end = ActivitySearchQuery.day(window.end, in: .current)
+            let loaded = try await model.power(sport: sport, start: start, end: end)
             guard !Task.isCancelled else { return }
             (curve, history) = loaded
         } catch {

@@ -9,6 +9,9 @@ public struct DiscoveryResults: Decodable, Sendable {
 }
 
 public struct DiscoveryItem: Decodable, Identifiable, Sendable {
+    public struct DatedActivity: Decodable, Sendable {
+        public let activityId, start: String
+    }
     public struct Point: Decodable, Sendable {
         public let latitude, longitude: Double
     }
@@ -20,6 +23,7 @@ public struct DiscoveryItem: Decodable, Identifiable, Sendable {
     public let firstYear, lastYear: Int?
     public let points: [Point]
     public let monthCounts: [Int]?
+    public let activityDates: [DatedActivity]?
 
     public var title: String {
         switch kind {

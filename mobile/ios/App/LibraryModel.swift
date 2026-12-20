@@ -504,14 +504,14 @@ final class LibraryModel: ObservableObject {
         return cards
     }
 
-    func homeProgress(range: String, sport: String?) async throws -> HomeProgress {
+    func homeProgress(range: String, sport: String?, asOf: String? = nil) async throws -> HomeProgress {
         let current = generation
         if isDemo {
             guard let progress = try APIJSON.demoHome().progress(range: range, sport: sport) else { throw APIError.invalidResponse }
             return progress
         }
         guard let client, supportsHome else { throw APIError.unauthorized }
-        let progress = try await client.progress(range: range, timezone: TimeZone.current.identifier, sport: sport)
+        let progress = try await client.progress(range: range, timezone: TimeZone.current.identifier, sport: sport, asOf: asOf)
         guard generation == current else { throw APIError.cancelled }
         return progress
     }

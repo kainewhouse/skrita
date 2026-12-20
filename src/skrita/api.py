@@ -286,7 +286,7 @@ def create_app(settings: Settings | None = None, garmin_sync=None) -> FastAPI:
         return library.training.activity_result(id_)
 
     @app.get("/api/training/series")
-    def training_series(start: date, end: date, sport: str | None = None):
+    def training_series(end: date, start: date | None = None, sport: str | None = None):
         return library.training.series(start, end, sport or None)
 
     @app.get("/api/power/settings")
@@ -755,10 +755,12 @@ def create_app(settings: Settings | None = None, garmin_sync=None) -> FastAPI:
         return {"requested": True}
 
     @app.get("/api/garmin/trends")
-    def garmin_trend_window(end: date):
-        if not 2 <= end.year <= 9998:
+    def garmin_trend_window(
+        end: date, span: Literal["28d", "1mo", "3mo", "1yr", "3yr", "all"] = "28d"
+    ):
+        if not 8 <= end.year <= 9998:
             raise ValueError("Choose a supported calendar year")
-        return garmin_trends(library.db, end)
+        return garmin_trends(library.db, end, span)
 
     @app.get("/api/garmin/coverage")
     def garmin_coverage():

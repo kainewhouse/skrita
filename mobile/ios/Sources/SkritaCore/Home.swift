@@ -265,7 +265,7 @@ public struct HomeProgress: Codable, Sendable {
             }
         }
     }
-    public static let ranges = ["7D", "1M", "3M", "6M", "YTD", "1Y"]
+    public static let ranges = ["7D", "28D", "1M", "3M", "6M", "YTD", "1Y", "3Y", "ALL"]
 
     public let version: String
     public let range: String

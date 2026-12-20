@@ -192,6 +192,9 @@ This is an on-demand calculation with its own version and the underlying analysi
 | Range | Window start | Buckets |
 | --- | --- | --- |
 | 7D | `as_of − 6 days` | daily |
+| 28D | `as_of − 27 days` | daily |
+| 3Y | three calendar years before, plus one day | calendar months |
+| ALL | earliest dated matching activity through the chosen end | months, or twelve-month periods beyond eight years. Prior totals are placeholders and there is no comparison. |
 | 1M | one calendar month before `as_of`, plus one day (day clamped to month length) | daily |
 | 3M / 6M | three / six calendar months before, plus one day | Monday weeks |
 | YTD | 1 January of `as_of`'s year | Monday weeks |
@@ -215,7 +218,7 @@ Weekly buckets are clipped to the window, so the first and last bucket may be pa
 
 **Sport filter.** `sport` restricts every card, including fitness, load, zones and best efforts, to the effective sport category. `sports` lists the categories present (with counts) for the filter chips, independent of the filter.
 
-**Cost.** One SQL statement extracts the four metric values (SQLite JSON functions) and training state for all non-deleted activities; best efforts use the existing ranking query. Everything else is a single pass in Python plus the daily fitness recurrence from the first activity. Responses are bounded (12 weeks, ≤ 2 × 40 log entries, 90 fitness days, 5 efforts, ≤ 62 monthly days, ≤ 54 progress buckets).
+**Cost.** One SQL statement extracts the four metric values (SQLite JSON functions) and training state for all non-deleted activities; best efforts use the existing ranking query. Everything else is a single pass in Python plus the daily fitness recurrence from the first activity. Responses are bounded (12 weeks, ≤ 2 × 40 log entries, 90 fitness days, 5 efforts, ≤ 62 monthly days, daily, weekly or longer progress buckets).
 
 ## Training log and calendar (method 1.0.0)
 
@@ -254,6 +257,6 @@ Activity detail estimates sustained climbs and descents on backcountry and Nordi
 
 A 30 m difference establishes a direction. Keep extending the extreme until a 30 m reversal confirms it. Include the final extreme. Retain legs at least 30 seconds long, with signed net height change and hourly rate from endpoint times. Return the first 100 and the total count. These are estimates of terrain changes. The method cannot identify lift rides, transitions or actual lap boundaries. Smaller rolls can contribute to full-activity gain. This read-time view leaves persisted activity calculations unchanged.
 
-## Garmin trends 1.0.0
+## Garmin trends 1.1.0
 
-Use the provider's calendar date. Ending on the requested day, show 28 days and compare their arithmetic mean with the preceding 28 days. Count valid observations independently by metric and period. Missing days stay blank, including failed windows. Exclude booleans, non-finite values and measurements outside the bounds in `garmin_trends.py`. Sleep duration is stored in seconds and displayed in hours. Body Battery uses the last available daily value. Overnight HRV uses the night's average. Daily summaries also supply resting heart rate, steps and average stress. Sleep summaries supply duration and overall score. No missing day is imputed. A partial current day and unequal coverage can affect the comparison. These readings are independent of Skrita fitness and load calculations.
+Use the provider's calendar date. The default is 28 days through the selected end date. Calendar windows begin one day after subtracting the specified number of months, clamping at month end. All begins at the first usable observation across the seven metrics. Compare each daily mean with the preceding equal number of days except for All. Use daily values through one month, seven-day averages for three months and one year, and calendar month averages for three years. All uses months through five years, quarters through fifteen and years thereafter. Edge buckets may be partial. The overall mean weights recorded days equally even when bucket counts differ. Count valid observations independently by metric and period. Missing days stay blank, including failed windows. Exclude booleans, non-finite values and measurements outside the bounds in `garmin_trends.py`. Sleep duration is stored in seconds and displayed in hours. Body Battery uses the last available daily value. Overnight HRV uses the night's average. Daily summaries also supply resting heart rate, steps and average stress. Sleep summaries supply duration and overall score. No missing day is imputed. A partial current day and unequal coverage can affect the comparison. These readings are independent of Skrita fitness and load calculations.

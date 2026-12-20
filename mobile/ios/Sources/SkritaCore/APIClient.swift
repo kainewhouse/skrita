@@ -220,8 +220,11 @@ public struct APIClient: Sendable {
         try await request("api/activities/\(id)/training")
     }
 
-    public func trainingSeries(start: String, end: String) async throws -> TrainingSeries {
-        try await request("api/training/series", query: [URLQueryItem(name: "start", value: start), URLQueryItem(name: "end", value: end)])
+    public func trainingSeries(start: String?, end: String, sport: String? = nil) async throws -> TrainingSeries {
+        var query = [URLQueryItem(name: "end", value: end)]
+        if let start { query.append(URLQueryItem(name: "start", value: start)) }
+        if let sport { query.append(URLQueryItem(name: "sport", value: sport)) }
+        return try await request("api/training/series", query: query)
     }
 
     private struct StreamPage: Decodable {

@@ -9,6 +9,8 @@ struct ActivityStatsBody: View {
     @Binding var selectedDistance: Double?
     @State private var splitUnit = UnitSystem.saved().splitKey
     @State private var chosenCharts: Set<String>?
+    @State private var chartWindow = 1.0
+    @State private var chartPosition = 0.0
     private var analysis: Analysis? { bundle?.detail.analysis ?? activity.analysis }
     private var profile: SportDisplay { SportDisplay(bundle?.detail.displaySport ?? activity.presentationSport) }
     private var foot: Bool { profile.usesPace }
@@ -186,8 +188,11 @@ struct ActivityStatsBody: View {
                         }))
                     }
                 }
+                distanceWindowControls(window: $chartWindow, position: $chartPosition)
+                    .onChange(of: chartWindow) { selectedDistance = nil }
+                    .onChange(of: chartPosition) { selectedDistance = nil }
                 ForEach(available.filter { visibleCharts.contains($0.rawValue) }) { kind in
-                    LinkedActivityChart(points: charts.points, kind: kind, selectedDistance: $selectedDistance)
+                    LinkedActivityChart(points: charts.points, kind: kind, selectedDistance: $selectedDistance, window: chartWindow, position: chartPosition)
                 }
                 Text("Slide across a chart to compare values at the same distance. The plots show up to 2,000 samples.")
                     .font(.caption).foregroundStyle(.secondary)
@@ -258,6 +263,14 @@ private struct LinkedActivityChart: View {
     let kind: ActivityChartKind
     /// In the displayed distance unit, like the chart axis.
     @Binding var selectedDistance: Double?
+    let window: Double
+    let position: Double
+    private var domain: ClosedRange<Double> {
+        let total = max(0.001, UnitSystem.saved().distance(points.last?.distanceM ?? 0))
+        let width = total * window
+        let start = (total - width) * position
+        return start...(start + width)
+    }
     private var selected: ActivityChartPoint? {
         guard let selectedDistance else { return nil }
         let units = UnitSystem.saved()
@@ -275,23 +288,39 @@ private struct LinkedActivityChart: View {
                 }
             }
             if points.contains(where: { $0.distanceM != nil && kind.value($0) != nil }) {
-                Chart(points) { point in
+                let units = UnitSystem.saved()
+                let range = domain
+                let visible = points.filter { point in point.distanceM.map { range.contains(units.distance($0)) } ?? false }
+                Chart(visible) { point in
                     if let x = point.distanceM, let y = kind.value(point) {
-                        LineMark(x: .value("Distance (\(UnitSystem.saved().distanceUnit))", UnitSystem.saved().distance(x)), y: .value(kind.title, y), series: .value("Continuity", point.block))
+                        LineMark(x: .value("Distance (\(units.distanceUnit))", units.distance(x)), y: .value(kind.title, y), series: .value("Continuity", point.block))
                             .foregroundStyle(kind.color).lineStyle(StrokeStyle(lineWidth: 1.8, lineJoin: .round))
                     }
-                    if let selectedDistance, point.id == points.first?.id {
+                    if let selectedDistance, point.id == visible.first?.id {
                         RuleMark(x: .value("Selected distance", selectedDistance)).foregroundStyle(.secondary)
                     }
                 }
-                .chartXScale(domain: 0...max(0.001, UnitSystem.saved().distance(points.last?.distanceM ?? 0)))
+                .chartXScale(domain: domain)
                 .modifier(ElevationScale(domain: kind == .altitude
-                    ? UnitSystem.saved().elevationDomain(points.compactMap { $0.distanceM == nil ? nil : $0.altitudeM })
+                    ? UnitSystem.saved().elevationDomain(visible.compactMap { $0.distanceM == nil ? nil : $0.altitudeM })
                     : nil))
                 .chartXSelection(value: $selectedDistance)
                 .frame(height: 130).accessibilityIdentifier("activityChart_\(kind.rawValue)")
             } else { Text("No recorded data").font(.caption).foregroundStyle(.secondary) }
         }.padding(.vertical, 4)
+    }
+}
+
+func distanceWindowControls(window: Binding<Double>, position: Binding<Double>) -> some View {
+    VStack(alignment: .leading) {
+        Picker("Distance window", selection: window) {
+            Text("All").tag(1.0)
+            Text("Half").tag(0.5)
+            Text("Quarter").tag(0.25)
+        }.pickerStyle(.segmented)
+        if window.wrappedValue < 1 {
+            HStack { Text("Start"); Slider(value: position); Text("End") }.font(.caption)
+        }
     }
 }
 

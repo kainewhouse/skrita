@@ -98,15 +98,15 @@ def make_demo(root: Path, end: date, tour: bool = False):
         ).encode(),
     )
     windows = {}
-    for i in range(56):
+    for i in range(365 * 6):
         day = end - timedelta(days=i)
         data = windows.setdefault(window_start(day).isoformat(), [])
-        if i in (3, 8, 23):
+        if i in (3, 8, 23) or 420 <= i <= 520:
             continue
         data.append(
             {
                 "calendarDate": day.isoformat(),
-                "heartRate": {"restingValue": 49 + (i * 13) % 9},
+                "heartRate": {"restingValue": 49 + (i * 13) % 9 + round(4 * sin(i / 55))},
                 "movement": {"steps": {"value": 7700 + (i * 577) % 4900}},
                 "stress": {"avgLevel": 17 + (i * 7) % 31},
                 "bodyBattery": {"latestValue": 40 + (i * 3) % 49},
@@ -114,6 +114,13 @@ def make_demo(root: Path, end: date, tour: bool = False):
         )
     for start, days in windows.items():
         archive._store(BY_NAME["daily-summaries"], start, 200, json.dumps({"data": days}).encode())
+        hrv = [
+            {"calendarDate": d["calendarDate"], "lastNightAvg": 48 + i % 13}
+            for i, d in enumerate(days)
+        ]
+        archive._store(
+            BY_NAME["hrv-summaries"], start, 200, json.dumps({"hrvSummaries": hrv}).encode()
+        )
     if tour:
         library.submit(
             ski_tour(),

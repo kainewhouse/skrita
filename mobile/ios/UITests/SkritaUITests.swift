@@ -23,11 +23,13 @@ final class SkritaUITests: XCTestCase {
         XCTAssertTrue(mode.waitForExistence(timeout: 12))
         for _ in 0..<3 where !mode.isHittable { app.swipeUp() }
         let history = app.descendants(matching: .any)["segmentHistoryChart"].firstMatch
+        for _ in 0..<3 where !history.exists { app.swipeUp() }
         XCTAssertTrue(history.waitForExistence(timeout: 10))
         let shot = XCTAttachment(screenshot: app.screenshot())
         shot.name = "Personal segment results"
         shot.lifetime = .keepAlways
         add(shot)
+        for _ in 0..<3 where !mode.isHittable { app.swipeDown() }
         mode.buttons["Analyze effort"].tap()
         let compare = app.buttons["segmentCompare"]
         for _ in 0..<4 where !compare.isHittable { app.swipeUp() }
@@ -664,12 +666,27 @@ extension SkritaUITests {
         }
         shot("Garmin trends")
         XCTAssertFalse(app.descendants(matching: .any)["garminTrendsMetric"].exists)
+        let ranges = app.segmentedControls["garminRange"]
+        XCTAssertTrue(ranges.buttons["28D"].isSelected)
+        ranges.buttons["3Y"].tap()
+        XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'Monthly averages'")).firstMatch.waitForExistence(timeout: 10))
+        shot("Three year trends")
+        ranges.buttons["All"].tap()
+        XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'Quarterly averages'")).firstMatch.waitForExistence(timeout: 10))
+        shot("Full history")
+        ranges.buttons["28D"].tap()
         app.buttons["Previous 28 days"].tap()
         XCTAssertTrue(chart.waitForExistence(timeout: 10))
         let overnight = app.staticTexts["Overnight HRV"]
         for _ in 0..<12 where !overnight.isHittable { app.swipeUp() }
         XCTAssertTrue(overnight.isHittable)
         shot("All Garmin trends")
+        app.tabBars.buttons["Training"].tap()
+        let trainingRange = app.segmentedControls["trainingRange"]
+        XCTAssertTrue(trainingRange.waitForExistence(timeout: 10))
+        trainingRange.buttons["All"].tap()
+        XCTAssertTrue(app.descendants(matching: .any)["trainingChart"].firstMatch.waitForExistence(timeout: 12))
+        shot("Training history")
         app.tabBars.buttons["Activities"].tap()
         let title = app.staticTexts["Demo ride 5 — synthetic"]
         XCTAssertTrue(title.waitForExistence(timeout: 15))

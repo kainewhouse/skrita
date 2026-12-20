@@ -170,6 +170,30 @@ private struct DiscoveryRouteView: View {
     @EnvironmentObject private var model: LibraryModel
     let item: DiscoveryItem
     @State private var editing = false
+    @State private var historyWindow = HistoryWindow(span: "all")
+    private var dated: [(id: String, date: Date)] {
+        (item.activityDates ?? []).compactMap { entry in
+            APIJSON.date(entry.start).map { (id: entry.activityId, date: $0) }
+        }
+    }
+    private var matching: [(id: String, date: Date)] {
+        let end = Calendar.current.dateInterval(of: .day, for: historyWindow.end)?.end ?? historyWindow.end
+        return dated.filter { row in
+            row.date < end && (historyWindow.start.map { row.date >= $0 } ?? true)
+        }
+    }
+    private var filteredIds: [String] {
+        let selected = Set(matching.map(\.id))
+        let datedIds = Set(dated.map(\.id))
+        return item.activityIds.filter { selected.contains($0) || (historyWindow.start == nil && !datedIds.contains($0)) }
+    }
+    private var months: [Int] {
+        var counts = Array(repeating: 0, count: 12)
+        var utc = Calendar(identifier: .gregorian)
+        utc.timeZone = TimeZone(secondsFromGMT: 0)!
+        for row in matching { counts[utc.component(.month, from: row.date) - 1] += 1 }
+        return counts
+    }
     var body: some View {
         List {
             Section { DiscoveryCard(item: item) }
@@ -188,22 +212,33 @@ private struct DiscoveryRouteView: View {
                     Text("You can adjust both ends and the name. Saving starts a fresh comparison against your history.")
                 }
             }
-            if let months = item.monthCounts, months.count == 12 {
-                Section("Outings by month · all years") {
-                    Chart(months.indices, id: \.self) { index in
-                        BarMark(x: .value("Month", index), y: .value("Outings", months[index]))
-                            .cornerRadius(3).foregroundStyle(months[index] == months.max() ? Color.trailAccent : Color.trailAccent.opacity(0.45))
+            Section {
+                HistoryWindowControl(window: $historyWindow)
+                if item.activityDates == nil {
+                    Text("Date filters need a newer server. Showing all outings.")
+                        .font(.caption).foregroundStyle(.secondary)
+                } else if item.activityIds.count > dated.count {
+                    Text("Undated outings appear only in All. Monthly counts use UTC dates.")
+                        .font(.caption).foregroundStyle(.secondary)
+                }
+            }
+            if item.activityDates != nil || item.monthCounts?.count == 12 {
+                let monthValues = item.activityDates == nil ? (item.monthCounts ?? []) : months
+                Section("Outings by month · \(item.activityDates == nil ? "all years" : "\(matching.count) in range")") {
+                    Chart(monthValues.indices, id: \.self) { index in
+                        BarMark(x: .value("Month", index), y: .value("Outings", monthValues[index]))
+                            .cornerRadius(3).foregroundStyle(monthValues[index] == monthValues.max() ? Color.trailAccent : Color.trailAccent.opacity(0.45))
                     }
                     .chartXAxis {
-                        AxisMarks(values: Array(months.indices)) { value in
+                        AxisMarks(values: Array(monthValues.indices)) { value in
                             AxisValueLabel { Text(Calendar.current.veryShortMonthSymbols[value.index]) }
                         }
                     }
                     .frame(height: 126)
                 }
             }
-            Section("Activities") {
-                ForEach(item.activityIds, id: \.self) { id in
+            Section("Activities · \(item.activityDates == nil ? item.activityIds.count : filteredIds.count)") {
+                ForEach(item.activityDates == nil ? item.activityIds : filteredIds, id: \.self) { id in
                     if let activity = model.activity(id: id) {
                         NavigationLink { ActivityView(activity: activity) } label: {
                             VStack(alignment: .leading) {

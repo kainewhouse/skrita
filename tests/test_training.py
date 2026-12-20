@@ -28,6 +28,15 @@ def plan(**changes):
     )
 
 
+def test_training_all_history_uses_first_dated_entry():
+    start = date(2014, 1, 1)
+    end = date(2026, 1, 1)
+    result = daily_series([(None, None), (start, 42)], None, end, plan())
+    assert result["days"][0]["date"] == start.isoformat()
+    assert result["days"][-1]["date"] == end.isoformat()
+    assert result["undated_activity_count"] == 1
+
+
 def activity_with_hr(values, step_s=10):
     activity = track(coords=[(i * 5, 0) for i in range(len(values) + 1)], step_s=step_s)
     for sample, value in zip(activity.samples, [*values, None], strict=True):

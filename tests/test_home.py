@@ -268,6 +268,11 @@ def test_home_and_progress_api_use_stored_results_only(seeded, monkeypatch):
         }
     seven = client.get("/api/progress", params=params | {"range": "7D"}).json()
     assert seven["bucket"] == "day" and len(seven["buckets"]) == 7
+    long = client.get("/api/progress", params=params | {"range": "3Y"}).json()
+    assert long["bucket"] == "month" and len(long["buckets"]) <= 37
+    all_time = client.get("/api/progress", params=params | {"range": "ALL"}).json()
+    assert all_time["prior_totals"]["count"] == 0
+    assert all_time["change_pct"]["count"] is None
     assert client.get("/api/progress", params=params | {"range": "2W"}).status_code == 422
     assert client.get("/api/home", params={"tz": "Mars/Base"}).status_code == 422
     assert client.get("/api/home", params={"as_of": "1900-01-01"}).status_code == 422

@@ -30,6 +30,23 @@ extension GarminTrendsTests {
         let coverage = try await client.garminCoverage()
         let trends = try await client.garminTrends(end: "2026-12-19")
         XCTAssertEqual(trends.metrics["resting_heart_rate"]?.values.count, 28)
+        for span in ["1mo", "3mo", "1yr", "3yr", "all"] {
+            let series = try await client.garminTrends(end: "2026-12-19", span: span)
+            XCTAssertEqual(series.span, span)
+            XCTAssertEqual(series.bucketEnds?.last, series.end)
+            XCTAssertEqual(series.bucketStarts?.first, series.start)
+            for metric in series.metrics.values {
+                XCTAssertEqual(metric.values.count, series.bucketStarts?.count)
+                XCTAssertEqual(metric.bucketCounts?.reduce(0, +), metric.count)
+            }
+        }
+        let full = try await client.trainingSeries(start: nil, end: "2026-12-19")
+        XCTAssertEqual(full.days.first?.date, "2026-01-01")
+        for span in ["28D", "3Y", "ALL"] {
+            let progress = try await client.progress(range: span, timezone: "UTC", asOf: "2026-12-19")
+            XCTAssertEqual(progress.range, span)
+            XCTAssertEqual(progress.buckets.reduce(0) { $0 + $1.count }, progress.totals.count)
+        }
         if coverage.imports > 0 {
             let page = try await client.searchActivities(.init(sport: "mountain_biking"))
             let row = try XCTUnwrap(page.items.first)

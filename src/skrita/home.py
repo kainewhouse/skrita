@@ -20,7 +20,7 @@ if TYPE_CHECKING:
 
 HOME_VERSION = "1.0.0"
 METRICS = ("distance_m", "elevation_gain_m", "moving_time_s")
-RANGES = ("7D", "1M", "3M", "6M", "YTD", "1Y")
+RANGES = ("7D", "28D", "1M", "3M", "6M", "YTD", "1Y", "3Y", "ALL")
 CHART_WEEKS = 12
 BAND_WEEKS = 12
 BAND_MINIMUM_WEEKS = 4
@@ -92,12 +92,16 @@ def range_window(name: str, as_of: date) -> tuple[date, date, date, date]:
     """Current start/end and prior start/end, all inclusive local dates."""
     if name == "7D":
         start = as_of - timedelta(days=6)
+    elif name == "28D":
+        start = as_of - timedelta(days=27)
     elif name in {"1M", "3M", "6M"}:
         start = add_months(as_of, -int(name[0])) + timedelta(days=1)
     elif name == "YTD":
         start = date(as_of.year, 1, 1)
     elif name == "1Y":
         start = add_months(as_of, -12) + timedelta(days=1)
+    elif name == "3Y":
+        start = add_months(as_of, -36) + timedelta(days=1)
     else:
         raise ValueError(f"Choose a range from {', '.join(RANGES)}")
     if name == "YTD":
@@ -542,7 +546,18 @@ class HomeService:
         if range_ not in RANGES:
             raise ValueError(f"Choose a range from {', '.join(RANGES)}")
         name, _, day, _, all_rows, _ = self._read(timezone, as_of, efforts=False)
-        start, end, prior_start, prior_end = range_window(range_, day)
+        if range_ == "ALL":
+            start = min(
+                (
+                    r.day
+                    for r in all_rows
+                    if r.day is not None and r.day <= day and (sport is None or r.sport == sport)
+                ),
+                default=day,
+            )
+            end, prior_start, prior_end = day, start, start
+        else:
+            start, end, prior_start, prior_end = range_window(range_, day)
         rows = [
             r
             for r in all_rows
@@ -551,8 +566,19 @@ class HomeService:
             and prior_start <= r.day <= end
         ]
         current = totals(r for r in rows if start <= r.day <= end)
-        prior = totals(r for r in rows if prior_start <= r.day <= prior_end)
-        weekly = range_ not in {"7D", "1M"}
+        prior = totals(r for r in rows if range_ != "ALL" and prior_start <= r.day <= prior_end)
+        weekly = range_ not in {"7D", "28D", "1M"}
+        long_range = range_ in {"3Y", "ALL"}
+        if long_range:
+            intervals = []
+            cursor = start
+            step = 12 if (end - start).days > 365 * 8 else 1
+            while cursor <= end:
+                next_month = add_months(cursor.replace(day=1), step)
+                intervals.append((cursor, min(end, next_month - timedelta(days=1))))
+                cursor = next_month
+        else:
+            intervals = buckets(start, end, weekly)
         return {
             "version": HOME_VERSION,
             "range": range_,
@@ -563,7 +589,9 @@ class HomeService:
             "end": end.isoformat(),
             "prior_start": prior_start.isoformat(),
             "prior_end": prior_end.isoformat(),
-            "bucket": "week" if weekly else "day",
+            "bucket": ("year" if step == 12 else "month")
+            if long_range
+            else ("week" if weekly else "day"),
             "totals": current,
             "prior_totals": prior,
             "change_pct": {
@@ -575,6 +603,6 @@ class HomeService:
                     "end": b.isoformat(),
                     **totals(r for r in rows if a <= r.day <= b),
                 }
-                for a, b in buckets(start, end, weekly)
+                for a, b in intervals
             ],
         }

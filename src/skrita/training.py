@@ -173,11 +173,12 @@ def calculate_load(activity: Activity, plan: TrainingPlan) -> ActivityLoad:
 
 
 def daily_series(
-    entries: list[tuple[date | None, float | None]], start: date, end: date, plan: TrainingPlan
+    entries: list[tuple[date | None, float | None]],
+    start: date | None,
+    end: date,
+    plan: TrainingPlan,
 ) -> dict:
     """Requested window with all preceding imported history as the initial state."""
-    if end < start or (end - start).days >= 3660:
-        raise ValueError("Choose an ordered date window of at most 3660 days")
     groups = defaultdict(list)
     undated = 0
     for day, value in entries:
@@ -186,6 +187,9 @@ def daily_series(
         elif day <= end:
             groups[day].append(value)
     first = min(groups, default=None)
+    start = start or first or end
+    if end < start or (end - start).days > 36600:
+        raise ValueError("Choose an ordered date window of at most 100 years")
     begin = min(start, first) if first else start
     if (end - begin).days > 36600:
         raise ValueError("Training history exceeds the supported 100-year calculation span")

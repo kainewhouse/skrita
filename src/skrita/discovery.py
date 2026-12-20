@@ -371,9 +371,11 @@ def results(library):
         item.pop("traversals", None)
     for item in items + routes:
         months = [0] * 12
+        item["activity_dates"] = []
         for activity_id in item["activity_ids"]:
             if start := rows[activity_id]["start"]:
                 months[int(start[5:7]) - 1] += 1
+                item["activity_dates"].append({"activity_id": activity_id, "start": start})
         item["month_counts"] = months
     return dict(
         activity_count=len(rows),

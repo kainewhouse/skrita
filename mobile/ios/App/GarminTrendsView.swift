@@ -4,7 +4,7 @@ import SkritaCore
 
 struct GarminTrendsView: View {
     @EnvironmentObject private var model: LibraryModel
-    @State private var end = Calendar.current.startOfDay(for: Date())
+    @State private var window = HistoryWindow()
     @State private var trends: GarminTrends?
     @State private var selected: Int?
     @State private var error: String?
@@ -28,27 +28,45 @@ struct GarminTrendsView: View {
         .init(id: "sleep_score", title: "Sleep score", unit: "", symbol: "moon.stars.fill", color: .purple),
         .init(id: "hrv", title: "Overnight HRV", unit: "ms", symbol: "waveform.path.ecg", color: .teal)
     ]
-    private var key: String { ActivitySearchQuery.day(end, in: .current) }
-    private func day(_ index: Int) -> Date {
-        Calendar.current.date(byAdding: .day, value: index - 28, to: end) ?? end
+    private var key: String { window.key }
+    private var interval: String {
+        switch trends?.granularity {
+        case "year": return "Yearly averages"
+        case "quarter": return "Quarterly averages"
+        case "month": return "Monthly averages"
+        case "week": return "Weekly averages"
+        default: return "Daily readings"
+        }
+    }
+    private func stamp(_ index: Int, full: Bool = false) -> String {
+        guard let starts = trends?.bucketStarts, starts.indices.contains(index - 1),
+              let first = APIJSON.day(starts[index - 1]) else {
+            return Calendar.current.date(byAdding: .day, value: index - 28, to: window.end)?.formatted(.dateTime.month(.abbreviated).day()) ?? ""
+        }
+        if full {
+            let label = first.formatted(date: .abbreviated, time: .omitted)
+            if let ends = trends?.bucketEnds, ends.indices.contains(index - 1),
+               let last = APIJSON.day(ends[index - 1]), first != last {
+                return label + " – " + last.formatted(date: .abbreviated, time: .omitted)
+            }
+            return label
+        }
+        if trends?.granularity == "year" { return first.formatted(.dateTime.year()) }
+        if (trends?.dayCount ?? 28) > 180 { return first.formatted(.dateTime.month(.abbreviated).year(.twoDigits)) }
+        return first.formatted(.dateTime.month(.abbreviated).day())
     }
 
     var body: some View {
         List {
             Section {
-                HStack {
-                    Button { shift(-28) } label: { Image(systemName: "chevron.left").frame(width: 36, height: 44) }
-                        .accessibilityLabel("Previous 28 days")
-                    Spacer()
-                    Text("\(day(1).formatted(.dateTime.month(.abbreviated).day())) – \(end.formatted(date: .abbreviated, time: .omitted))")
-                        .font(.subheadline.bold()).multilineTextAlignment(.center)
-                    Spacer()
-                    Button { shift(28) } label: { Image(systemName: "chevron.right").frame(width: 36, height: 44) }
-                        .accessibilityLabel("Next 28 days").disabled(Calendar.current.isDateInToday(end))
-                }.buttonStyle(.borderless).tint(Color.trailMint).foregroundStyle(.white)
-                    .listRowBackground(ContourBackground())
+                HistoryWindowControl(window: $window, identifier: "garminRange")
             } footer: {
-                Text("28-day averages · Tap a bar to compare that day across all charts.")
+                if let trends {
+                    Text("\(interval) · Tap to compare across charts.")
+                    if window.span == "all", let first = APIJSON.day(trends.start) {
+                        Text("From \(first.formatted(date: .abbreviated, time: .omitted))")
+                    }
+                }
             }
             if let trends {
                 ForEach(measurements) { item in
@@ -80,49 +98,26 @@ struct GarminTrendsView: View {
                 Text(item.title).font(.headline)
                 Spacer()
                 if let data, data.count > 0 {
-                    Text("\(data.count)/28 days").font(.caption).foregroundStyle(.secondary)
+                    Text("\(data.count)/\(trends?.dayCount ?? 28) days").font(.caption).foregroundStyle(.secondary)
                 }
             }
             if let data, let mean = data.mean {
                 Text(item.reading(mean)).font(.system(.title2, design: .rounded, weight: .bold))
                 if let prior = data.previousMean {
-                    Text("\(item.reading(mean - prior, signed: true)) vs previous 28 days (\(data.previousCount) recorded)")
+                    Text("\(item.reading(mean - prior, signed: true)) vs prior period (\(data.previousCount) recorded)")
                         .font(.caption).foregroundStyle(.secondary)
                 }
-                Chart {
-                    RuleMark(y: .value("Mean", item.value(mean))).foregroundStyle(.secondary)
-                        .lineStyle(.init(dash: [4, 3]))
-                    ForEach(Array(data.values.enumerated()), id: \.offset) { index, sample in
-                        if let sample {
-                            BarMark(x: .value("Day", index + 1), y: .value(item.title, item.value(sample)))
-                                .foregroundStyle(item.color.opacity(selected == nil || selected == index + 1 ? 1 : 0.48))
-                                .cornerRadius(3)
-                        }
-                    }
-                    if let selected {
-                        RuleMark(x: .value("Selected day", selected)).foregroundStyle(.primary)
-                    }
-                }
-                .chartXScale(domain: 0...29)
-                .chartXAxis {
-                    AxisMarks(values: [1, 8, 15, 22]) { mark in
-                        if let n = mark.as(Int.self) {
-                            AxisValueLabel { Text(day(n).formatted(.dateTime.month(.abbreviated).day())) }
-                        }
-                    }
-                }
-                .chartGesture { proxy in
-                    SpatialTapGesture().onEnded { tap in
-                        guard let n: Int = proxy.value(atX: tap.location.x), (1...28).contains(n) else { return }
-                        selected = selected == n ? nil : n
-                    }
-                }
-                .frame(height: 145)
-                .accessibilityIdentifier(item.id == "resting_heart_rate" ? "garminTrendsChart" : "garminTrendsChart_\(item.id)")
+                TrendPlot(values: data.values.map { $0.map(item.value) }, mean: item.value(mean),
+                          title: item.title, color: item.color, daily: (trends?.granularity ?? "day") == "day",
+                          label: { stamp($0) }, selected: $selected)
+                    .accessibilityIdentifier(item.id == "resting_heart_rate" ? "garminTrendsChart" : "garminTrendsChart_\(item.id)")
                 if let selected, data.values.indices.contains(selected - 1) {
-                    LabeledContent(day(selected).formatted(date: .abbreviated, time: .omitted),
+                    LabeledContent(stamp(selected, full: true),
                                    value: data.values[selected - 1].map { item.reading($0) } ?? "No reading")
                         .font(.subheadline.bold())
+                    if let counts = data.bucketCounts, counts.indices.contains(selected - 1), trends?.granularity != "day" {
+                        Text("\(counts[selected - 1]) recorded days").font(.caption).foregroundStyle(.secondary)
+                    }
                 }
             } else {
                 Text("No readings for these days.").font(.subheadline).foregroundStyle(.secondary)
@@ -130,19 +125,68 @@ struct GarminTrendsView: View {
         }.padding(.vertical, 5)
     }
 
-    private func shift(_ days: Int) {
-        if let candidate = Calendar.current.date(byAdding: .day, value: days, to: end) {
-            end = min(candidate, Calendar.current.startOfDay(for: Date()))
-        }
-    }
     private func load() async {
         let generation = model.connectionGeneration, requested = key
         trends = nil; error = nil; selected = nil
         guard let client = model.segmentClient else { error = "Connect to your library to see Garmin trends."; return }
         do {
-            let result = try await client.garminTrends(end: requested)
-            guard generation == model.connectionGeneration, requested == key else { return }
+            let result = try await client.garminTrends(end: window.endKey, span: window.span)
+            guard !Task.isCancelled, generation == model.connectionGeneration, requested == key else { return }
             trends = result
-        } catch { if generation == model.connectionGeneration, requested == key { self.error = model.describe(error) } }
+        } catch { if !Task.isCancelled, generation == model.connectionGeneration, requested == key { self.error = model.describe(error) } }
+    }
+}
+
+private struct TrendPlot: View {
+    let values: [Double?]
+    let mean: Double
+    let title: String
+    let color: Color
+    let daily: Bool
+    let label: (Int) -> String
+    @Binding var selected: Int?
+
+    private var domain: ClosedRange<Double> {
+        let numbers = values.compactMap { $0 }
+        let low = numbers.min() ?? 0, high = numbers.max() ?? 0
+        let pad = max(0.5, (high - low) * 0.14)
+        return (daily ? 0 : max(0, low - pad))...(high + pad)
+    }
+    private var blocks: [Int] {
+        var block = 0
+        return values.map { if $0 == nil { block += 1 }; return block }
+    }
+    var body: some View {
+        let groups = blocks
+        let ticks = Array(stride(from: 1, through: values.count, by: max(1, (values.count + 3) / 4)))
+        Chart {
+            RuleMark(y: .value("Mean", mean)).foregroundStyle(.secondary).lineStyle(.init(dash: [4, 3]))
+            ForEach(values.indices, id: \.self) { index in
+                if let sample = values[index] {
+                    if daily {
+                        BarMark(x: .value("Day", index + 1), y: .value(title, sample))
+                            .foregroundStyle(color.opacity(selected == nil || selected == index + 1 ? 1 : 0.48)).cornerRadius(3)
+                    } else {
+                        LineMark(x: .value("Period", index + 1), y: .value(title, sample),
+                                 series: .value("Block", groups[index])).foregroundStyle(color)
+                        PointMark(x: .value("Period", index + 1), y: .value(title, sample))
+                            .symbolSize(selected == index + 1 ? 55 : 12).foregroundStyle(color)
+                    }
+                }
+            }
+            if let selected { RuleMark(x: .value("Selected period", selected)).foregroundStyle(.primary) }
+        }
+        .chartXScale(domain: 0...(values.count + 1)).chartYScale(domain: domain)
+        .chartXAxis {
+            AxisMarks(values: ticks) { mark in
+                if let n = mark.as(Int.self) { AxisValueLabel { Text(label(n)) } }
+            }
+        }
+        .chartGesture { proxy in
+            SpatialTapGesture().onEnded { tap in
+                guard let n: Int = proxy.value(atX: tap.location.x), values.indices.contains(n - 1) else { return }
+                selected = selected == n ? nil : n
+            }
+        }.frame(height: 145)
     }
 }

@@ -276,15 +276,6 @@ struct RecordsView: View {
 struct TrainingView: View {
     @EnvironmentObject var model: LibraryModel
 
-    private func trainingStat(_ title: String, _ value: Double?, _ color: Color) -> some View {
-        VStack(alignment: .leading, spacing: 4) {
-            Text(title).font(.subheadline).foregroundStyle(.secondary)
-            Text(value.map { String(format: "%.0f", $0) } ?? "Unknown")
-                .font(.system(.title2, design: .rounded, weight: .bold)).monospacedDigit()
-                .foregroundStyle(color).lineLimit(1).minimumScaleFactor(0.65)
-        }.frame(maxWidth: .infinity, alignment: .leading).accessibilityElement(children: .combine)
-    }
-
     var body: some View {
         List {
             Section { ConnectionBanner() }
@@ -302,35 +293,8 @@ struct TrainingView: View {
                 }
             }
 
-            if let series = model.snapshot?.library.training {
-                Section("Training trends") {
-                    if let last = series.days.last {
-                        HStack(spacing: 12) {
-                            trainingStat("Fitness", last.fitness, .trailAccent)
-                            trainingStat("Fatigue", last.fatigue, .orange)
-                            trainingStat("Form", last.form, .primary)
-                        }.padding(.vertical, 6)
-                    }
-                    TrainingTrendChart(days: series.days.map { .init($0.date, fitness: $0.fitness, fatigue: $0.fatigue, form: $0.form, load: $0.load) })
-                        .accessibilityIdentifier("trainingChart")
-                    if let first = series.days.first, let last = series.days.last {
-                        Text("\(first.date) – \(last.date) · \(series.timezone)").font(.caption).foregroundStyle(.secondary)
-                        if last.flags.contains("warm_up") { Text("The trend is still warming up from the start of your imported history.").font(.caption) }
-                        if last.flags.contains("history_incomplete") { Text("Some activities have no usable heart-rate load. Trends carry prior values across incomplete days.").font(.caption) }
-                    }
-                    Text("Heart-rate zone load with \(Int(series.fitnessDays))-day and \(Int(series.fatigueDays))-day averages.")
-                        .font(.caption).foregroundStyle(.secondary)
-                }
-                Section("Recent activity days") {
-                    ForEach(Array(series.days.filter { $0.activityCount > 0 }.suffix(30).reversed())) { day in
-                        VStack(alignment: .leading, spacing: 4) {
-                            LabeledContent(day.date, value: number(day.load, suffix: "load"))
-                            if day.incompleteActivityCount > 0 {
-                                Text("\(day.incompleteActivityCount) activities need heart-rate settings, data, or processing.").font(.caption)
-                            }
-                        }
-                    }
-                }
+            if model.snapshot?.library.training != nil {
+                TrainingHistory(sport: nil, mode: .training)
             } else {
                 Text("Training trends will appear when your library supports heart-rate load. Add dated heart-rate settings to calculate load from your recordings.")
             }

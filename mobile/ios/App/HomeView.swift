@@ -258,7 +258,7 @@ struct HomeView: View {
     private func fitness(_ cards: HomeCards) -> some View {
         let fitness = cards.fitness
         return Section("Fitness") {
-            NavigationLink { FitnessDetailView(fitness: fitness) } label: {
+            NavigationLink { FitnessDetailView(fitness: fitness, sport: sport) } label: {
                 VStack(alignment: .leading, spacing: 8) {
                     HStack {
                         stat("Fitness", number(fitness.current, suffix: ""))
@@ -280,7 +280,7 @@ struct HomeView: View {
     private func weeklyLoad(_ cards: HomeCards) -> some View {
         let load = cards.weeklyLoad
         return Section {
-            NavigationLink { WeeklyLoadDetailView(load: load) } label: {
+            NavigationLink { WeeklyLoadDetailView(load: load, sport: sport) } label: {
                 VStack(alignment: .leading, spacing: 8) {
                     HStack {
                         stat("This week", number(load.thisWeek.total, suffix: ""))
@@ -382,7 +382,7 @@ struct HomeView: View {
     private func monthly(_ cards: HomeCards) -> some View {
         let monthly = cards.monthly
         return Section("This month") {
-            NavigationLink { MonthlyDetailView(monthly: monthly) } label: {
+            NavigationLink { MonthlyDetailView(monthly: monthly, sport: sport) } label: {
                 VStack(alignment: .leading, spacing: 8) {
                     HStack {
                         stat("This month", homeValue(.time, monthly.thisMonthTotals.movingTimeS))
@@ -515,9 +515,15 @@ func zoneColor(_ index: Int) -> Color { Color.green.opacity(0.3 + 0.175 * Double
 /// Half a slot of padding on both sides so the first and last bars clear the axis labels.
 func indexDomain(_ count: Int) -> ClosedRange<Double> { -0.6...(Double(max(count, 1)) - 0.4) }
 
+func chartDate(_ date: String, dates: [String]) -> String {
+    guard let first = dates.first, let last = dates.last, first.prefix(4) != last.prefix(4),
+          let value = APIJSON.day(date) else { return shortDate(date) }
+    return value.formatted(.dateTime.month(.abbreviated).year(.twoDigits))
+}
+
 func weekAxis(_ starts: [String]) -> some AxisContent {
     AxisMarks(values: Array(Swift.stride(from: 0, to: starts.count, by: max(1, starts.count / 4)))) { value in
-        AxisValueLabel { Text(value.as(Int.self).flatMap { starts.indices.contains($0) ? shortDate(starts[$0]) : nil } ?? "") }
+        AxisValueLabel { Text(value.as(Int.self).flatMap { starts.indices.contains($0) ? chartDate(starts[$0], dates: starts) : nil } ?? "") }
     }
 }
 
@@ -527,11 +533,14 @@ struct ProgressDetailView: View {
     @EnvironmentObject var model: LibraryModel
     let sport: String?
     @State var metric: HomeMetric
-    @State private var range = "1M"
+    @State private var window = HistoryWindow(span: "1mo")
+    private var range: String { window.progressRange }
     @State private var progress: HomeProgress?
     @State private var error: String?
 
-    init(sport: String?, initialMetric: HomeMetric) {
+    let cumulative: Bool
+    init(sport: String?, initialMetric: HomeMetric, cumulative: Bool = false) {
+        self.cumulative = cumulative
         self.sport = sport
         _metric = State(initialValue: initialMetric)
     }
@@ -542,9 +551,7 @@ struct ProgressDetailView: View {
                 Picker("Metric", selection: $metric) {
                     ForEach(HomeMetric.allCases) { Text($0.title).tag($0) }
                 }.pickerStyle(.segmented).accessibilityIdentifier("progressMetric")
-                Picker("Range", selection: $range) {
-                    ForEach(HomeProgress.ranges, id: \.self) { Text($0).tag($0) }
-                }.pickerStyle(.segmented).accessibilityIdentifier("progressRange")
+                HistoryWindowControl(window: $window, identifier: "progressRange", extra: true)
             }
             if let error { Section { Text(error).font(.caption).foregroundStyle(.orange) } }
             if let progress {
@@ -552,13 +559,21 @@ struct ProgressDetailView: View {
                     VStack(alignment: .leading, spacing: 4) {
                         Text(homeValue(metric, metric.value(progress.totals))).font(.largeTitle.bold()).monospacedDigit()
                             .accessibilityIdentifier("progressTotal")
-                        Text(changeText(progress)).font(.subheadline).foregroundStyle(.secondary)
-                        Text("\(dayRange(progress.start, progress.end)) · \(progress.bucket == "week" ? "weekly" : "daily") totals")
+                        if progress.range != "ALL" { Text(changeText(progress)).font(.subheadline).foregroundStyle(.secondary) }
+                        Text("\(progress.start) – \(progress.end) · totals by \(progress.bucket)")
                             .font(.caption).foregroundStyle(.secondary)
                     }
+                    let running = progress.buckets.reduce(into: [Double]()) { values, row in
+                        values.append((values.last ?? 0) + metric.value(row))
+                    }
                     Chart(Array(progress.buckets.enumerated()), id: \.offset) { index, bucket in
+                        if cumulative {
+                            LineMark(x: .value("Period", index), y: .value(metric.title, plotValue(metric, running[index])))
+                                .foregroundStyle(Color.trailAccent).symbol(.circle).symbolSize(10)
+                        } else {
                         BarMark(x: .value("Period", index), y: .value(metric.title, plotValue(metric, metric.value(bucket))), width: .fixed(CGFloat(max(2, 220 / max(1, progress.buckets.count)))))
                             .foregroundStyle(.green).cornerRadius(2)
+                        }
                     }
                     .chartXAxis { weekAxis(progress.buckets.map(\.start)) }.chartXScale(domain: indexDomain(progress.buckets.count))
                     .chartYAxis { AxisMarks(values: .automatic(desiredCount: 4)) { value in
@@ -566,18 +581,20 @@ struct ProgressDetailView: View {
                     .frame(height: 220)
                     missingNote(progress.totals, metric: metric)
                 }
+                if progress.range != "ALL" {
                 Section {
                     LabeledContent("Prior range", value: dayRange(progress.priorStart, progress.priorEnd))
                     LabeledContent("Prior total", value: homeValue(metric, metric.value(progress.priorTotals)))
                 } footer: {
                     Text(progress.range == "YTD" ? "Year to date compares with the same dates last year." : "Compared with the same number of days immediately before.")
                 }
+                }
             } else if error == nil {
                 Section { ProgressView() }
             }
         }
-        .navigationTitle("Progress")
-        .task(id: range) { await load() }
+        .navigationTitle(cumulative ? "Cumulative progress" : "Progress")
+        .task(id: window.key) { await load() }
     }
 
     private func changeText(_ progress: HomeProgress) -> String {
@@ -589,7 +606,10 @@ struct ProgressDetailView: View {
 
     private func load() async {
         do {
-            progress = try await model.homeProgress(range: range, sport: sport)
+            progress = nil
+            let result = try await model.homeProgress(range: range, sport: sport, asOf: window.endKey)
+            guard !Task.isCancelled else { return }
+            progress = result
             error = nil
         } catch {
             if !Task.isCancelled { self.error = model.describe(error) }
@@ -652,9 +672,12 @@ struct TrainingLogDetailView: View {
 }
 
 struct FitnessDetailView: View {
+    @EnvironmentObject var model: LibraryModel
     let fitness: HomeCards.Fitness
+    let sport: String?
     var body: some View {
         List {
+            if model.isDemo {
             Section {
                 TrainingTrendChart(days: fitness.days.map { .init($0.date, fitness: $0.fitness, fatigue: $0.fatigue, form: $0.form, load: $0.load) }, showsForm: true)
                     .accessibilityIdentifier("fitnessChart")
@@ -669,6 +692,7 @@ struct FitnessDetailView: View {
             } footer: {
                 Text("Heart-rate zone load with \(Int(fitness.fitnessDays))-day and \(Int(fitness.fatigueDays))-day averages, days in \(fitness.timezone). Describes training trends, not medical readiness.")
             }
+            } else { TrainingHistory(sport: sport, mode: .fitness) }
         }.navigationTitle("Fitness")
     }
 }
@@ -676,8 +700,10 @@ struct FitnessDetailView: View {
 struct WeeklyLoadDetailView: View {
     @EnvironmentObject var model: LibraryModel
     let load: HomeCards.WeeklyLoad
+    let sport: String?
     var body: some View {
         List {
+            if model.isDemo {
             Section {
                 Chart {
                     if let band = load.band {
@@ -699,6 +725,12 @@ struct WeeklyLoadDetailView: View {
                     Text("A usual range needs at least four recent complete weeks.").font(.caption)
                 }
             } footer: { Text("\(load.label). Paler bars include activities without a load. Not Strava Relative Effort.") }
+            } else {
+                TrainingHistory(sport: sport, mode: .load)
+                if let band = load.band {
+                    Text("Recent weekly range \(Int(band.low.rounded()))–\(Int(band.high.rounded())) · middle half of \(band.weeksUsed) recent complete weeks.").font(.caption)
+                }
+            }
             Section("This week") {
                 ForEach(load.activities) { activity in
                     let row = LabeledContent(model.displayName(id: activity.id, fallback: activity.name), value: activity.load.map { String(format: "%.0f", $0) } ?? (activity.state == "pending" ? "Pending" : "No load"))
@@ -754,6 +786,7 @@ struct MonthlyChart: View {
 
 struct MonthlyDetailView: View {
     let monthly: HomeCards.Monthly
+    let sport: String?
     @State private var metric = HomeMetric.time
     var body: some View {
         List {
@@ -761,6 +794,7 @@ struct MonthlyDetailView: View {
                 Picker("Metric", selection: $metric) {
                     ForEach(HomeMetric.allCases) { Text($0.title).tag($0) }
                 }.pickerStyle(.segmented)
+                NavigationLink("Explore other date ranges") { ProgressDetailView(sport: sport, initialMetric: metric, cumulative: true) }
                 MonthlyChart(monthly: monthly, metric: metric).frame(height: 220).accessibilityIdentifier("monthlyChart")
             }
             Section {
