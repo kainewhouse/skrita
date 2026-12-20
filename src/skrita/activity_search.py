@@ -1,6 +1,6 @@
 """Activity list queries: filters, keyset pagination and current-library PR counts.
 
-Reads stored ``activities`` and ``best_efforts`` rows only; no canonical stream is
+Reads stored activity, photo, provider and effort rows only; no canonical stream is
 opened. The PR count reuses the personal-records ordering (see docs/ALGORITHMS.md
 § Current-library PR count and docs/ARCHITECTURE.md § Activity search).
 """
@@ -13,12 +13,33 @@ from dataclasses import dataclass
 from datetime import UTC, date, datetime, time, timedelta
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
+from skrita.garmin_context import PROFILES
+
+# Build once from the application allowlist, never user input. Joining by the
+# indexed activity import avoids rescanning all source rows for every card.
+_PROFILE_ROWS = ",".join(
+    f"('{sport}','{key}','{label}')" for (sport, key), label in PROFILES.items()
+)
+_PROFILES = f"""WITH types(sport,kind,label) AS (VALUES {_PROFILE_ROWS}),
+labels AS MATERIALIZED (
+    SELECT a.id,t.label AS display_sport FROM sources s
+    JOIN provider_summaries ps USING(provider,account,external_id)
+    JOIN activities a ON a.import_hash=s.import_hash AND a.deleted_at IS NULL
+    JOIN types t ON t.sport=a.sport AND t.kind=CASE WHEN json_valid(ps.summary_json)
+        THEN CASE WHEN NOT coalesce(json_extract(ps.summary_json,'$.isParent'),0)
+            THEN json_extract(ps.summary_json,'$.activityType.typeKey') END END
+    WHERE s.provider='garmin'
+    AND NOT EXISTS(SELECT 1 FROM activities other WHERE other.import_hash=a.import_hash AND other.id!=a.id)
+    GROUP BY a.id HAVING count(DISTINCT t.label)=1
+) """
 MAX_QUERY_LENGTH = 200
 MAX_TERMS = 8
 ORDER = "start_desc_id_asc"
 CURSOR_PREFIX = "v1."
 
-_SUMMARY_COLUMNS = "a.id,a.name,a.sport,a.start,a.end,a.analysis_json,a.analysis_version"
+_SUMMARY_COLUMNS = (
+    "a.id,a.name,a.sport,a.start,a.end,a.analysis_json,a.analysis_version,l.display_sport"
+)
 
 # Current rank-1 efforts with the exact /api/records ordering: the page's eligible
 # efforts that equal their sport/kind/target best value and have no earlier tie.
@@ -27,7 +48,9 @@ _SUMMARY_COLUMNS = "a.id,a.name,a.sport,a.start,a.end,a.analysis_json,a.analysis
 # which measured slower. A per-effort "anything better?" probe was faster on
 # average but degrades badly when another sport dominates a target (cycling 1 km
 # efforts are all faster than running ones). See docs/VALIDATION.md.
-_PAGE_WITH_PRS = """WITH page AS ({page}),
+_PAGE_WITH_PRS = (
+    _PROFILES
+    + """, page AS ({page}),
 mine AS (
     SELECT e.id,e.activity_id,e.kind,e.target,e.value,e.start,p.sport
     FROM best_efforts e JOIN page p ON p.id=e.activity_id
@@ -52,21 +75,13 @@ mine AS (
     GROUP BY m.activity_id
 )
 SELECT page.*,coalesce(prs.pr_count,0) AS pr_count,
-    CASE WHEN page.sport='alpine_skiing' AND EXISTS (
-        SELECT 1 FROM sources s JOIN provider_summaries ps
-          ON ps.provider=s.provider AND ps.account=s.account AND ps.external_id=s.external_id
-        WHERE s.import_hash=(SELECT import_hash FROM activities WHERE id=page.id)
-          AND s.provider='garmin' AND json_valid(ps.summary_json)
-          AND json_extract(ps.summary_json,'$.activityType.typeKey')
-              IN ('backcountry_skiing','backcountry_skiing_snowboarding',
-                  'backcountry_skiing_snowboarding_ws')
-    ) THEN 'backcountry_skiing' ELSE NULL END AS display_sport,
     (SELECT count(*) FROM activity_photos ph WHERE ph.activity_id=page.id) AS photo_count,
     (SELECT ph.id FROM activity_photos ph WHERE ph.activity_id=page.id
         ORDER BY ph.position,ph.id LIMIT 1) AS cover_photo_id
 FROM page
 LEFT JOIN prs ON prs.activity_id=page.id
 ORDER BY page.start DESC,page.id"""
+)
 
 
 @dataclass(frozen=True)
@@ -102,8 +117,8 @@ def _filter_sql(filters: SearchFilters) -> tuple[list[str], list]:
             clauses.append("a.name LIKE ? ESCAPE '\\'")
             params.append(f"%{_escape_like(term)}%")
     if filters.sport:
-        clauses.append("a.sport=?")
-        params.append(filters.sport)
+        clauses.append("(a.sport=? OR l.display_sport=?)")
+        params.extend((filters.sport, filters.sport))
     if filters.start_from or filters.start_to:
         try:
             zone = ZoneInfo(filters.timezone)
@@ -157,7 +172,7 @@ def _cursor_sql(cursor: str) -> tuple[str, list]:
 
 def _page(c: sqlite3.Connection, where: list[str], params: list, limit: int, offset: int = 0):
     page = (
-        f"SELECT {_SUMMARY_COLUMNS} FROM activities a WHERE {' AND '.join(where)} "
+        f"SELECT {_SUMMARY_COLUMNS} FROM activities a LEFT JOIN labels l ON a.id=l.id WHERE {' AND '.join(where)} "
         # SQLite sorts NULL lowest, so unknown starts come last under DESC.
         "ORDER BY a.start DESC,a.id LIMIT ? OFFSET ?"
     )
@@ -188,13 +203,18 @@ def search(
     try:
         rows = _page(c, page_where, page_params, limit + 1)
         total = c.execute(
-            f"SELECT count(*) FROM activities a WHERE {' AND '.join(where)}", params
+            _PROFILES
+            + f"SELECT count(*) FROM activities a LEFT JOIN labels l ON a.id=l.id WHERE {' AND '.join(where)}",
+            params,
         ).fetchone()[0]
         sports = [
             dict(row)
             for row in c.execute(
-                """SELECT sport,count(*) AS count FROM activities WHERE deleted_at IS NULL
-                GROUP BY sport ORDER BY count DESC,sport"""
+                _PROFILES
+                + """SELECT sport,count(*) AS count FROM (
+                    SELECT sport FROM activities WHERE deleted_at IS NULL
+                    UNION ALL SELECT display_sport FROM labels
+                ) GROUP BY sport ORDER BY count DESC,sport"""
             )
         ]
     finally:

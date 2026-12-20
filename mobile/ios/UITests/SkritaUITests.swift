@@ -600,3 +600,85 @@ final class SkritaUITests: XCTestCase {
         let shot = XCTAttachment(screenshot: app.screenshot()); shot.name = "pace"; shot.lifetime = .keepAlways; add(shot)
     }
 }
+
+extension SkritaUITests {
+    @MainActor
+    func testSimulatorBackcountryTour() throws {
+        guard ProcessInfo.processInfo.environment["SKRITA_TOUR_DEMO"] == "1" else {
+            throw XCTSkip("Requires the synthetic tour fixture")
+        }
+        continueAfterFailure = false
+        let server = try XCTUnwrap(ProcessInfo.processInfo.environment["SKRITA_UITEST_URL"])
+        let app = XCUIApplication()
+        app.launchArguments = ["--uitest-server", server]
+        app.launch()
+        XCTAssertTrue(app.staticTexts["Connected"].waitForExistence(timeout: 30))
+        XCTAssertTrue(app.descendants(matching: .any)["homeThisWeekCard"].firstMatch.waitForExistence(timeout: 12))
+        app.tabBars.buttons["Activities"].tap()
+        let title = app.staticTexts["Ridge tour"]
+        XCTAssertTrue(title.waitForExistence(timeout: 10))
+        let subtype = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'Backcountry Skiing'")).firstMatch
+        XCTAssertTrue(subtype.exists)
+        XCTAssertTrue(app.staticTexts["Climbed"].exists)
+        let feed = XCTAttachment(screenshot: app.screenshot())
+        feed.name = "Backcountry feed"
+        feed.lifetime = .keepAlways
+        add(feed)
+        title.tap()
+        let legs = app.buttons["View all legs"]
+        for _ in 0..<7 where !legs.isHittable { app.swipeUp() }
+        XCTAssertTrue(legs.isHittable)
+        let profile = XCTAttachment(screenshot: app.screenshot())
+        profile.name = "Backcountry terrain"
+        profile.lifetime = .keepAlways
+        add(profile)
+        legs.tap()
+        XCTAssertTrue(app.descendants(matching: .any)["terrainCard"].firstMatch.exists)
+    }
+
+    @MainActor
+    func testSimulatorGarminAndCompactFeed() throws {
+        guard ProcessInfo.processInfo.environment["SKRITA_GARMIN_DEMO"] == "1" else {
+            throw XCTSkip("Requires the dedicated synthetic Garmin demo")
+        }
+        let server = try XCTUnwrap(ProcessInfo.processInfo.environment["SKRITA_UITEST_URL"])
+        let app = XCUIApplication()
+        app.launchArguments = ["--uitest-server", server]
+        app.launch()
+        XCTAssertTrue(app.staticTexts["Connected"].waitForExistence(timeout: 30))
+        let trend = app.buttons["homeGarminTrends"]
+        for _ in 0..<4 where !trend.isHittable { app.swipeUp() }
+        XCTAssertTrue(trend.isHittable)
+        trend.tap()
+        let chart = app.descendants(matching: .any)["garminTrendsChart"].firstMatch
+        XCTAssertTrue(chart.waitForExistence(timeout: 15))
+        func shot(_ name: String) {
+            let attachment = XCTAttachment(screenshot: app.screenshot())
+            attachment.name = name
+            attachment.lifetime = .keepAlways
+            add(attachment)
+        }
+        shot("Garmin trends")
+        app.buttons["Previous 28 days"].tap()
+        XCTAssertTrue(chart.waitForExistence(timeout: 10))
+        app.tabBars.buttons["Activities"].tap()
+        let title = app.staticTexts["Demo ride 5 — synthetic"]
+        XCTAssertTrue(title.waitForExistence(timeout: 15))
+        let menu = app.buttons["activityFeedLayout"]
+        menu.tap()
+        app.buttons["Compact"].tap()
+        XCTAssertTrue(app.descendants(matching: .any)["activityCardMap"].firstMatch.waitForNonExistence(timeout: 8))
+        shot("Compact feed")
+        menu.tap()
+        app.buttons["Full"].tap()
+        XCTAssertTrue(app.descendants(matching: .any)["activityCardMap"].firstMatch.waitForExistence(timeout: 10))
+        title.tap()
+        let terrain = app.descendants(matching: .any)["terrainCard"].firstMatch
+        for _ in 0..<6 where !terrain.exists { app.swipeUp() }
+        XCTAssertTrue(terrain.exists)
+        let grit = app.staticTexts["Grit"]
+        for _ in 0..<4 where !grit.isHittable { app.swipeUp() }
+        XCTAssertTrue(grit.exists)
+        shot("Terrain and Garmin")
+    }
+}

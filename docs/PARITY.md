@@ -37,6 +37,7 @@ Status: **done**, **partial**, **planned** (method documented, not built), **mis
 | Elevation gain | done | Median/mean/hysteresis filtered gain/loss plus separate unchanged device totals; no terrain correction. | Same | yes |
 | Heart rate, cadence, power averages | done | Time-weighted. | Same | yes |
 | Laps | done | Original device laps plus separate derived lap moving/pace/GAP, HR/cadence/power, coverage and warnings on iPhone/web. Lap method 1.0.0 is synthetic-validated. | | yes |
+| Sport-specific activity detail | partial | Backcountry climb, resort run/lift and run/walk summaries, estimated climbs and descents, plus available cycling, running, swimming and strength fields. Provider metrics remain separate from library records. | [Terrain](ALGORITHMS.md#terrain-legs-100) and [Garmin](GARMIN.md#what-the-iphone-uses) | yes |
 | Distance splits | done | Km/mile splits, partials, moving pace, GAP, elevation change, HR/cadence; iPhone table. Gaps/pauses reset blocks. | Same | yes |
 | Map | partial | iPhone activity-card previews, MapKit standard and satellite views, route fitting and full-screen view with track/start/finish and chart-selected position; web SVG outline. Segment markers remain. | | yes |
 | Interactive charts | partial | Bounded aligned server streams; linked iPhone and web distance charts for elevation, pace/GAP, HR, cadence and power; selection highlights the track. iPhone adds speed and scales elevation to the plotted range. | Same | yes |

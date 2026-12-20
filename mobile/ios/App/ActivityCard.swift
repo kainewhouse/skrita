@@ -5,6 +5,7 @@ import SkritaCore
 struct ActivityCard: View {
     @EnvironmentObject private var model: LibraryModel
     let activity: ActivitySummary
+    var compact = false
     @State private var preview: ActivityPreview?
     @State private var loading = true
     @Environment(\.dynamicTypeSize) private var dynamicType
@@ -37,6 +38,13 @@ struct ActivityCard: View {
                         .font(.caption).foregroundStyle(.secondary)
                 }
                 Spacer(minLength: 0)
+                if compact, model.photoInfo(activity).count > 0 {
+                    let count = model.photoInfo(activity).count
+                    Label("\(count)", systemImage: "photo.on.rectangle")
+                        .font(.caption).foregroundStyle(.secondary)
+                        .accessibilityLabel(count == 1 ? "1 photo" : "\(count) photos")
+                        .accessibilityIdentifier("activityCardPhotos")
+                }
                 if let records = activity.prCount, records > 0, activity.analysis != nil {
                     HStack(spacing: 5) {
                         Image(systemName: "trophy.fill")
@@ -66,16 +74,20 @@ struct ActivityCard: View {
                     stat("Speed", speed(metrics["average_moving_speed_mps"]?.value))
                 }
             }.padding(.horizontal, 15)
-            ZStack { previewMap }
-                .accessibilityElement(children: .ignore)
-                .accessibilityLabel(preview == nil ? "Activity map preview unavailable or loading" : preview?.points.isEmpty == true ? "No GPS track" : "Activity route preview")
-                .accessibilityIdentifier("activityCardMap")
-                .overlay(alignment: .topTrailing) { CardPhotoBadge(activity: activity) }
-                .frame(height: 208)
-                .clipped()
+            if !compact {
+                ZStack { previewMap }
+                    .accessibilityElement(children: .ignore)
+                    .accessibilityLabel(preview == nil ? "Activity map preview unavailable or loading" : preview?.points.isEmpty == true ? "No GPS track" : "Activity route preview")
+                    .accessibilityIdentifier("activityCardMap")
+                    .overlay(alignment: .topTrailing) { CardPhotoBadge(activity: activity) }
+                    .frame(height: 208)
+                    .clipped()
+            }
         }
         .padding(.top, 16)
-        .task(id: model.previewEpoch) {
+        .padding(.bottom, compact ? 16 : 0)
+        .task(id: "\(model.previewEpoch)|\(compact)") {
+            guard !compact else { preview = nil; return }
             preview = nil; loading = true
             let result = await model.preview(activity)
             guard !Task.isCancelled else { return }

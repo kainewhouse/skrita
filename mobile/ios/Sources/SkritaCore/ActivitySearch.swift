@@ -45,7 +45,7 @@ public struct ActivitySearchQuery: Equatable, Hashable, Sendable {
     /// older servers). Presentation only: it selects rows, it calculates nothing. Case
     /// folding is broader than the server's ASCII-only matching for non-ASCII names.
     public func matches(_ activity: ActivitySummary) -> Bool {
-        if let sport, activity.sport != sport { return false }
+        if let sport, activity.sport != sport && activity.presentationSport != sport { return false }
         for term in terms where activity.name.range(of: term, options: [.caseInsensitive]) == nil { return false }
         if startFrom != nil || startTo != nil {
             guard let date = activity.startDate, let zone = TimeZone(identifier: timezone) else { return false }
@@ -111,7 +111,10 @@ public enum LocalActivitySearch {
         let start = min(max(0, offset), matches.count)
         let end = min(start + size, matches.count)
         var counts: [String: Int] = [:]
-        for activity in activities { counts[activity.sport, default: 0] += 1 }
+        for activity in activities {
+            counts[activity.sport, default: 0] += 1
+            if let label = activity.displaySport, label != activity.sport { counts[label, default: 0] += 1 }
+        }
         let sports = counts.map { SportCount(sport: $0.key, count: $0.value) }
             .sorted { $0.count != $1.count ? $0.count > $1.count : $0.sport < $1.sport }
         return ActivitySearchPage(items: Array(matches[start..<end]), total: matches.count,

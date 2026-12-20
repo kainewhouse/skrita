@@ -21,6 +21,8 @@ from skrita.config import Settings
 from skrita.discovery import DiscoveryScan
 from skrita.discovery import results as discovery_results
 from skrita.garmin_changes import KINDS, ChangeStore
+from skrita.garmin_context import activity_source
+from skrita.garmin_trends import garmin_trends
 from skrita.home import RANGES, HomeService
 from skrita.jobs import Queue
 from skrita.lap_stats import lap_stats
@@ -32,6 +34,7 @@ from skrita.photos import DERIVATIVE_LIMITS, MAX_ORIGINAL_BYTES
 from skrita.power import PowerSettingsInput
 from skrita.segment_editor import segment_geometry
 from skrita.segment_results import segment_results
+from skrita.terrain import terrain_legs
 from skrita.training import TrainingSettingsInput
 from skrita.training_log import TrainingLogService
 
@@ -209,6 +212,8 @@ def create_app(settings: Settings | None = None, garmin_sync=None) -> FastAPI:
                 "power_analysis",
                 "pace_analysis",
                 "garmin_changes",
+                "garmin_context",
+                "garmin_trends",
                 *(["garmin_sync_now"] if garmin_sync is not None else []),
             ],
             "supported_formats": ["fit", "gpx", "tcx"],
@@ -385,7 +390,23 @@ def create_app(settings: Settings | None = None, garmin_sync=None) -> FastAPI:
     @app.get("/api/activities/{id_}")
     def activity(id_: str):
         row, canonical = library.activity(id_)
+        display, device = activity_source(library.db, row, canonical)
+        terrain = None
+        if (display or row["sport"]) in {
+            "backcountry_skiing",
+            "trail_running",
+            "hiking",
+            "mountaineering",
+            "mountain_biking",
+            "cross_country_skiing",
+            "skate_skiing",
+            "snowshoeing",
+        }:
+            terrain = terrain_legs(canonical)
         return {
+            "display_sport": display,
+            "garmin": device,
+            "terrain": terrain,
             "id": id_,
             "name": row["name"],
             "sport": row["sport"],
@@ -730,6 +751,29 @@ def create_app(settings: Settings | None = None, garmin_sync=None) -> FastAPI:
             raise HTTPException(409, "Garmin is not connected for this library")
         garmin_sync.request()
         return {"requested": True}
+
+    @app.get("/api/garmin/trends")
+    def garmin_trend_window(end: date):
+        if not 2 <= end.year <= 9998:
+            raise ValueError("Choose a supported calendar year")
+        return garmin_trends(library.db, end)
+
+    @app.get("/api/garmin/coverage")
+    def garmin_coverage():
+        with library.db.connect() as c:
+            c.execute("BEGIN")
+            current = c.execute(
+                """SELECT count(*) AS imports, count(g.payload) AS details FROM sources s
+                LEFT JOIN garmin_data g ON g.key=s.external_id AND g.dataset='activity' AND g.status=200
+                WHERE s.provider='garmin' AND EXISTS (SELECT 1 FROM activities a
+                WHERE a.import_hash=s.import_hash AND a.deleted_at IS NULL)"""
+            ).fetchone()
+            archive = c.execute(
+                """SELECT count(DISTINCT dataset) AS datasets,
+                count(CASE WHEN status>=400 THEN 1 END) AS errors,
+                max(fetched_at) AS last_attempt FROM garmin_data"""
+            ).fetchone()
+        return dict(current) | dict(archive) | {"open_changes": changes.open_count()}
 
     @app.get("/api/garmin/changes")
     def garmin_changes():

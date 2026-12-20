@@ -4,6 +4,7 @@ import SkritaCore
 /// Foreground presentation of the server's calendar buckets; dates are never rebucketed on device.
 struct TrainingLogView: View {
     @EnvironmentObject var model: LibraryModel
+    @Environment(\.dynamicTypeSize) private var dynamicType
     @State private var year = Calendar.current.component(.year, from: Date())
     @State private var month = Calendar.current.component(.month, from: Date())
     @State private var yearInput = ""
@@ -91,13 +92,38 @@ struct TrainingLogView: View {
         ForEach(data.weeks) { week in
             Section {
                 // Seven equal columns fit the row, so no weekday (e.g. Saturday) hides off-screen.
-                HStack(alignment: .top, spacing: 2) {
-                    ForEach(week.days) { day in dayColumn(day) }
+                if dynamicType.isAccessibilitySize {
+                    ForEach(week.days) { day in accessibleDay(day) }
+                } else {
+                    HStack(alignment: .top, spacing: 2) {
+                        ForEach(week.days) { day in dayColumn(day) }
+                    }
                 }
             } header: {
                 Text("\(dayRange(week.start, week.end)) · \(homeValue(byTime ? .time : .distance, byTime ? week.totals.durationS : week.totals.distanceM))")
             }
         }
+    }
+
+    private func accessibleDay(_ day: TrainingLogDay) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text(shortDate(day.date)).font(.headline)
+            if day.activities.isEmpty { Text("No activities").foregroundStyle(.secondary) }
+            ForEach(day.activities) { activity in
+                let amount = byTime ? activity.durationS : activity.distanceM
+                let label = "\(activity.name), \(sportName(activity.sport)), \(homeValue(byTime ? .time : .distance, amount))\(byTime && activity.durationBasis == "elapsed" ? ", elapsed" : "")"
+                if model.activity(id: activity.id) != nil {
+                    Button { openActivityId = activity.id } label: {
+                        Label(label, systemImage: "figure.run").frame(maxWidth: .infinity, alignment: .leading)
+                    }.buttonStyle(.plain).accessibilityHint("Opens activity details")
+                        .accessibilityIdentifier("trainingBubble_\(activity.id)")
+                } else {
+                    Text(label).accessibilityHint("Details are not in the loaded library snapshot. Refresh to load them.")
+                        .accessibilityIdentifier("trainingBubble_\(activity.id)")
+                }
+            }
+            if day.truncated > 0 { Text("+\(day.truncated) more activities").foregroundStyle(.secondary) }
+        }.frame(maxWidth: .infinity, alignment: .leading).opacity(day.inMonth ? 1 : 0.5)
     }
 
     private func dayColumn(_ day: TrainingLogDay) -> some View {
@@ -142,7 +168,7 @@ struct TrainingLogView: View {
             Text("PRs are best efforts in the current library, not achievements at activity time.").font(.caption).foregroundStyle(.secondary)
         }
         Section {
-            LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 12) {
+            LazyVGrid(columns: Array(repeating: GridItem(.flexible()), count: dynamicType.isAccessibilitySize ? 1 : 2), spacing: 12) {
                 ForEach(data.months) { item in
                     Button {
                         month = item.month; showYear = false
@@ -173,7 +199,7 @@ struct TrainingLogView: View {
     }
 
     private func totals(_ total: TrainingLogTotals) -> some View {
-        HStack {
+        LazyVGrid(columns: Array(repeating: GridItem(.flexible(), alignment: .leading), count: dynamicType.isAccessibilitySize ? 2 : 4)) {
             totalStat("time", "Time", homeValue(.time, total.durationS))
             totalStat("distance", "Distance", homeValue(.distance, total.distanceM))
             totalStat("activities", "Activities", String(total.count))

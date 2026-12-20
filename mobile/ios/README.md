@@ -97,3 +97,16 @@ Sometimes one synthesized tap does nothing and a UI test fails at that step. In 
 - After `simctl boot` and `simctl bootstatus`, wait until CoreSimulator's CPU use is low before starting `xcodebuild`. This makes the fault less likely, not impossible.
 - To check a failure, run `xcrun xcresulttool export diagnostics` and search `system.logarchive` for `didn't see a previous touch down` at the time of the dead tap. Anything else is a real failure.
 - A run that fails partway leaves a photo in the synthetic library; seed a new one.
+
+## Garmin and segment UI fixture
+
+From the repository root, choose an unused library directory. This creates three fictional rides, a saved segment, scanned suggestions, device statistics and daily readings with deliberate gaps. Pass the simulator's local date for the chart window.
+
+```sh
+.venv/bin/python scripts/seed_garmin_demo.py data/garmin-ui --end "$(date +%F)"
+.venv/bin/skrita --data-dir data/garmin-ui serve --no-garmin --port 8794
+```
+
+In a separate terminal under `mobile/ios`, use the same port with the commands above. Set `SKRITA_TEST_URL=http://127.0.0.1:8794` for Swift tests. For the simulator, prefix xcodebuild with `TEST_RUNNER_SKRITA_UITEST_URL=http://127.0.0.1:8794 TEST_RUNNER_SKRITA_GARMIN_DEMO=1`. This enables `testSimulatorGarminAndCompactFeed`. The segment results test also needs a scanned library when run alone. Never aim the UI suite at a personal library.
+
+For `testSimulatorBackcountryTour`, generate a separate fixture with `--tour`, serve it on its own port with `--no-garmin`, and set `TEST_RUNNER_SKRITA_TOUR_DEMO=1` and the matching `TEST_RUNNER_SKRITA_UITEST_URL`. Run that test alone. Its extra ski day changes the counts expected in the standard suite.

@@ -99,6 +99,17 @@ def hysteresis(values, threshold=ELEVATION_DEADBAND_M):
     return gain, loss
 
 
+def smooth_heights(raw):
+    """Five-sample median then five-sample mean within one continuous block."""
+    med = [median(raw[max(0, j - 2) : j + 3]) for j in range(len(raw))]
+    prefix = [0.0]
+    for z in med:
+        prefix.append(prefix[-1] + z)
+    for j in range(len(med)):
+        lo, hi = max(0, j - 2), min(len(med), j + 3)
+        yield (prefix[hi] - prefix[lo]) / (hi - lo)
+
+
 def elevation(activity, timer):
     samples = activity.samples
     smooth = [None] * len(samples)
@@ -124,13 +135,8 @@ def elevation(activity, timer):
         groups.append(group)
     for indices in groups:
         raw = [samples[i].altitude_m for i in indices]
-        med = [median(raw[max(0, j - 2) : j + 3]) for j in range(len(raw))]
-        prefix = [0.0]
-        for z in med:
-            prefix.append(prefix[-1] + z)
-        for j, i in enumerate(indices):
-            lo, hi = max(0, j - 2), min(len(med), j + 3)
-            smooth[i] = (prefix[hi] - prefix[lo]) / (hi - lo)
+        for i, height in zip(indices, smooth_heights(raw), strict=True):
+            smooth[i] = height
     gain = loss = seconds = 0.0
     chunks, chunk = [], []
     previous_end = None

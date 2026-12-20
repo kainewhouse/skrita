@@ -10,7 +10,7 @@ struct ActivityStatsBody: View {
     @State private var splitUnit = UnitSystem.saved().splitKey
     @State private var chosenCharts: Set<String>?
     private var analysis: Analysis? { bundle?.detail.analysis ?? activity.analysis }
-    private var profile: SportDisplay { SportDisplay(activity.presentationSport) }
+    private var profile: SportDisplay { SportDisplay(bundle?.detail.displaySport ?? activity.presentationSport) }
     private var foot: Bool { profile.usesPace }
     private var visibleCharts: Set<String> { chosenCharts ?? profile.defaultCharts }
 
@@ -45,8 +45,10 @@ struct ActivityStatsBody: View {
                 }.padding(.vertical, 8).accessibilityIdentifier("activityHeadline")
                 LabeledContent("Elapsed time", value: duration(analysis.metrics["elapsed_s"]?.value))
                 LabeledContent("Timer time", value: duration(analysis.metrics["timer_s"]?.value))
-                if let cadence = analysis.metrics["average_cadence_rpm"]?.value {
-                    LabeledContent("Cadence", value: number(cadence, suffix: "rpm"))
+                if let steps = bundle?.detail.garmin?.values["cadence_spm"] {
+                    LabeledContent("Garmin run cadence", value: number(steps, suffix: "spm"))
+                } else if let cadence = analysis.metrics["average_cadence_rpm"]?.value {
+                    LabeledContent("Recorded cadence", value: number(cadence, suffix: "rpm"))
                 }
                 if let ascent = analysis.metrics["device_ascent_m"]?.value {
                     LabeledContent("Device elevation gain", value: elevation(ascent))
@@ -68,6 +70,12 @@ struct ActivityStatsBody: View {
             }
             if let context = bundle?.context {
                 ActivitySegmentHits(context: context)
+            }
+            if let terrain = bundle?.detail.terrain, !terrain.legs.isEmpty {
+                TerrainCard(terrain: terrain)
+            }
+            if let source = bundle?.detail.garmin {
+                GarminActivityCard(source: source)
             }
             if let charts = bundle?.charts, !charts.points.isEmpty {
                 chartSection(charts)

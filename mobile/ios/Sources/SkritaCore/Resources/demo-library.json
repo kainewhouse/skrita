@@ -785,7 +785,9 @@
       "activity_photos",
       "power_analysis",
       "pace_analysis",
-      "garmin_changes"
+      "garmin_changes",
+      "garmin_context",
+      "garmin_trends"
     ],
     "garmin_sync": true,
     "library_id": "synthetic-demo",

@@ -140,6 +140,7 @@ def test_accepting_a_deletion_is_the_reversible_tombstone(library):
     "ours,theirs,flagged",
     [
         ("cycling", "motorcycling", True),
+        ("cycling", "motorcycling_v2", True),
         ("cycling", "mountain_biking", False),
         ("cycling", "e_bike_mountain", False),
         ("indoor_cycling", "cycling", False),

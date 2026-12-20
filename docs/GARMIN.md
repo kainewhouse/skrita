@@ -70,7 +70,7 @@ Skrita compares Garmin's list with the library and shows differences for the own
 
 ## Data archive
 
-Skrita keeps everything the Personal API reports, exactly as received (table `garmin_data`, gzip JSON, included in backups). Nothing is interpreted, so a later feature can use any field without downloading it again. `src/skrita/garmin_archive.py` lists the data sets; they are all data endpoints in Garmin's [API reference](https://developer.garmin.com/gc-developer-program/personal/swagger-docs/) (OpenAPI 1.0.0, read 2026-12-15) except `weight/all`, which overlaps the weight range. Activity summaries and original files are stored separately, as above.
+Skrita keeps everything the Personal API reports, exactly as received (table `garmin_data`, gzip JSON, included in backups). Read-only views select specific fields from the local copy. The original payload stays available for other uses. `src/skrita/garmin_archive.py` lists the data sets; they are all data endpoints in Garmin's [API reference](https://developer.garmin.com/gc-developer-program/personal/swagger-docs/) (OpenAPI 1.0.0, read 2026-12-15) except `weight/all`, which overlaps the weight range. Activity summaries and original files are stored separately, as above.
 
 | Kind | Data sets |
 | --- | --- |
@@ -83,7 +83,8 @@ Skrita keeps everything the Personal API reports, exactly as received (table `ga
 - **Pace.** 30 requests per 15-minute check, two seconds apart, so full history takes roughly one to two weeks of uptime. On 2026-12-15 Garmin answered 429 after about 100 requests in 35 seconds, and that also blocked the token request the activity sync needs. After a 429 the archive waits two hours. A "Sync now" request interrupts the batch.
 - **Unused features.** If a per-day data set has no content (204) for all of the last eight days, its history is not requested.
 - **Refresh.** Days and windows are refreshed every 12 hours until seven days after they end. Account data is refreshed every 12 hours; activity data is fetched once.
-- **Refusals.** A refused request is recorded with its HTTP status and retried after 30 days. It never erases data already received. Steps and stress return 400 for a 31-day range, so windows are 28 days.
+- **Retries.** The archive retries individual 5xx failures after two hours and other refusals after 30 days. HTTP 429, HTTP 503, 5xx with `Retry-After` and empty HTTP 200 responses interrupt the batch for backoff. Three consecutive rejections for one dataset defer its remaining keys for this batch. The batch then reports incomplete. Steps and stress use 28-day windows because 31 days returned 400.
+- **Retention.** If a request is refused or returns no body, its status and attempt date change and the previous payload survives. New trend and activity views require a current HTTP 200. The CLI can still inspect retained content. A retained payload prevents a later 204 from counting as evidence that a feature is unused.
 - **Commands.** `garmin archive [--limit N]` fetches a batch now, `garmin data` shows what is stored, and `garmin data --dataset sleep --key 2026-12-01` prints one response.
 
 Known limit: the API has no endpoint for photos, courses, gear, training status, race predictions or FTP. FTP is read from activity files instead.
@@ -113,3 +114,11 @@ Public references: [Garmin program overview](https://developer.garmin.com/gc-dev
 If the Personal API becomes unavailable: Intervals.icu (an official Garmin partner) receives activities automatically and offers original-file downloads with a personal key. Unofficial Garmin Connect login libraries are not used; they are deprecated and broke in March 2026.
 
 Never commit keys, tokens, account identifiers, or personal recordings. Sanitize any live response before using it as a fixture.
+
+## What the iPhone uses
+
+The local provider listing supplies sport labels. Only recognized subtypes within the effective sport family refine the activity card. The older `motorcycling_v2` key can raise a sport review item on a new listing. It has no automatic replacement sport.
+
+Activity details use an allowlist in `garmin_context.py`. A single-session import can receive run/walk/stand and ski/lift totals, training effects and load, potential stamina, sensor temperature, Body Battery change, running dynamics, bike metrics, lengths, SWOLF or strength totals. Values come from the detail summary first and the listing where compatible. Parent totals are withheld from individual multisport sessions. The archive can predate subsequent Garmin edits. Missing data and unequal sensor coverage limit comparisons.
+
+Daily views use daily, sleep and HRV summary windows. No new credential, polling schedule or external request is needed. A backcountry split can remain in ascent mode through a descent, so Skrita estimates sustained vertical legs separately. See [terrain and trends](ALGORITHMS.md#terrain-legs-100) and [iPhone usage](MOBILE.md#garmin-insights).

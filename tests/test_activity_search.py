@@ -296,6 +296,16 @@ def test_backcountry_display_sport_uses_garmin_summary_and_effective_sport(clien
         values = {row["id"]: (row["sport"], row["display_sport"]) for row in rows}
         assert values == {
             "tour": ("alpine_skiing", "backcountry_skiing"),
-            "resort": ("alpine_skiing", None),
+            "resort": ("alpine_skiing", "resort_skiing"),
             "changed": ("running", None),
         }
+
+    for selected, expected in (
+        ("alpine_skiing", {"tour", "resort"}),
+        ("backcountry_skiing", {"tour"}),
+        ("resort_skiing", {"resort"}),
+    ):
+        page = client.get("/api/activities/search", params={"sport": selected}).json()
+        assert {row["id"] for row in page["items"]} == expected
+        assert page["total"] == len(expected)
+        assert {s["sport"]: s["count"] for s in page["sports"]}[selected] == len(expected)

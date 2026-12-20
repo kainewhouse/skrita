@@ -76,12 +76,12 @@ public struct SportDisplay: Sendable {
     public let sport: String
     public init(_ sport: String) { self.sport = sport }
     public var usesPace: Bool { ["running", "trail_running", "walking", "hiking", "indoor_running"].contains(sport) }
-    public var downhill: Bool { ["alpine_skiing", "snowboarding"].contains(sport) }
-    public var bike: Bool { sport.contains("cycling") || sport == "mountain_biking" }
+    public var downhill: Bool { ["alpine_skiing", "resort_skiing", "snowboarding"].contains(sport) }
+    public var bike: Bool { sport.contains("cycling") || ["mountain_biking", "road_biking"].contains(sport) }
     public var defaultCharts: Set<String> {
         var result: Set<String> = ["altitude", usesPace ? "pace" : "speed", "heart"]
         if bike { result.insert("power") }
-        if sport == "cross_country_skiing" { result.insert("cadence") }
+        if ["cross_country_skiing", "skate_skiing"].contains(sport) { result.insert("cadence") }
         return result
     }
 }

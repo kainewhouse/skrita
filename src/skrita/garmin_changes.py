@@ -84,7 +84,7 @@ _SWIM = {"swimming": "swimming", "lap_swimming": "swimming", "open_water_swimmin
 _ROW = {"rowing": "rowing", "indoor_rowing": "indoor_rowing"}
 _SNOWSHOE = {"snow_shoe": "snowshoeing", "snowshoeing": "snowshoeing"}
 # No Skrita sport exists for these, so nothing is suggested.
-_MOTOR = {"motorcycling": None, "atv": None}
+_MOTOR = {"motorcycling": None, "motorcycling_v2": None, "atv": None}
 
 GARMIN_TYPES: dict[str, tuple[str, str | None]] = {}
 for _family, _table in (

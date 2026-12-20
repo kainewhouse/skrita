@@ -25,6 +25,7 @@ WINDOW_ANCHOR = date(2010, 1, 4)
 SETTLE_DAYS = 7  # late watch syncs revise recent days
 REFRESH = timedelta(hours=12)
 RETRY_ERRORS = timedelta(days=30)
+RETRY_SERVER_ERRORS = timedelta(hours=2)
 REJECTIONS_BEFORE_SKIP = 3
 
 
@@ -100,7 +101,10 @@ class GarminArchive:
             c.execute("BEGIN")
             held = {
                 (r["dataset"], r["key"]): r
-                for r in c.execute("SELECT dataset,key,status,fetched_at,settled FROM garmin_data")
+                for r in c.execute(
+                    "SELECT dataset,key,status,fetched_at,settled,payload IS NOT NULL AS has_payload"
+                    " FROM garmin_data"
+                )
             }
             first = c.execute(
                 "SELECT min(start) FROM activities WHERE deleted_at IS NULL"
@@ -128,6 +132,8 @@ class GarminArchive:
             if row is None:
                 return True
             age = self.now() - datetime.fromisoformat(row["fetched_at"])
+            if 500 <= row["status"] < 600:
+                return age >= RETRY_SERVER_ERRORS
             if not 200 <= row["status"] < 300:
                 return age >= RETRY_ERRORS
             return not row["settled"] and age >= REFRESH
@@ -135,7 +141,9 @@ class GarminArchive:
         def unused(dataset: Dataset) -> bool:
             """No content for any recent day: the owner does not use this feature."""
             rows = [held.get((dataset.name, day.isoformat())) for day in recent]
-            return all(row is not None and row["status"] == 204 for row in rows)
+            return all(
+                row is not None and row["status"] == 204 and not row["has_payload"] for row in rows
+            )
 
         def kind(name: str) -> list[Dataset]:
             return [d for d in DATASETS if d.kind == name]
@@ -176,6 +184,7 @@ class GarminArchive:
         complete = True
         for dataset, key in self._plan():
             if refusals.get(dataset.name, 0) >= REJECTIONS_BEFORE_SKIP:
+                complete = False
                 continue
             if requests >= limit or interrupted():
                 complete = False
@@ -226,7 +235,7 @@ class GarminArchive:
                 DO UPDATE SET status=excluded.status,fetched_at=excluded.fetched_at,
                 settled=excluded.settled,
                 payload=CASE WHEN ? THEN excluded.payload ELSE payload END""",
-                (dataset.name, key, status, payload, now_iso(), int(settled), ok),
+                (dataset.name, key, status, payload, now_iso(), int(settled), payload is not None),
             )
 
     def status(self) -> dict:

@@ -15,15 +15,16 @@ struct SportBadge: View {
     private var symbol: String {
         switch sport {
         case "running", "trail_running", "indoor_running": return "figure.run"
-        case "cycling", "indoor_cycling", "e_cycling", "mountain_biking": return "bicycle"
+        case "cycling", "indoor_cycling", "e_cycling", "mountain_biking", "gravel_cycling", "road_biking": return "bicycle"
         case "walking": return "figure.walk"
         case "hiking", "snowshoeing": return "figure.hiking"
         case "backcountry_skiing": return "figure.skiing.crosscountry"
-        case "alpine_skiing": return "figure.skiing.downhill"
-        case "cross_country_skiing": return "figure.skiing.crosscountry"
+        case "alpine_skiing", "resort_skiing": return "figure.skiing.downhill"
+        case "cross_country_skiing", "skate_skiing": return "figure.skiing.crosscountry"
         case "snowboarding": return "figure.snowboarding"
         case "rowing", "indoor_rowing": return "figure.rower"
-        case "swimming": return "figure.pool.swim"
+        case "strength_training": return "figure.strengthtraining.traditional"
+        case "swimming", "lap_swimming", "open_water_swimming": return "figure.pool.swim"
         default: return "figure.mixed.cardio"
         }
     }

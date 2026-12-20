@@ -9,6 +9,7 @@
 /* Begin PBXBuildFile section */
 		055C0CDBE33A08ADDCEA5F85 /* SkritaApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = A175F43D048C87F7B3251AA5 /* SkritaApp.swift */; };
 		0F7528264AEA9263132978DB /* SkritaCore in Frameworks */ = {isa = PBXBuildFile; productRef = 014DBA084257617D564F5DDB /* SkritaCore */; };
+		15B6F14339999D4F35E270CC /* ActivityInsights.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB3E5F319E23206AF2B5A312 /* ActivityInsights.swift */; };
 		1A7F99EDD0519378772FD9C4 /* RenameActivity.swift in Sources */ = {isa = PBXBuildFile; fileRef = D060C9CB9FA96C804F01C0D6 /* RenameActivity.swift */; };
 		2EDB55988D007F3032D1A08C /* RootView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C2E847D0345771F8FD49DC5F /* RootView.swift */; };
 		389396DAD2F6F3150037A90E /* LibraryModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = B4680C62B87FF0CC5785AFC6 /* LibraryModel.swift */; };
@@ -19,6 +20,7 @@
 		7A863B2C8F4165B666E7AD98 /* ActivityPhotos.swift in Sources */ = {isa = PBXBuildFile; fileRef = BAEB76076BB7E43624A44605 /* ActivityPhotos.swift */; };
 		80BFF4E37BD7346F66FD01CC /* PowerViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5592898CFBA5B3B46DCB23AB /* PowerViews.swift */; };
 		8D721CBEDDE313A75B079B84 /* PaceViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = EA75CF35121E04245C505899 /* PaceViews.swift */; };
+		91D8B3C9D716E9EC2EAD38DC /* GarminTrendsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1146B419F273A2AE65CA98F4 /* GarminTrendsView.swift */; };
 		A2E45725183969D732DE4816 /* KeychainStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = A59EF37EAE5D6BDD9316E93E /* KeychainStore.swift */; };
 		ABB369E76F557AA6A41B2B7C /* SkritaUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9871460BDE151679C7E5772D /* SkritaUITests.swift */; };
 		ACD6564F2A1B5DA700064221 /* TrailStyle.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3AE9165B671854D860C6C659 /* TrailStyle.swift */; };
@@ -50,6 +52,7 @@
 
 /* Begin PBXFileReference section */
 		046698207DB8B711F58A71C3 /* Skrita.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = Skrita.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		1146B419F273A2AE65CA98F4 /* GarminTrendsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GarminTrendsView.swift; sourceTree = "<group>"; };
 		1E8D7D531B1C107E1647A2F3 /* RouteMap.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RouteMap.swift; sourceTree = "<group>"; };
 		2E00D174EA1694FB99E3CA95 /* DiscoveryView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DiscoveryView.swift; sourceTree = "<group>"; };
 		3122C538AB666CCFC1C8BB84 /* SegmentEditor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SegmentEditor.swift; sourceTree = "<group>"; };
@@ -68,6 +71,7 @@
 		B1EC4E428C025A55421ECBCA /* SkritaAppTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = SkritaAppTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		B4680C62B87FF0CC5785AFC6 /* LibraryModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LibraryModel.swift; sourceTree = "<group>"; };
 		BAEB76076BB7E43624A44605 /* ActivityPhotos.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ActivityPhotos.swift; sourceTree = "<group>"; };
+		BB3E5F319E23206AF2B5A312 /* ActivityInsights.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ActivityInsights.swift; sourceTree = "<group>"; };
 		C2E847D0345771F8FD49DC5F /* RootView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RootView.swift; sourceTree = "<group>"; };
 		C5C6A97F0EAC6F26835E7A2D /* HomeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeView.swift; sourceTree = "<group>"; };
 		D060C9CB9FA96C804F01C0D6 /* RenameActivity.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RenameActivity.swift; sourceTree = "<group>"; };
@@ -121,10 +125,12 @@
 			children = (
 				61D3A929FFE6096F83AF252D /* ActivitiesView.swift */,
 				EB110CF5B2008AB54A94FB73 /* ActivityCard.swift */,
+				BB3E5F319E23206AF2B5A312 /* ActivityInsights.swift */,
 				BAEB76076BB7E43624A44605 /* ActivityPhotos.swift */,
 				54D49D243619993CF57328D6 /* ActivityStatsBody.swift */,
 				505CCC4FD1194FD9816A34DB /* Assets.xcassets */,
 				2E00D174EA1694FB99E3CA95 /* DiscoveryView.swift */,
+				1146B419F273A2AE65CA98F4 /* GarminTrendsView.swift */,
 				C5C6A97F0EAC6F26835E7A2D /* HomeView.swift */,
 				ED845856D96DAFE8828EC425 /* Info.plist */,
 				A59EF37EAE5D6BDD9316E93E /* KeychainStore.swift */,
@@ -291,9 +297,11 @@
 			files = (
 				CF766E1A643E015353B812CC /* ActivitiesView.swift in Sources */,
 				BC0C3E67C58C5B23775ECC50 /* ActivityCard.swift in Sources */,
+				15B6F14339999D4F35E270CC /* ActivityInsights.swift in Sources */,
 				7A863B2C8F4165B666E7AD98 /* ActivityPhotos.swift in Sources */,
 				EA2A1D4C0ED1E7D615465897 /* ActivityStatsBody.swift in Sources */,
 				5E35D642B114EF6469599CD8 /* DiscoveryView.swift in Sources */,
+				91D8B3C9D716E9EC2EAD38DC /* GarminTrendsView.swift in Sources */,
 				588845E49E62B2969224A9E0 /* HomeView.swift in Sources */,
 				A2E45725183969D732DE4816 /* KeychainStore.swift in Sources */,
 				389396DAD2F6F3150037A90E /* LibraryModel.swift in Sources */,

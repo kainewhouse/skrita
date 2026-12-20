@@ -237,8 +237,14 @@ class GarminProvider:
             break
         if response.status_code == 401:
             raise GarminAuthError("Garmin rejected the request; create a new key")
-        if response.status_code == 429 or response.status_code == 503:
+        # A single historical request can repeatedly return 500/504. Let the
+        # archive defer just that key, unless Garmin sets a service-wide delay.
+        if response.status_code in {429, 503} or (
+            response.status_code >= 500 and "Retry-After" in response.headers
+        ):
             raise GarminRetryableError(_retry_after(response))
+        if response.status_code == 200 and not response.content:
+            raise GarminRetryableError(60)
         if not response.is_success or not response.content:
             return response.status_code, None
         try:

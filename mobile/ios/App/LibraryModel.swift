@@ -38,6 +38,9 @@ final class LibraryModel: ObservableObject {
     var supportsSegmentResults: Bool {
         segmentClient != nil && snapshot?.library.capabilities.features.contains("segment_results") == true
     }
+    var supportsGarminInsights: Bool {
+        segmentClient != nil && snapshot?.library.capabilities.features.contains("garmin_trends") == true
+    }
     var supportsDiscovery: Bool {
         segmentClient != nil && snapshot?.library.capabilities.features.contains("route_discovery") == true
     }

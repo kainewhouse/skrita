@@ -47,6 +47,19 @@ struct HomeView: View {
                             }.accessibilityIdentifier("exploreRoutes")
                         }.listSectionSpacing(14)
                     }
+                    if model.supportsGarminInsights {
+                        Section {
+                            NavigationLink { GarminTrendsView() } label: {
+                                HStack(spacing: 12) {
+                                    Image(systemName: "waveform.path.ecg").font(.title2).foregroundStyle(Color.trailAccent)
+                                    VStack(alignment: .leading, spacing: 4) {
+                                        Text("Garmin trends").font(.headline)
+                                        Text("Sleep, heart rate, steps and more").font(.caption).foregroundStyle(.secondary)
+                                    }
+                                }.padding(.vertical, 3)
+                            }.accessibilityIdentifier("homeGarminTrends")
+                        }
+                    }
                     streak(cards)
                     trainingLog(cards)
                     fitness(cards)
@@ -465,7 +478,10 @@ func sportColor(_ sport: String) -> Color {
         "cross_country_skiing": 0xd28e05, "backcountry_skiing": 0x337fc4, "alpine_skiing": 0x9887ef, "snowboarding": 0x9887ef,
         "swimming": 0xe24d8b, "rowing": 0xeb6263, "indoor_rowing": 0xeb6263,
     ]
-    guard let hex = palette[sport] else { return .gray }
+    let family = ["mountain_biking":"cycling", "gravel_cycling":"cycling", "road_biking":"cycling",
+                  "resort_skiing":"alpine_skiing", "skate_skiing":"cross_country_skiing",
+                  "lap_swimming":"swimming", "open_water_swimming":"swimming"]
+    guard let hex = palette[family[sport] ?? sport] else { return .gray }
     return Color(red: Double((hex >> 16) & 0xff) / 255, green: Double((hex >> 8) & 0xff) / 255, blue: Double(hex & 0xff) / 255)
 }
 

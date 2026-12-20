@@ -7,6 +7,7 @@ import SkritaCore
 struct ActivitiesView: View {
     @EnvironmentObject var model: LibraryModel
     @Environment(\.scenePhase) private var phase
+    @AppStorage("compactActivityFeed") private var compactFeed = false
     @State private var anniversary: OnThisDay?
     @State private var today = Date()
     @State private var importing = false
@@ -38,7 +39,7 @@ struct ActivitiesView: View {
                 ForEach(model.listed) { activity in
                     Section {
                         NavigationLink { ActivityView(activity: activity) } label: {
-                            ActivityCard(activity: activity)
+                            ActivityCard(activity: activity, compact: compactFeed)
                         }
                         .navigationLinkIndicatorVisibility(.hidden)
                         .listRowInsets(EdgeInsets())
@@ -90,6 +91,13 @@ struct ActivitiesView: View {
             Task { await model.search(next) }
         }
         .toolbar {
+            Menu {
+                Picker("Feed layout", selection: $compactFeed) {
+                    Label("Full", systemImage: "map").tag(false)
+                    Label("Compact", systemImage: "list.bullet").tag(true)
+                }
+            } label: { Label("Feed layout", systemImage: "rectangle.grid.1x2") }
+                .accessibilityIdentifier("activityFeedLayout")
             if !model.isDemo {
                 Button { importing = true } label: { Label("Import file", systemImage: "square.and.arrow.down") }
             }

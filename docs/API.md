@@ -59,3 +59,12 @@ The capability is `segment_results`. Activity context includes independent `sugg
 
 * `GET /api/segment-results/{id}` returns current geometry and personal history, ordered by elapsed time. Add `?suggested=true` for a scan suggestion. Ranks are null for excluded or ineligible attempts.
 * `GET /api/segment-results/{id}/efforts/{effort_id}` accepts the same query flag. It reads the selected recording for a bounded distance-linked profile and observed sensor means. Unknown, mismatched, deleted or superseded attempts return 404. A recording gap across the requested interval returns 422.
+
+## Garmin insights
+
+These read-only views use the same library authentication as other activities. They never contact Garmin on demand.
+
+* `garmin_context` adds nullable `display_sport`, `garmin` and `terrain` on `GET /api/activities/{id}`. Date-stamped terrain legs carry signed metres, elapsed seconds and signed metres per hour. Garmin values are selected numeric fields, optional focus and split summaries. Unknowns are omitted. Raw archive payloads stay on the server.
+* Activity list and search accept either a sport family or an exact supported display subtype. Counts in `sports` can overlap. Matching, record ranks, Home and training still use the effective sport.
+* `GET /api/garmin/coverage` reports counts of active Garmin imports and available detail responses, datasets attempted, request keys in error and open review items, with `last_attempt`. It counts source files once even when a file holds multiple sessions.
+* `garmin_trends` enables `GET /api/garmin/trends?end=YYYY-MM-DD`. The inclusive range spans 28 Garmin calendar days. Each metric includes 28 chronological nullable values, counts and means for this and the preceding period. The response includes a method version and the latest successful fetch timestamp by contributing dataset. A missing mean is null.

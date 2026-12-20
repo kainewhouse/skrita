@@ -72,10 +72,10 @@ struct ActivityView: View {
             }
             Section {
                 HStack(spacing: 12) {
-                    SportBadge(sport: activity.presentationSport)
+                    SportBadge(sport: bundle?.detail.displaySport ?? activity.presentationSport)
                     VStack(alignment: .leading, spacing: 5) {
                         Text(title).font(.title2.bold()).fixedSize(horizontal: false, vertical: true)
-                        Text("\(sportName(activity.presentationSport)) · \(activity.startDate?.formatted(date: .abbreviated, time: .shortened) ?? "Date unavailable")")
+                        Text("\(sportName(bundle?.detail.displaySport ?? activity.presentationSport)) · \(activity.startDate?.formatted(date: .abbreviated, time: .shortened) ?? "Date unavailable")")
                             .font(.subheadline).foregroundStyle(.secondary)
                     }
                 }.padding(.vertical, 5)
@@ -411,6 +411,7 @@ struct ConnectionView: View {
                 Text("Use your private server's HTTPS address and access token. Your Garmin password is never needed here.")
                     .font(.caption).foregroundStyle(.secondary)
             }
+            if model.supportsGarminInsights { GarminCoverageSection() }
             Section("Units") {
                 Picker("Units", selection: $units) {
                     Text("Imperial").tag(UnitSystem.imperial)

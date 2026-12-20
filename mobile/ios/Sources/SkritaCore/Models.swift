@@ -228,6 +228,9 @@ public struct ActivityDetail: Codable, Sendable {
     public let laps: [DeviceLap]
     public let sourceFormat: String
     public let sourceSummary: DeviceSummary?
+    public let displaySport: String?
+    public let garmin: GarminSource?
+    public let terrain: TerrainSummary?
 }
 
 public struct ActivityChartPoint: Codable, Identifiable, Sendable {

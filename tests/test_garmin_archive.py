@@ -128,7 +128,13 @@ def test_windows_never_exceed_the_shortest_range_limit():
 def test_raw_provider_answers():
     fake = FakeGarmin()
     answers = {"/ok": httpx.Response(200, content=b'{"a":1.50}'), "/none": httpx.Response(204)}
-    answers |= {"/no": httpx.Response(403), "/busy": httpx.Response(429)}
+    answers |= {
+        "/no": httpx.Response(403),
+        "/busy": httpx.Response(429),
+        "/timeout": httpx.Response(504),
+        "/empty": httpx.Response(200),
+        "/failure": httpx.Response(500, headers={"Retry-After": "9000"}),
+    }
     answers["/html"] = httpx.Response(200, text="<html>")
 
     def handler(request):
@@ -144,6 +150,12 @@ def test_raw_provider_answers():
         assert provider.raw("/no") == (403, None)
         with pytest.raises(GarminRetryableError):
             provider.raw("/busy")
+        assert provider.raw("/timeout") == (504, None)
+        with pytest.raises(GarminRetryableError):
+            provider.raw("/empty")
+        with pytest.raises(GarminRetryableError) as error:
+            provider.raw("/failure")
+        assert error.value.retry_after_seconds == 9000
         with pytest.raises(RuntimeError):
             provider.raw("/html")
 
@@ -179,3 +191,45 @@ def test_background_archive_backs_off_for_hours_after_a_rate_limit(library):
     now[0] += 3601
     sync.maybe_run()
     assert len(calls) == 2
+
+
+def test_retained_payload_survives_empty_refresh_and_remains_eligible_for_history(
+    archive, monkeypatch
+):
+    import skrita.garmin_archive as module
+
+    monkeypatch.setattr(module, "now_iso", lambda: archive.clock[0].isoformat())
+    dataset = next(d for d in DATASETS if d.name == "sleep")
+    for n in range(8):
+        day = (NOW.date() - timedelta(days=n)).isoformat()
+        archive._store(dataset, day, 200, b'{"present": true}')
+        archive._store(dataset, day, 204, None)
+        assert archive.get("sleep", day)["status"] == 204
+        assert archive.get("sleep", day)["data"] == {"present": True}
+    archive._store(dataset, NOW.date().isoformat(), 200, None)
+    assert archive.get("sleep", NOW.date().isoformat())["data"] == {"present": True}
+    # Retained content defeats the no-history heuristic for an all-204 recent period.
+    archive._store(dataset, NOW.date().isoformat(), 204, None)
+    answers = Answers()
+    drain(archive, answers)
+    assert archive.get("sleep", "2026-01-05")["data"] is not None
+
+
+def test_existing_server_errors_retry_after_two_hours(archive, monkeypatch):
+    import skrita.garmin_archive as module
+
+    monkeypatch.setattr(module, "now_iso", lambda: archive.clock[0].isoformat())
+    dataset = next(d for d in DATASETS if d.name == "sleep")
+    key = NOW.date().isoformat()
+    archive._store(dataset, key, 500, None)
+    assert (dataset, key) not in list(archive._plan())
+    archive.clock[0] += timedelta(hours=2)
+    assert (dataset, key) in list(archive._plan())
+
+
+def test_batch_with_skipped_requests_is_not_up_to_date(archive):
+    answers = Answers()
+    answers.override["/sleep-service/sleep/dailySleep"] = (403, None)
+    result = archive.run(answers, limit=1000, pause_s=0)
+    assert result["rejected"] >= 3
+    assert result["up_to_date"] is False
