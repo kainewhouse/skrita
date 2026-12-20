@@ -663,8 +663,13 @@ extension SkritaUITests {
             add(attachment)
         }
         shot("Garmin trends")
+        XCTAssertFalse(app.descendants(matching: .any)["garminTrendsMetric"].exists)
         app.buttons["Previous 28 days"].tap()
         XCTAssertTrue(chart.waitForExistence(timeout: 10))
+        let overnight = app.staticTexts["Overnight HRV"]
+        for _ in 0..<12 where !overnight.isHittable { app.swipeUp() }
+        XCTAssertTrue(overnight.isHittable)
+        shot("All Garmin trends")
         app.tabBars.buttons["Activities"].tap()
         let title = app.staticTexts["Demo ride 5 — synthetic"]
         XCTAssertTrue(title.waitForExistence(timeout: 15))
