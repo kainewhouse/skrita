@@ -38,8 +38,12 @@ ORDER = "start_desc_id_asc"
 CURSOR_PREFIX = "v1."
 
 _SUMMARY_COLUMNS = (
-    "a.id,a.name,a.sport,a.start,a.end,a.analysis_json,a.analysis_version,l.display_sport"
+    "a.id,a.name,a.sport,a.start,a.end,a.analysis_json,a.analysis_version,l.display_sport,"
+    "i.format AS source_format,o.name IS NOT NULL AS name_overridden"
 )
+_ACTIVITY_ROWS = """activities a LEFT JOIN labels l ON a.id=l.id
+    JOIN imports i ON i.hash=a.import_hash
+    LEFT JOIN activity_overrides o ON o.activity_id=a.id"""
 
 # Current rank-1 efforts with the exact /api/records ordering: the page's eligible
 # efforts that equal their sport/kind/target best value and have no earlier tie.
@@ -93,8 +97,18 @@ class SearchFilters:
     timezone: str = "UTC"
 
 
+def automatic_title(source_format: str, sport: str) -> str | None:
+    # The FIT decoder generates a placeholder from the raw sport. GPX and TCX
+    # names can be authored, even if they happen to look like that placeholder.
+    return sport.replace("_", " ").title() if source_format == "fit" else None
+
+
 def _summary(row: sqlite3.Row) -> dict:
     item = dict(row)
+    item["automatic_title"] = automatic_title(
+        item.pop("source_format"), item["display_sport"] or item["sport"]
+    )
+    item["name_overridden"] = bool(item["name_overridden"])
     item["analysis"] = json.loads(item.pop("analysis_json") or "null")
     if item["analysis"] is not None:
         item["analysis"].pop("splits", None)
@@ -114,7 +128,11 @@ def _filter_sql(filters: SearchFilters) -> tuple[list[str], list]:
         if len(terms) > MAX_TERMS:
             raise ValueError(f"Search is limited to {MAX_TERMS} words")
         for term in terms:
-            clauses.append("a.name LIKE ? ESCAPE '\\'")
+            clauses.append(
+                """(CASE WHEN i.format='fit' AND o.name IS NULL
+                    THEN replace(coalesce(l.display_sport,a.sport),'_',' ')
+                    ELSE a.name END) LIKE ? ESCAPE '\\'"""
+            )
             params.append(f"%{_escape_like(term)}%")
     if filters.sport:
         clauses.append("(a.sport=? OR l.display_sport=?)")
@@ -172,7 +190,7 @@ def _cursor_sql(cursor: str) -> tuple[str, list]:
 
 def _page(c: sqlite3.Connection, where: list[str], params: list, limit: int, offset: int = 0):
     page = (
-        f"SELECT {_SUMMARY_COLUMNS} FROM activities a LEFT JOIN labels l ON a.id=l.id WHERE {' AND '.join(where)} "
+        f"SELECT {_SUMMARY_COLUMNS} FROM {_ACTIVITY_ROWS} WHERE {' AND '.join(where)} "
         # SQLite sorts NULL lowest, so unknown starts come last under DESC.
         "ORDER BY a.start DESC,a.id LIMIT ? OFFSET ?"
     )
@@ -203,8 +221,7 @@ def search(
     try:
         rows = _page(c, page_where, page_params, limit + 1)
         total = c.execute(
-            _PROFILES
-            + f"SELECT count(*) FROM activities a LEFT JOIN labels l ON a.id=l.id WHERE {' AND '.join(where)}",
+            _PROFILES + f"SELECT count(*) FROM {_ACTIVITY_ROWS} WHERE {' AND '.join(where)}",
             params,
         ).fetchone()[0]
         sports = [

@@ -374,7 +374,7 @@ struct HomeView: View {
                 LabeledContent(effort.kind == "power" ? "\(duration(effort.target)) power" : UnitSystem.saved().targetText(effort.target),
                                value: effort.kind == "power" ? number(effort.value, suffix: "W") : duration(effort.value))
                     .font(.subheadline)
-                Text("\(sportName(effort.sport)) · \(shortDate(effort.date)) · \(effort.activityName)").font(.caption).foregroundStyle(.secondary)
+                Text("\(shortDate(effort.date)) · \(model.activityLabel(id: effort.activityId, fallback: effort.activityName, sport: effort.sport))").font(.caption).foregroundStyle(.secondary)
             }
         }
     }
@@ -636,7 +636,7 @@ struct TrainingLogDetailView: View {
                         Circle().fill(sportColor(activity.sport)).frame(width: 10, height: 10)
                         VStack(alignment: .leading) {
                             Text(model.displayName(id: activity.id, fallback: activity.name))
-                            Text("\(shortDate(day.date)) · \(sportName(activity.sport)) · \(duration(activity.durationS))\(activity.durationBasis == "elapsed" ? " elapsed" : "")")
+                            Text("\(shortDate(day.date)) · \(sportName(model.activity(id: activity.id)?.presentationSport ?? activity.sport)) · \(duration(activity.durationS))\(activity.durationBasis == "elapsed" ? " elapsed" : "")")
                                 .font(.caption).foregroundStyle(.secondary)
                         }
                     }

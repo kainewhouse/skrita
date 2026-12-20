@@ -13,7 +13,7 @@ final class LibraryModel: ObservableObject {
     private var repository: LibraryRepository?
     private var client: APIClient?
     private var generation = UUID()
-    @Published private var displayNameOverrides: [String: String] = [:]
+    @Published private var displayNameOverrides: [String: (name: String, custom: Bool)] = [:]
     @Published private(set) var nameEditEpoch = 0
     private let cache: SnapshotStore
     private var started = false
@@ -336,7 +336,9 @@ final class LibraryModel: ObservableObject {
                 displayNameOverrides.removeAll()
             } else {
                 // An edit landed while a now-stale refresh was in flight.
-                let updated = displayNameOverrides.reduce(result) { $0.displaying($1.value, for: $1.key) }
+                let updated = displayNameOverrides.reduce(result) {
+                    $0.displaying($1.value.name, for: $1.key, custom: $1.value.custom)
+                }
                 snapshot = updated
                 let ticket = await cache.ticket()
                 guard generation == current else { return }
@@ -400,12 +402,23 @@ final class LibraryModel: ObservableObject {
         return result
     }
 
-    func displayName(for activity: ActivitySummary) -> String {
-        displayName(id: activity.id, fallback: activity.name)
+    func displayName(for activity: ActivitySummary, detail: ActivityDetail? = nil) -> String {
+        if let edit = displayNameOverrides[activity.id] {
+            return edit.custom ? edit.name : detail?.automaticTitle ?? activity.automaticTitle ?? edit.name
+        }
+        if activity.nameOverridden != true, detail?.nameOverridden == false, let title = detail?.automaticTitle { return title }
+        return activity.presentationName
     }
 
     func displayName(id: String, fallback: String) -> String {
-        displayNameOverrides[id] ?? fallback
+        if let summary = activity(id: id) { return displayName(for: summary) }
+        return displayNameOverrides[id]?.name ?? fallback
+    }
+
+    func activityLabel(id: String, fallback: String, sport: String) -> String {
+        let name = displayName(id: id, fallback: fallback)
+        let label = sportName(activity(id: id)?.presentationSport ?? sport)
+        return label == name ? name : "\(label) · \(name)"
     }
 
     func saveActivityName(_ metadata: ActivityMetadata, name: String?) async throws {
@@ -417,12 +430,12 @@ final class LibraryModel: ObservableObject {
         guard generation == current else { throw APIError.cancelled }
         try await client.setActivityName(id, name: name, revision: metadata.revision)
         guard generation == current else { throw APIError.cancelled }
-        displayNameOverrides[id] = effective
+        displayNameOverrides[id] = (effective, name != nil)
         nameEditEpoch += 1
         if let index = listed.firstIndex(where: { $0.id == id }) {
-            listed[index] = listed[index].displaying(effective)
+            listed[index] = listed[index].displaying(effective, custom: name != nil)
         }
-        if let updated = snapshot?.displaying(effective, for: id) {
+        if let updated = snapshot?.displaying(effective, for: id, custom: name != nil) {
             snapshot = updated
             do { try await cache.save(updated, ticket: ticket) }
             catch {

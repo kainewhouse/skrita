@@ -111,7 +111,9 @@ struct TrainingLogView: View {
             if day.activities.isEmpty { Text("No activities").foregroundStyle(.secondary) }
             ForEach(day.activities) { activity in
                 let amount = byTime ? activity.durationS : activity.distanceM
-                let label = "\(activity.name), \(sportName(activity.sport)), \(homeValue(byTime ? .time : .distance, amount))\(byTime && activity.durationBasis == "elapsed" ? ", elapsed" : "")"
+                let name = model.displayName(id: activity.id, fallback: activity.name)
+                let sport = model.activity(id: activity.id)?.presentationSport ?? activity.sport
+                let label = "\(name), \(sportName(sport)), \(homeValue(byTime ? .time : .distance, amount))\(byTime && activity.durationBasis == "elapsed" ? ", elapsed" : "")"
                 if model.activity(id: activity.id) != nil {
                     Button { openActivityId = activity.id } label: {
                         Label(label, systemImage: "figure.run").frame(maxWidth: .infinity, alignment: .leading)
@@ -132,10 +134,12 @@ struct TrainingLogView: View {
             ForEach(day.activities) { activity in
                 let amount = byTime ? activity.durationS : activity.distanceM
                 let size = CGFloat(min(35, max(12, 12 + sqrt(max(0, amount ?? 0)) / (byTime ? 4 : 8))))
-                let label = "\(activity.name), \(sportName(activity.sport)), \(homeValue(byTime ? .time : .distance, amount))\(byTime && activity.durationBasis == "elapsed" ? ", elapsed" : "")"
+                let name = model.displayName(id: activity.id, fallback: activity.name)
+                let sport = model.activity(id: activity.id)?.presentationSport ?? activity.sport
+                let label = "\(name), \(sportName(sport)), \(homeValue(byTime ? .time : .distance, amount))\(byTime && activity.durationBasis == "elapsed" ? ", elapsed" : "")"
                 let bubble = VStack(spacing: 2) {
-                    Circle().fill(sportColor(activity.sport)).frame(width: size, height: size)
-                    Text(activity.name).font(.system(size: 9)).lineLimit(3).multilineTextAlignment(.center).minimumScaleFactor(0.8)
+                    Circle().fill(sportColor(sport)).frame(width: size, height: size)
+                    Text(name).font(.system(size: 9)).lineLimit(3).multilineTextAlignment(.center).minimumScaleFactor(0.8)
                     if amount == nil { Text("Unknown").font(.system(size: 9)).foregroundStyle(.secondary) }
                     if byTime && activity.durationBasis == "elapsed" { Text("Elapsed").font(.system(size: 9)).foregroundStyle(.secondary) }
                 }.frame(maxWidth: .infinity).contentShape(Rectangle())

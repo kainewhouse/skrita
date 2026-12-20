@@ -46,7 +46,7 @@ public struct ActivitySearchQuery: Equatable, Hashable, Sendable {
     /// folding is broader than the server's ASCII-only matching for non-ASCII names.
     public func matches(_ activity: ActivitySummary) -> Bool {
         if let sport, activity.sport != sport && activity.presentationSport != sport { return false }
-        for term in terms where activity.name.range(of: term, options: [.caseInsensitive]) == nil { return false }
+        for term in terms where activity.presentationName.range(of: term, options: [.caseInsensitive]) == nil { return false }
         if startFrom != nil || startTo != nil {
             guard let date = activity.startDate, let zone = TimeZone(identifier: timezone) else { return false }
             let day = Self.day(date, in: zone)

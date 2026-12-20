@@ -15,7 +15,7 @@ from skrita import __version__
 from skrita import export as track_export
 from skrita.activity_context import activity_context
 from skrita.activity_preview import activity_preview
-from skrita.activity_search import MAX_QUERY_LENGTH, SearchFilters
+from skrita.activity_search import MAX_QUERY_LENGTH, SearchFilters, automatic_title
 from skrita.activity_stats import chart_stream
 from skrita.config import Settings
 from skrita.discovery import DiscoveryScan
@@ -405,6 +405,8 @@ def create_app(settings: Settings | None = None, garmin_sync=None) -> FastAPI:
             terrain = terrain_legs(canonical)
         return {
             "display_sport": display,
+            "automatic_title": automatic_title(canonical.source_format, display or row["sport"]),
+            "name_overridden": row["name_override"] is not None,
             "garmin": device,
             "terrain": terrain,
             "id": id_,

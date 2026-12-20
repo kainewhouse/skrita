@@ -3,14 +3,60 @@
 import argparse
 import json
 from datetime import UTC, date, datetime, timedelta
+from math import sin
 from pathlib import Path
 
+from garmin_fit_sdk import Encoder, Profile
+
 from skrita.config import Settings
-from skrita.demo import home_recording, seed
+from skrita.demo import seed
 from skrita.discovery import scan
 from skrita.garmin_archive import BY_NAME, GarminArchive, window_start
 from skrita.library import Library
 from skrita.worker import Worker
+
+
+def ski_tour() -> bytes:
+    """An unnamed FIT session, including the broad sport and the watch's subtype."""
+    encoder = Encoder()
+    start = datetime(2026, 1, 6, 14, tzinfo=UTC)
+    messages = Profile["mesg_num"]
+    encoder.on_mesg(
+        messages["FILE_ID"],
+        {"type": "activity", "manufacturer": "development", "product": 1, "time_created": start},
+    )
+    encoder.on_mesg(
+        messages["EVENT"], {"timestamp": start, "event": "timer", "event_type": "start"}
+    )
+    for i in range(901):
+        encoder.on_mesg(
+            messages["RECORD"],
+            {
+                "timestamp": start + timedelta(seconds=i * 10),
+                "position_lat": int(39.5 / 180 * 2**31),
+                "position_long": int((-105.5 + i * 0.00023) / 180 * 2**31),
+                "distance": i * 20,
+                "enhanced_altitude": 2000 + 40 * sin(i / 30) + i * 0.2,
+                "heart_rate": 135 + i % 10,
+            },
+        )
+    end = start + timedelta(seconds=9000)
+    encoder.on_mesg(
+        messages["EVENT"], {"timestamp": end, "event": "timer", "event_type": "stop_all"}
+    )
+    encoder.on_mesg(
+        messages["SESSION"],
+        {
+            "start_time": start,
+            "timestamp": end,
+            "sport": "alpine_skiing",
+            "sub_sport": "backcountry",
+            "total_elapsed_time": 9000,
+            "total_timer_time": 9000,
+            "total_distance": 18000,
+        },
+    )
+    return bytes(encoder.close())
 
 
 def make_demo(root: Path, end: date, tour: bool = False):
@@ -69,12 +115,9 @@ def make_demo(root: Path, end: date, tour: bool = False):
     for start, days in windows.items():
         archive._store(BY_NAME["daily-summaries"], start, 200, json.dumps({"data": days}).encode())
     if tour:
-        track = home_recording(
-            0, datetime(2026, 1, 6, 14, tzinfo=UTC), "alpine_skiing", 2, 150, 136
-        )
         library.submit(
-            track.replace(b"Fictional alpine skiing 1", b"Ridge tour"),
-            "ridge.gpx",
+            ski_tour(),
+            "ridge.fit",
             provider="garmin",
             account="personal",
             external_id="tour",

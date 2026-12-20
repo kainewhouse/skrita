@@ -132,6 +132,8 @@ def test_legacy_list_shape_and_offset_paging_unchanged(client):
         "photo_count",
         "cover_photo_id",
         "display_sport",
+        "automatic_title",
+        "name_overridden",
     }
     assert "splits" not in first[0]["analysis"]
     assert [a["id"] for a in client.get("/api/activities?sport=cycling").json()] == ["id4", "id2"]
@@ -309,3 +311,30 @@ def test_backcountry_display_sport_uses_garmin_summary_and_effective_sport(clien
         assert {row["id"] for row in page["items"]} == expected
         assert page["total"] == len(expected)
         assert {s["sport"]: s["count"] for s in page["sports"]}[selected] == len(expected)
+
+
+def test_automatic_fit_title_and_search_preserve_names(client):
+    with client.app.state.db.transaction() as c:
+        for key in ("tour", "renamed", "gpx"):
+            add_activity(c, key, day(1), name="alpine_skiing activity", sport="alpine_skiing")
+            if key != "gpx":
+                c.execute("UPDATE imports SET format='fit' WHERE hash=?", (key,))
+            c.execute("INSERT INTO sources VALUES ('garmin','personal',?,?,?)", (key, key, day(1)))
+            c.execute(
+                "INSERT INTO provider_summaries VALUES ('garmin','personal',?,?,?)",
+                (key, json.dumps({"activityType": {"typeKey": "backcountry_skiing"}}), day(1)),
+            )
+        c.execute(
+            "INSERT INTO activity_overrides(activity_id,name,updated_at) VALUES (?,?,?)",
+            ("renamed", "alpine_skiing activity", day(1)),
+        )
+    items = {r["id"]: r for r in client.get("/api/activities").json()}
+    assert all(r["name"] == "alpine_skiing activity" for r in items.values())
+    assert items["tour"]["automatic_title"] == "Backcountry Skiing"
+    assert items["tour"]["name_overridden"] is False
+    assert items["renamed"]["name_overridden"] is True
+    assert items["gpx"]["automatic_title"] is None
+    for q, ids in [("country ski", {"tour"}), ("alpine", {"gpx", "renamed"})]:
+        page = client.get("/api/activities/search", params={"q": q}).json()
+        assert page["total"] == len(ids)
+        assert {r["id"] for r in page["items"]} == ids

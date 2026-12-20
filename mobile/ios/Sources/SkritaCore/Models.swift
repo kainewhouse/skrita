@@ -43,6 +43,11 @@ public struct ActivitySummary: Codable, Identifiable, Sendable {
     public let sport: String
     public var displaySport: String? = nil
     public var presentationSport: String { displaySport ?? sport }
+    public var automaticTitle: String? = nil
+    public fileprivate(set) var nameOverridden: Bool? = nil
+    public var presentationName: String {
+        nameOverridden == false ? automaticTitle ?? name : name
+    }
     public let start: String?
     public let end: String?
     public let analysis: Analysis?
@@ -224,6 +229,8 @@ public struct DeviceSummary: Codable, Sendable {
 
 public struct ActivityDetail: Codable, Sendable {
     public let id: String
+    public let automaticTitle: String?
+    public let nameOverridden: Bool?
     public let analysis: Analysis?
     public let laps: [DeviceLap]
     public let sourceFormat: String
@@ -382,9 +389,10 @@ public struct ActivityMetadata: Decodable, Sendable {
 }
 
 extension ActivitySummary {
-    public func displaying(_ title: String) -> Self {
+    public func displaying(_ title: String, custom: Bool = true) -> Self {
         var copy = self
         copy.name = title
+        copy.nameOverridden = custom
         return copy
     }
 }
@@ -392,10 +400,10 @@ extension ActivitySummary {
 extension LibrarySnapshot {
     /// A successful PATCH updates only the labels we already have. The rest
     /// of the snapshot is still as old as savedAt, including any truncation.
-    public func displaying(_ title: String, for id: String) -> Self {
+    public func displaying(_ title: String, for id: String, custom: Bool = true) -> Self {
         var copy = self
         if let index = library.activities.firstIndex(where: { $0.id == id }) {
-            copy.library.activities[index].name = title
+            copy.library.activities[index] = library.activities[index].displaying(title, custom: custom)
         }
         for index in library.records.indices where library.records[index].activityId == id {
             copy.library.records[index].name = title

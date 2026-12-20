@@ -13,10 +13,13 @@ struct RenameActivity: View {
     @State private var conflict = false
 
     private var trimmed: String { draft.trimmingCharacters(in: .whitespacesAndNewlines) }
+    private func currentTitle(_ metadata: ActivityMetadata) -> String {
+        metadata.overrides.name ?? activity.automaticTitle ?? metadata.effective.name ?? activity.name
+    }
     private var valid: Bool {
         guard let metadata else { return false }
         return !saving && !conflict && !trimmed.isEmpty && trimmed.unicodeScalars.count <= 200
-            && trimmed != metadata.effective.name
+            && trimmed != currentTitle(metadata)
     }
 
     var body: some View {
@@ -42,10 +45,12 @@ struct RenameActivity: View {
                         Text("Only the name in Skrita changes. Your recording, stats and personal records stay the same.")
                     }
                     if let source = metadata.source.name {
-                        Section("Original name") {
-                            Text(source).foregroundStyle(.secondary)
+                        Section(activity.automaticTitle == nil ? "Original name" : "Automatic title") {
+                            Text(activity.automaticTitle ?? source).foregroundStyle(.secondary)
                             if metadata.overrides.name != nil {
-                                Button("Restore original name") { submit(nil) }.disabled(saving || conflict)
+                                Button(activity.automaticTitle == nil ? "Restore original name" : "Restore automatic title") {
+                                    submit(nil)
+                                }.disabled(saving || conflict)
                             }
                         }
                     }
@@ -82,7 +87,7 @@ struct RenameActivity: View {
         do {
             let result = try await model.activityMetadata(activity.id)
             metadata = result
-            draft = result.effective.name ?? activity.name
+            draft = currentTitle(result)
             conflict = false
             focused = true
         } catch { self.error = model.describe(error) }

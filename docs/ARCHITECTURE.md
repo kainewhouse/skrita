@@ -141,7 +141,7 @@ Designed on 2026-12-09 before implementation (roadmap item 8). `GET /api/activit
 
 | Parameter | Meaning |
 | --- | --- |
-| `q` | Optional keyword text, at most 200 characters. Split on whitespace into at most 8 terms; every term must occur in the effective activity name (current name override or source name). Matching is a substring match that is case-insensitive for ASCII letters only (SQLite `LIKE`, with `%`, `_` and `\` escaped). |
+| `q` | Optional keyword text, at most 200 characters. Split on whitespace into at most 8 terms; every term must occur in the visible title (current name override, automatic FIT sport label, or source name). Matching is a substring match that is case-insensitive for ASCII letters only (SQLite `LIKE`, with `%`, `_` and `\` escaped). |
 | `sport` | Optional effective sport or supported Garmin subtype, such as `running` or `trail_running`. |
 | `start_from`, `start_to` | Optional inclusive calendar dates `YYYY-MM-DD`. Each date is interpreted in `timezone` and converted to a UTC instant range `[start_from 00:00, day after start_to 00:00)`, compared against the stored UTC `start`. Activities with an unknown start are excluded whenever either bound is present. `start_from` later than `start_to` is a 422. |
 | `timezone` | IANA zone for the date bounds, default `UTC`. Unknown zones are a 422. |

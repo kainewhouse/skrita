@@ -152,7 +152,7 @@ The detail map draws one line unless positions are missing or there is a recordi
 
 ## Activity names, memories and maps
 
-With a connected server advertising `display_names`, open an activity → **••• → Rename activity**. Clear the field to type a new label or use **Restore original name** after saving an override. Concurrent edits require a reload. The app updates labels in the feed, cached summaries and records without advancing the snapshot's refresh date. An offline connection cannot save an edit. Track downloads retain the source name.
+With a connected server advertising `display_names`, open an activity → **••• → Rename activity**. Clear the field to type a new label or use **Restore automatic title** for FIT or **Restore original name** for GPX and TCX after saving an override. Concurrent edits require a reload. The app updates labels in the feed, cached summaries and records without advancing the snapshot's refresh date. An offline connection cannot save an edit. Track downloads retain the source name.
 
 **On this day** appears below the newest card in the unfiltered Activities feed. It selects one exact month/day anniversary in the phone's timezone from the saved summaries (up to 5,000), favoring photos, then the most recent eligible year. February 29 matches only February 29. It remembers the display and dismissal dates per library on the phone, skips the next six calendar days and sends no notification. The fictional demo has no reminders.
 
@@ -172,7 +172,7 @@ Choose **Review and create segment** on a suggestion, or **••• → Create 
 
 An activity lists its matched segments above the charts. Tap one to open the matched effort, course, elapsed time, grade, personal history and fastest time. Suggested matches are marked separately. The same view opens from a saved segment or from **Your results** on a suggestion. Pick another attempt in the history list or on its timeline. **Analyze effort** opens linked charts. Choose a top-three effort to compare with dashed lines at the same relative distance. Recorded data and permissions stay in the private library. The app does not use public rankings. The interaction design follows the personal parts of [Strava's results guide](https://support.strava.com/en-us/articles/15401900-how-do-i-view-my-segment-results-on-strava).
 
-A Garmin backcountry ski summary on an alpine activity shows **Backcountry Skiing** and **Climbed** in the feed. The underlying sport, generated title, speed charts, route groups and personal records are unchanged. A direct file import without a Garmin summary can lack that display label.
+For an unnamed FIT recording, the main title uses the display sport. The feed and detail show **Backcountry Skiing** when Garmin identifies a backcountry ski within the alpine family. The feed shows **Climbed**. A custom name takes priority, with the sport on the subtitle line. Source names, speed charts, underlying classifications, route groups and records are unchanged. Settings shows the installed version and build. Returning to the foreground with a snapshot over five minutes old requests a refresh. A direct file import without a Garmin summary can lack that display label.
 
 ## Garmin insights
 

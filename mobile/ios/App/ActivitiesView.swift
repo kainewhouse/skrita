@@ -186,7 +186,7 @@ struct ActivitiesView: View {
                 VStack(alignment: .leading, spacing: 6) {
                     Text(model.displayName(for: memory.activity)).font(.title3.bold())
                     let years = memory.years == 1 ? "1 year ago" : "\(memory.years) years ago"
-                    Text("\(years) · \(sportName(memory.activity.sport))").font(.subheadline)
+                    Text("\(years) · \(sportName(memory.activity.presentationSport))").font(.subheadline)
                     if let meters = memory.activity.analysis?.metrics["distance_m"]?.value {
                         Text(distance(meters)).font(.headline.monospacedDigit()).foregroundStyle(Color.trailMint)
                     }

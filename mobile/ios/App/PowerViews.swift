@@ -157,7 +157,7 @@ struct PowerView: View {
                 ForEach(data.points.filter { [5, 60, 300, 1200, 3600].contains($0.durationS) }) { point in
                     VStack(alignment: .leading, spacing: 2) {
                         LabeledContent(powerDuration(point.durationS), value: number(point.powerW, suffix: "W"))
-                        Text("\(point.activityName) · \(point.date ?? "Date unavailable")").font(.caption).foregroundStyle(.secondary)
+                        Text("\(model.displayName(id: point.activityId, fallback: point.activityName)) · \(point.date ?? "Date unavailable")").font(.caption).foregroundStyle(.secondary)
                     }
                 }
             } else { Text("No power recordings in this range.") }

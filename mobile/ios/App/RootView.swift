@@ -61,7 +61,7 @@ struct ActivityView: View {
     @State private var renaming = false
     @State private var creatingSegment = false
     @AppStorage("aerialActivityMap") private var aerial = false
-    private var title: String { model.displayName(for: model.activity(id: activity.id) ?? activity) }
+    private var title: String { model.displayName(for: model.activity(id: activity.id) ?? activity, detail: bundle?.detail) }
     @StateObject private var photoState = ActivityPhotoState()
 
     var body: some View {
@@ -75,7 +75,7 @@ struct ActivityView: View {
                     SportBadge(sport: bundle?.detail.displaySport ?? activity.presentationSport)
                     VStack(alignment: .leading, spacing: 5) {
                         Text(title).font(.title2.bold()).fixedSize(horizontal: false, vertical: true)
-                        Text("\(sportName(bundle?.detail.displaySport ?? activity.presentationSport)) · \(activity.startDate?.formatted(date: .abbreviated, time: .shortened) ?? "Date unavailable")")
+                        Text(activitySubtitle(title: title, sport: bundle?.detail.displaySport ?? activity.presentationSport, date: activity.startDate))
                             .font(.subheadline).foregroundStyle(.secondary)
                     }
                 }.padding(.vertical, 5)
@@ -263,7 +263,7 @@ struct RecordsView: View {
                     LabeledContent(record.kind == "power" ? "\(duration(record.target)) power" : UnitSystem.saved().targetText(record.target),
                         value: record.kind == "power" ? number(record.value, suffix: "W") : duration(record.value))
                         .font(.headline)
-                    Text("\(sportName(record.sport)) · \(record.name)").font(.caption).foregroundStyle(.secondary)
+                    Text(model.activityLabel(id: record.activityId, fallback: record.name, sport: record.sport)).font(.caption).foregroundStyle(.secondary)
                 }
             }
             if model.snapshot?.library.records.isEmpty == true {
@@ -397,7 +397,14 @@ struct ConnectionView: View {
     @State private var token = ""
     var body: some View {
         Form {
-            Section { ConnectionBanner() }
+            Section {
+                ConnectionBanner()
+                let info = Bundle.main.infoDictionary
+                let version = info?["CFBundleShortVersionString"] as? String ?? "—"
+                let build = info?["CFBundleVersion"] as? String ?? "—"
+                LabeledContent("Skrita", value: "\(version) · Build \(build)").font(.subheadline)
+                    .accessibilityIdentifier("skritaVersion")
+            }
             Section("Connect your library") {
                 TextField("https://your-library.example", text: $url)
                     .keyboardType(.URL).textInputAutocapitalization(.never).autocorrectionDisabled()
@@ -445,6 +452,11 @@ struct ConnectionView: View {
 }
 
 func sportName(_ sport: String) -> String { sport.replacingOccurrences(of: "_", with: " ").capitalized }
+func activitySubtitle(title: String, sport: String, date: Date?) -> String {
+    let stamp = date?.formatted(date: .abbreviated, time: .shortened) ?? "Date unavailable"
+    let label = sportName(sport)
+    return title == label ? stamp : "\(label) · \(stamp)"
+}
 func distance(_ value: Double?) -> String { UnitSystem.saved().distanceText(value) }
 func number(_ value: Double?, suffix: String) -> String { value.map { String(format: "%.0f %@", $0, suffix) } ?? "Unknown" }
 func duration(_ value: Double?) -> String {

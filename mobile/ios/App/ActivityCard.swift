@@ -32,9 +32,10 @@ struct ActivityCard: View {
             HStack(spacing: 10) {
                 SportBadge(sport: activity.presentationSport)
                 VStack(alignment: .leading, spacing: 4) {
-                    Text(model.displayName(for: activity)).font(.title3.bold()).foregroundStyle(.primary)
+                    let title = model.displayName(for: activity)
+                    Text(title).font(.title3.bold()).foregroundStyle(.primary)
                         .lineLimit(3).fixedSize(horizontal: false, vertical: true)
-                    Text("\(sportName(activity.presentationSport)) · \(activity.startDate?.formatted(date: .abbreviated, time: .shortened) ?? "Date unavailable")")
+                    Text(activitySubtitle(title: title, sport: activity.presentationSport, date: activity.startDate))
                         .font(.caption).foregroundStyle(.secondary)
                 }
                 Spacer(minLength: 0)

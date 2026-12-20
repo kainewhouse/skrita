@@ -15,6 +15,20 @@ private actor NameTransport: HTTPTransport {
 }
 
 final class DisplayNameTests: XCTestCase {
+    func testAutomaticTitleTracksExplicitEditsAndRestoration() throws {
+        let data = #"{"id":"tour","name":"alpine_skiing activity","sport":"alpine_skiing","display_sport":"backcountry_skiing","automatic_title":"Backcountry Skiing","name_overridden":false}"#
+        let tour = try APIJSON.decoder().decode(ActivitySummary.self, from: Data(data.utf8))
+        XCTAssertEqual(tour.presentationName, "Backcountry Skiing")
+        XCTAssertEqual(tour.sport, "alpine_skiing")
+        XCTAssertTrue(ActivitySearchQuery(keyword: "backcountry skiing").matches(tour))
+        XCTAssertFalse(ActivitySearchQuery(keyword: "alpine").matches(tour))
+        XCTAssertEqual(tour.displaying(tour.name).presentationName, "alpine_skiing activity")
+        let named = tour.displaying("Ridge tour")
+        XCTAssertEqual(named.presentationName, "Ridge tour")
+        XCTAssertFalse(ActivitySearchQuery(keyword: "backcountry").matches(named))
+        XCTAssertEqual(named.displaying(tour.name, custom: false).presentationName, "Backcountry Skiing")
+    }
+
     func testSavedNameFollowsRecordLabelsAndOfflineSearch() async throws {
         let original = try APIJSON.demo()
         let record = try XCTUnwrap(original.library.records.first)

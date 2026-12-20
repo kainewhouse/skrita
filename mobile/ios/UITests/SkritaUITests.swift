@@ -615,16 +615,18 @@ extension SkritaUITests {
         XCTAssertTrue(app.staticTexts["Connected"].waitForExistence(timeout: 30))
         XCTAssertTrue(app.descendants(matching: .any)["homeThisWeekCard"].firstMatch.waitForExistence(timeout: 12))
         app.tabBars.buttons["Activities"].tap()
-        let title = app.staticTexts["Ridge tour"]
+        let title = app.staticTexts["Backcountry Skiing"]
         XCTAssertTrue(title.waitForExistence(timeout: 10))
-        let subtype = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'Backcountry Skiing'")).firstMatch
-        XCTAssertTrue(subtype.exists)
+        XCTAssertFalse(app.staticTexts["alpine_skiing activity"].exists)
         XCTAssertTrue(app.staticTexts["Climbed"].exists)
         let feed = XCTAttachment(screenshot: app.screenshot())
         feed.name = "Backcountry feed"
         feed.lifetime = .keepAlways
         add(feed)
         title.tap()
+        XCTAssertTrue(app.navigationBars["Activity"].waitForExistence(timeout: 10))
+        XCTAssertTrue(title.waitForExistence(timeout: 10))
+        XCTAssertFalse(app.staticTexts["alpine_skiing activity"].exists)
         let legs = app.buttons["View all legs"]
         for _ in 0..<7 where !legs.isHittable { app.swipeUp() }
         XCTAssertTrue(legs.isHittable)
@@ -634,6 +636,8 @@ extension SkritaUITests {
         add(profile)
         legs.tap()
         XCTAssertTrue(app.descendants(matching: .any)["terrainCard"].firstMatch.exists)
+        app.tabBars.buttons["Settings"].tap()
+        XCTAssertTrue(app.descendants(matching: .any)["skritaVersion"].firstMatch.waitForExistence(timeout: 10))
     }
 
     @MainActor

@@ -82,7 +82,9 @@ async function refresh() {
   $("#jobs").replaceChildren(jobs.length ? table(["Job", "Status", "Details"], jobs.slice(0,20).map(j=>[j.kind,j.status,j.status==="failed" ? link(j.error || "Retry",async()=>{await api(`/api/jobs/${j.id}/retry`,{method:"POST"});notice("Retry queued.");await refresh();}) : `${j.attempts} attempt(s)`])) : el("p", "No imports yet.", "empty"));
   await loadActivities();
 }
-function activityRows(activities) { return activities.map(a=>[link(a.name,()=>openActivity(a.id)),a.sport,a.start ? new Date(a.start).toLocaleDateString() : "Unknown", distance(metric(a,"distance_m")),duration(metric(a,"elapsed_s")),a.analysis ? String(a.pr_count ?? "—") : "pending"]); }
+function activityTitle(a) { return !a.name_overridden && a.automatic_title ? a.automatic_title : a.name; }
+function activitySport(a) { return (a.display_sport || a.sport).replaceAll("_"," "); }
+function activityRows(activities) { return activities.map(a=>[link(activityTitle(a),()=>openActivity(a.id)),activitySport(a),a.start ? new Date(a.start).toLocaleDateString() : "Unknown", distance(metric(a,"distance_m")),duration(metric(a,"elapsed_s")),a.analysis ? String(a.pr_count ?? "—") : "pending"]); }
 function renderActivities(activities) { state.listed = activities; $("#activity-list").replaceChildren(activities.length ? table(["Activity", "Sport", "Date", "Distance", "Elapsed", "PRs (current)"], activityRows(activities)) : el("p", $("#keyword").value.trim() ? "No activities match this search." : "No activities in this view. Import FIT, GPX, or TCX files to begin.", "empty")); }
 function sportOptions(sports) { const select=$("#sport"), current=select.value, names=[...new Set([...sports.map(s=>s.sport), ...(current ? [current] : [])])]; select.replaceChildren(el("option","All sports"),...names.map(name=>{const count=sports.find(s=>s.sport===name)?.count; const option=el("option",count==null ? name : `${name} (${count})`); option.value=name; return option;})); select.firstChild.value=""; select.value=current; }
 // Servers with activity_search use keyset pages ("Load more"); older servers keep offset pages.
@@ -191,7 +193,7 @@ function renderDetail() {
   const detail=$("#activity-detail");
     const {id,activity,stream,charts,training,context,lapStats,power,features}=state.detail, track=trackOutline(charts ? charts.points : stream.samples, Boolean(charts)), exports=el("p"); exports.append(exportMenu(id,activity.name));
     const trackLabel=charts ? `Track outline · ${charts.points.length.toLocaleString()} sampled points across the activity. No map tiles requested.` : `Track outline · showing the first ${stream.samples.length.toLocaleString()} of ${stream.total.toLocaleString()} original samples. No map tiles requested.`;
-    detail.replaceChildren(el("h2",activity.name),el("p",`${activity.sport} · ${activity.start ? new Date(activity.start).toLocaleString() : "Unknown date"}`,"muted"),exports,track,el("p",trackLabel,"muted"),detailStats(activity));
+    detail.replaceChildren(el("h2",activityTitle(activity)),el("p",`${activitySport(activity)} · ${activity.start ? new Date(activity.start).toLocaleString() : "Unknown date"}`,"muted"),exports,track,el("p",trackLabel,"muted"),detailStats(activity));
     if (activity.analysis?.splits) detail.append(splitSection(activity.analysis.splits));
     if (charts) { const chart=chartSection(charts,track); if (chart) detail.append(chart); }
     if (activity.laps?.length) detail.append(lapSection(activity.laps,lapStats,features.includes("activity_lap_stats")));
