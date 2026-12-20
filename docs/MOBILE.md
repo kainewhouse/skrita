@@ -91,7 +91,7 @@ The body presents moving-time/pace (or speed), filtered elevation, separate devi
 
 The activity context adds matched-route history (up to 10 recent activities), ranked best efforts, current-definition segment efforts and top-three results from the returned effort rows. Rankings describe the current eligible library, not historical achievements at activity time. Effort collections default to 50 rows each and show truncation counts. Route/segment matching remains provisional. A full-screen MapKit view preserves chart block/null-coordinate breaks and selection. Older servers without chart capability show start/finish markers only; their thinned legacy track lacks continuity metadata.
 
-Still outside this activity-screen stretch: persisted detail cache, weather/device/place extraction, pace zones and activity metadata edit actions. Photo support is described below. The main navigation redesign remains in ROADMAP. Synthetic `demo-details.json` is generated only by `scripts/export_mobile_fixture.py`, never from a personal server.
+Detail caching, weather/device/place extraction and sport editing are still outstanding. Photo support is described below. The main navigation redesign remains in ROADMAP. Synthetic `demo-details.json` is generated only by `scripts/export_mobile_fixture.py`, never from a personal server.
 
 
 ## Activity cards and lap detail — December 9, 2026
@@ -149,3 +149,21 @@ The detail map draws one line unless positions are missing or there is a recordi
 ## Training trend chart
 
 `TrainingTrendChart` (Training tab and Home → Fitness) has a date axis. Touch and hold, then slide, to read a day: a vertical line follows the finger and a tip shows the date, fitness, fatigue, form and load. Use solid colors in chart annotations; SwiftUI materials draw black there.
+
+## Activity names, memories and maps
+
+With a connected server advertising `display_names`, open an activity → **••• → Rename activity**. Clear the field to type a new label or use **Restore original name** after saving an override. Concurrent edits require a reload. The app updates labels in the feed, cached summaries and records without advancing the snapshot's refresh date. An offline connection cannot save an edit. Track downloads retain the source name.
+
+**On this day** appears below the newest card in the unfiltered Activities feed. It selects one exact month/day anniversary in the phone's timezone from the saved summaries (up to 5,000), favoring photos, then the most recent eligible year. February 29 matches only February 29. It remembers the display and dismissal dates per library on the phone, skips the next six calendar days and sends no notification. The fictional demo has no reminders.
+
+The feed map remains passive. On detail, toggle standard/satellite imagery and fit the full route after panning. The map uses an outlined line with start/finish symbols and a combined flag within 25 m. A separate photo strip keeps the map draggable.
+
+## Sport display and chart scales
+
+Foot activities show moving pace, with grade adjustment where present. Cycling, skiing and other non-foot activities show speed in the selected display units, including split and device lap moving speed converted from the calculated moving pace. Downhill skiing and snowboarding emphasize descent. Lift and traverse time can be present. Cycling defaults to power when present and cross-country skiing to cadence when present, alongside elevation, speed and heart rate. **Visible charts** lists available distance-based series. A summary value alone is insufficient to plot a series. There is no lift detector or new performance calculation. Elevation spans the displayed samples with an 8% margin on each side, at least one metre before conversion.
+
+## Finding and creating segments
+
+From **Home → Explore routes and segments**, filter by sport, open a suggested stretch or a repeated route, and inspect the map, monthly distribution and matching outings. The local scan includes all active recordings. Individual activities outside the phone's saved summaries cannot open from this list. **Update suggestions** appears when the library has changed. A previous successful report remains available during a scan.
+
+Choose **Review and create segment** on a suggestion, or **••• → Create segment** on an activity. The highlighted line, sliders and step buttons select original sample indices from up to 2,000 displayed points. A suggestion pins both exact endpoints. Save requires a name and at least 50 continuous GPS metres. Creation rechecks the source stream and sport, then queues the usual background comparison. Matching remains provisional pending independently labelled validation.

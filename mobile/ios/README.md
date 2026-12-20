@@ -6,7 +6,8 @@ The native iPhone app, written in SwiftUI. Shared activity processing remains in
 
 - Typed API models, capability/version handshake, stable server library identity.
 - Activities with keyword/sport/date search and progressive server pages (capability `activity_search`), their available metrics/quality flags, personal records, segment list and connected effort history, processing/sync status, and a Training chart backed by the server's versioned daily series.
-- Activity photo picker, metadata-free previews, map/photo carousel and cover ordering (capability `activity_photos`); photo bytes stay in memory. Adding and deleting a photo has been confirmed on a physical iPhone.
+- Activity photo picker, metadata-free previews, map and photo strip and cover ordering (capability `activity_photos`); photo bytes stay in memory. Adding and deleting a photo has been confirmed on a physical iPhone.
+- Activity actions include display-only renaming, restoring the original name, and selecting a personal segment on a track. Home → Explore routes and segments shows recurring outings and reviewable suggestions. See [the mobile guide](../../docs/MOBILE.md).
 - Fictional bundled demo generated from the real backend API.
 - Atomic, versioned offline snapshot of the activity list/metrics, records, segments and status. Refresh failures retain the last complete snapshot and display its timestamp. Segment effort history currently needs a connection.
 - Keychain storage for the personal-server access token; no Garmin credentials enter this app.

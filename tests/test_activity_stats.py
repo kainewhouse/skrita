@@ -265,3 +265,23 @@ def test_chart_axis_fallback_keeps_untimed_geometry_and_ends():
     assert len(chart["points"]) == 10
     assert chart["points"][-1]["sample_index"] == 300
     assert all(p["distance_m"] is None and p["pace_s_per_km"] is None for p in chart["points"])
+
+
+def test_chart_speed_uses_device_or_valid_active_interval():
+    activity = recorded([0, 5, 10, 15, 20], sport="alpine_skiing")
+    activity.samples[0].speed_mps = 0
+    activity.samples[1].speed_mps = 7
+    activity.timer_intervals = [
+        TimerInterval(start=activity.start, end=activity.start + timedelta(seconds=2.5)),
+        TimerInterval(start=activity.start + timedelta(seconds=3.5), end=activity.end),
+    ]
+    points = chart_stream(activity)["points"]
+    assert [point["speed_mps"] for point in points] == [0, 7, None, None, None]
+    activity.timer_intervals = []
+    points = chart_stream(activity)["points"]
+    assert [point["speed_mps"] for point in points] == [0, 7, 5, 5, None]
+    activity.samples[3].time += timedelta(seconds=60)
+    activity.samples[4].time += timedelta(seconds=60)
+    activity.end = activity.samples[4].time
+    points = chart_stream(activity)["points"]
+    assert points[2]["speed_mps"] is None

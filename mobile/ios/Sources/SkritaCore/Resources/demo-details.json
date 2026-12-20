@@ -16,7 +16,8 @@
           "longitude": -105.0,
           "pace_s_per_km": 176.46521819483405,
           "power_w": 180.0,
-          "sample_index": 0
+          "sample_index": 0,
+          "speed_mps": 5.668545858118243
         },
         {
           "altitude_m": 1600.5000000000002,
@@ -30,7 +31,8 @@
           "longitude": -104.99970650494866,
           "pace_s_per_km": 176.6027610582275,
           "power_w": 185.0,
-          "sample_index": 5
+          "sample_index": 5,
+          "speed_mps": 5.663865409218317
         },
         {
           "altitude_m": 1601.0,
@@ -44,7 +46,8 @@
           "longitude": -104.99941300989732,
           "pace_s_per_km": 176.98608484131898,
           "power_w": 190.0,
-          "sample_index": 10
+          "sample_index": 10,
+          "speed_mps": 5.651558721253365
         },
         {
           "altitude_m": 1601.5,
@@ -58,7 +61,8 @@
           "longitude": -104.99911951484599,
           "pace_s_per_km": 177.59656962831576,
           "power_w": 195.0,
-          "sample_index": 15
+          "sample_index": 15,
+          "speed_mps": 5.632068490437774
         },
         {
           "altitude_m": 1601.9,
@@ -72,7 +76,8 @@
           "longitude": -104.99888471880492,
           "pace_s_per_km": 178.23683381560016,
           "power_w": 199.0,
-          "sample_index": 19
+          "sample_index": 19,
+          "speed_mps": 5.611770738549114
         },
         {
           "altitude_m": 1602.4,
@@ -86,7 +91,8 @@
           "longitude": -104.99859122375359,
           "pace_s_per_km": 179.20676671431823,
           "power_w": 204.0,
-          "sample_index": 24
+          "sample_index": 24,
+          "speed_mps": 5.5812976139566945
         },
         {
           "altitude_m": 1602.9,
@@ -100,7 +106,8 @@
           "longitude": -104.99829772870225,
           "pace_s_per_km": 180.33629163166154,
           "power_w": 209.0,
-          "sample_index": 29
+          "sample_index": 29,
+          "speed_mps": 5.546222920614271
         },
         {
           "altitude_m": 1603.4,
@@ -114,7 +121,8 @@
           "longitude": -104.99800423365092,
           "pace_s_per_km": 181.5877278611423,
           "power_w": 184.0,
-          "sample_index": 34
+          "sample_index": 34,
+          "speed_mps": 5.5078712457442895
         },
         {
           "altitude_m": 1603.9,
@@ -128,7 +136,8 @@
           "longitude": -104.99771073859958,
           "pace_s_per_km": 182.91662492306241,
           "power_w": 189.0,
-          "sample_index": 39
+          "sample_index": 39,
+          "speed_mps": 5.467719222543294
         },
         {
           "altitude_m": 1604.4,
@@ -142,7 +151,8 @@
           "longitude": -104.99741724354824,
           "pace_s_per_km": 184.2725805432022,
           "power_w": 194.0,
-          "sample_index": 44
+          "sample_index": 44,
+          "speed_mps": 5.427345539170578
         },
         {
           "altitude_m": 1604.9,
@@ -156,7 +166,8 @@
           "longitude": -104.9971237484969,
           "pace_s_per_km": 185.6006655921982,
           "power_w": 199.0,
-          "sample_index": 49
+          "sample_index": 49,
+          "speed_mps": 5.388372564901738
         },
         {
           "altitude_m": 1605.5,
@@ -170,7 +181,8 @@
           "longitude": -104.9967715544353,
           "pace_s_per_km": 187.07684842377367,
           "power_w": 205.0,
-          "sample_index": 55
+          "sample_index": 55,
+          "speed_mps": 5.345701822534243
         },
         {
           "altitude_m": 1606.0,
@@ -184,7 +196,8 @@
           "longitude": -104.99647805938397,
           "pace_s_per_km": 188.14263648919552,
           "power_w": 180.0,
-          "sample_index": 60
+          "sample_index": 60,
+          "speed_mps": 5.315309500976093
         },
         {
           "altitude_m": 1606.5,
@@ -198,7 +211,8 @@
           "longitude": -104.99618456433264,
           "pace_s_per_km": 189.00336370431404,
           "power_w": 185.0,
-          "sample_index": 65
+          "sample_index": 65,
+          "speed_mps": 5.29101448326008
         },
         {
           "altitude_m": 1607.0,
@@ -212,7 +226,8 @@
           "longitude": -104.9958910692813,
           "pace_s_per_km": 189.61532710489396,
           "power_w": 190.0,
-          "sample_index": 70
+          "sample_index": 70,
+          "speed_mps": 5.273875021796356
         },
         {
           "altitude_m": 1607.5,
@@ -226,7 +241,8 @@
           "longitude": -104.99559757422996,
           "pace_s_per_km": 189.9464677140083,
           "power_w": 195.0,
-          "sample_index": 75
+          "sample_index": 75,
+          "speed_mps": 5.2646466200170385
         },
         {
           "altitude_m": 1608.1,
@@ -240,7 +256,8 @@
           "longitude": -104.99524538016836,
           "pace_s_per_km": 189.94935272401662,
           "power_w": 201.0,
-          "sample_index": 81
+          "sample_index": 81,
+          "speed_mps": 5.264566360174085
         },
         {
           "altitude_m": 1608.6,
@@ -254,7 +271,8 @@
           "longitude": -104.99495188511702,
           "pace_s_per_km": 189.62286872219016,
           "power_w": 206.0,
-          "sample_index": 86
+          "sample_index": 86,
+          "speed_mps": 5.273664490000771
         },
         {
           "altitude_m": 1609.1,
@@ -268,7 +286,8 @@
           "longitude": -104.99465839006568,
           "pace_s_per_km": 189.01516167738413,
           "power_w": 181.0,
-          "sample_index": 91
+          "sample_index": 91,
+          "speed_mps": 5.290683006234041
         },
         {
           "altitude_m": 1609.6,
@@ -282,7 +301,8 @@
           "longitude": -104.99436489501434,
           "pace_s_per_km": 188.1580805570093,
           "power_w": 186.0,
-          "sample_index": 96
+          "sample_index": 96,
+          "speed_mps": 5.314871619621257
         },
         {
           "altitude_m": 1610.1,
@@ -296,7 +316,8 @@
           "longitude": -104.99407139996302,
           "pace_s_per_km": 187.09516857149487,
           "power_w": 191.0,
-          "sample_index": 101
+          "sample_index": 101,
+          "speed_mps": 5.345176480404137
         },
         {
           "altitude_m": 1610.7,
@@ -310,7 +331,8 @@
           "longitude": -104.99371920590141,
           "pace_s_per_km": 185.62127899030168,
           "power_w": 197.0,
-          "sample_index": 107
+          "sample_index": 107,
+          "speed_mps": 5.387771978394494
         },
         {
           "altitude_m": 1611.2,
@@ -324,7 +346,8 @@
           "longitude": -104.99342571085008,
           "pace_s_per_km": 184.29409870211356,
           "power_w": 202.0,
-          "sample_index": 112
+          "sample_index": 112,
+          "speed_mps": 5.426709545600263
         },
         {
           "altitude_m": 1611.7,
@@ -338,7 +361,8 @@
           "longitude": -104.99313221579874,
           "pace_s_per_km": 182.93814697684738,
           "power_w": 207.0,
-          "sample_index": 117
+          "sample_index": 117,
+          "speed_mps": 5.467073665576947
         },
         {
           "altitude_m": 1612.2,
@@ -352,7 +376,8 @@
           "longitude": -104.9928387207474,
           "pace_s_per_km": 181.60840976626824,
           "power_w": 182.0,
-          "sample_index": 122
+          "sample_index": 122,
+          "speed_mps": 5.5072417872371435
         },
         {
           "altitude_m": 1612.7,
@@ -366,7 +391,8 @@
           "longitude": -104.99254522569606,
           "pace_s_per_km": 180.35537437948537,
           "power_w": 187.0,
-          "sample_index": 127
+          "sample_index": 127,
+          "speed_mps": 5.545634048686396
         },
         {
           "altitude_m": 1613.2,
@@ -380,7 +406,8 @@
           "longitude": -104.99225173064472,
           "pace_s_per_km": 179.22359393550397,
           "power_w": 192.0,
-          "sample_index": 132
+          "sample_index": 132,
+          "speed_mps": 5.580771775160734
         },
         {
           "altitude_m": 1613.7,
@@ -394,7 +421,8 @@
           "longitude": -104.99195823559339,
           "pace_s_per_km": 178.2508607604382,
           "power_w": 197.0,
-          "sample_index": 137
+          "sample_index": 137,
+          "speed_mps": 5.611327613633988
         },
         {
           "altitude_m": 1614.2,
@@ -408,7 +436,8 @@
           "longitude": -104.99166474054206,
           "pace_s_per_km": 177.4678463289395,
           "power_w": 202.0,
-          "sample_index": 142
+          "sample_index": 142,
+          "speed_mps": 5.6361668796320705
         },
         {
           "altitude_m": 1614.6,
@@ -422,7 +451,8 @@
           "longitude": -104.991429944501,
           "pace_s_per_km": 176.9940654762981,
           "power_w": 206.0,
-          "sample_index": 146
+          "sample_index": 146,
+          "speed_mps": 5.651303067125581
         },
         {
           "altitude_m": 1615.1,
@@ -436,7 +466,8 @@
           "longitude": -104.99113644944966,
           "pace_s_per_km": 176.60702092044195,
           "power_w": 181.0,
-          "sample_index": 151
+          "sample_index": 151,
+          "speed_mps": 5.663728352371311
         },
         {
           "altitude_m": 1615.6,
@@ -450,7 +481,8 @@
           "longitude": -104.99084295439832,
           "pace_s_per_km": 176.45783161465653,
           "power_w": 186.0,
-          "sample_index": 156
+          "sample_index": 156,
+          "speed_mps": 5.668532312666999
         },
         {
           "altitude_m": 1616.1,
@@ -464,7 +496,8 @@
           "longitude": -104.99054945934698,
           "pace_s_per_km": 176.5506374595695,
           "power_w": 191.0,
-          "sample_index": 161
+          "sample_index": 161,
+          "speed_mps": 5.665542990234496
         },
         {
           "altitude_m": 1616.6,
@@ -478,7 +511,8 @@
           "longitude": -104.99025596429564,
           "pace_s_per_km": 176.88285776645805,
           "power_w": 196.0,
-          "sample_index": 166
+          "sample_index": 166,
+          "speed_mps": 5.65486765179728
         },
         {
           "altitude_m": 1617.1,
@@ -492,7 +526,8 @@
           "longitude": -104.9899624692443,
           "pace_s_per_km": 177.44515260755227,
           "power_w": 201.0,
-          "sample_index": 171
+          "sample_index": 171,
+          "speed_mps": 5.636890184750271
         },
         {
           "altitude_m": 1617.6,
@@ -506,7 +541,8 @@
           "longitude": -104.98966897419297,
           "pace_s_per_km": 178.22129739445754,
           "power_w": 206.0,
-          "sample_index": 176
+          "sample_index": 176,
+          "speed_mps": 5.612261642874686
         },
         {
           "altitude_m": 1618.1,
@@ -520,7 +556,8 @@
           "longitude": -104.98937547914164,
           "pace_s_per_km": 179.18801895280103,
           "power_w": 181.0,
-          "sample_index": 181
+          "sample_index": 181,
+          "speed_mps": 5.581883616079018
         },
         {
           "altitude_m": 1618.5,
@@ -534,7 +571,8 @@
           "longitude": -104.98914068310057,
           "pace_s_per_km": 180.07839626003607,
           "power_w": 185.0,
-          "sample_index": 185
+          "sample_index": 185,
+          "speed_mps": 5.554192672313732
         },
         {
           "altitude_m": 1619.0,
@@ -548,7 +586,8 @@
           "longitude": -104.98884718804923,
           "pace_s_per_km": 181.3066487606732,
           "power_w": 190.0,
-          "sample_index": 190
+          "sample_index": 190,
+          "speed_mps": 5.516439353420829
         },
         {
           "altitude_m": 1619.5,
@@ -562,7 +601,8 @@
           "longitude": -104.9885536929979,
           "pace_s_per_km": 182.62250829504003,
           "power_w": 195.0,
-          "sample_index": 195
+          "sample_index": 195,
+          "speed_mps": 5.476555721536687
         },
         {
           "altitude_m": 1620.0,
@@ -576,7 +616,8 @@
           "longitude": -104.98826019794656,
           "pace_s_per_km": 183.97676583934376,
           "power_w": 200.0,
-          "sample_index": 200
+          "sample_index": 200,
+          "speed_mps": 5.436102961706968
         },
         {
           "altitude_m": 1620.6,
@@ -590,7 +631,8 @@
           "longitude": -104.98790800388495,
           "pace_s_per_km": 185.57615521444777,
           "power_w": 206.0,
-          "sample_index": 206
+          "sample_index": 206,
+          "speed_mps": 5.3890869882517025
         },
         {
           "altitude_m": 1621.1,
@@ -604,7 +646,8 @@
           "longitude": -104.98761450883362,
           "pace_s_per_km": 186.82052788177728,
           "power_w": 181.0,
-          "sample_index": 211
+          "sample_index": 211,
+          "speed_mps": 5.353062985628287
         },
         {
           "altitude_m": 1621.6,
@@ -618,7 +661,8 @@
           "longitude": -104.98732101378228,
           "pace_s_per_km": 187.92371507903962,
           "power_w": 186.0,
-          "sample_index": 216
+          "sample_index": 216,
+          "speed_mps": 5.321524476490506
         },
         {
           "altitude_m": 1622.1,
@@ -632,7 +676,8 @@
           "longitude": -104.98702751873095,
           "pace_s_per_km": 188.8325325752001,
           "power_w": 191.0,
-          "sample_index": 221
+          "sample_index": 221,
+          "speed_mps": 5.295819044243181
         },
         {
           "altitude_m": 1622.6,
@@ -646,7 +691,8 @@
           "longitude": -104.98673402367962,
           "pace_s_per_km": 189.50120832816108,
           "power_w": 196.0,
-          "sample_index": 226
+          "sample_index": 226,
+          "speed_mps": 5.2770630488977766
         },
         {
           "altitude_m": 1623.1,
@@ -660,7 +706,8 @@
           "longitude": -104.98644052862828,
           "pace_s_per_km": 189.89491377230993,
           "power_w": 201.0,
-          "sample_index": 231
+          "sample_index": 231,
+          "speed_mps": 5.266081490525354
         },
         {
           "altitude_m": 1623.7,
@@ -674,7 +721,8 @@
           "longitude": -104.98608833456667,
           "pace_s_per_km": 189.97596796280948,
           "power_w": 207.0,
-          "sample_index": 237
+          "sample_index": 237,
+          "speed_mps": 5.263826232956749
         },
         {
           "altitude_m": 1624.2,
@@ -688,7 +736,8 @@
           "longitude": -104.98579483951534,
           "pace_s_per_km": 189.71309467069582,
           "power_w": 182.0,
-          "sample_index": 242
+          "sample_index": 242,
+          "speed_mps": 5.271147219366238
         },
         {
           "altitude_m": 1624.7,
@@ -702,7 +751,8 @@
           "longitude": -104.985501344464,
           "pace_s_per_km": 189.16400849321656,
           "power_w": 187.0,
-          "sample_index": 247
+          "sample_index": 247,
+          "speed_mps": 5.286504712652309
         },
         {
           "altitude_m": 1625.2,
@@ -716,7 +766,8 @@
           "longitude": -104.98520784941266,
           "pace_s_per_km": 188.35763827146343,
           "power_w": 192.0,
-          "sample_index": 252
+          "sample_index": 252,
+          "speed_mps": 5.309220229157082
         },
         {
           "altitude_m": 1625.8,
@@ -730,7 +781,8 @@
           "longitude": -104.98485565535107,
           "pace_s_per_km": 187.10918529616424,
           "power_w": 198.0,
-          "sample_index": 258
+          "sample_index": 258,
+          "speed_mps": 5.344774833355413
         },
         {
           "altitude_m": 1626.3,
@@ -744,7 +796,8 @@
           "longitude": -104.98456216029973,
           "pace_s_per_km": 185.89457427808406,
           "power_w": 203.0,
-          "sample_index": 263
+          "sample_index": 263,
+          "speed_mps": 5.379823072929419
         },
         {
           "altitude_m": 1626.8,
@@ -758,7 +811,8 @@
           "longitude": -104.9842686652484,
           "pace_s_per_km": 184.58144696083832,
           "power_w": 208.0,
-          "sample_index": 268
+          "sample_index": 268,
+          "speed_mps": 5.418232012629039
         },
         {
           "altitude_m": 1627.3,
@@ -772,7 +826,8 @@
           "longitude": -104.98397517019706,
           "pace_s_per_km": 183.22730338934323,
           "power_w": 183.0,
-          "sample_index": 273
+          "sample_index": 273,
+          "speed_mps": 5.458416242302698
         },
         {
           "altitude_m": 1627.8,
@@ -786,7 +841,8 @@
           "longitude": -104.98368167514572,
           "pace_s_per_km": 181.88783706834784,
           "power_w": 188.0,
-          "sample_index": 278
+          "sample_index": 278,
+          "speed_mps": 5.498752538268685
         },
         {
           "altitude_m": 1628.3,
@@ -800,7 +856,8 @@
           "longitude": -104.98338818009438,
           "pace_s_per_km": 180.61464460505047,
           "power_w": 193.0,
-          "sample_index": 283
+          "sample_index": 283,
+          "speed_mps": 5.537646735352013
         },
         {
           "altitude_m": 1628.8,
@@ -814,7 +871,8 @@
           "longitude": -104.98309468504304,
           "pace_s_per_km": 179.4536442578918,
           "power_w": 198.0,
-          "sample_index": 288
+          "sample_index": 288,
+          "speed_mps": 5.573593895175222
         },
         {
           "altitude_m": 1629.3,
@@ -828,7 +886,8 @@
           "longitude": -104.9828011899917,
           "pace_s_per_km": 178.44412873099043,
           "power_w": 203.0,
-          "sample_index": 293
+          "sample_index": 293,
+          "speed_mps": 5.60523030228045
         },
         {
           "altitude_m": 1629.8,
@@ -842,7 +901,8 @@
           "longitude": -104.98250769494038,
           "pace_s_per_km": 177.61831744657874,
           "power_w": 208.0,
-          "sample_index": 298
+          "sample_index": 298,
+          "speed_mps": 5.631376714110264
         },
         {
           "altitude_m": 1630.3,
@@ -856,7 +916,8 @@
           "longitude": -104.98221419988904,
           "pace_s_per_km": 177.0012525168379,
           "power_w": 183.0,
-          "sample_index": 303
+          "sample_index": 303,
+          "speed_mps": 5.651072905091906
         },
         {
           "altitude_m": 1630.7,
@@ -870,7 +931,8 @@
           "longitude": -104.98197940384797,
           "pace_s_per_km": 176.67019604256444,
           "power_w": 187.0,
-          "sample_index": 307
+          "sample_index": 307,
+          "speed_mps": 5.661696489746705
         },
         {
           "altitude_m": 1631.2,
@@ -884,7 +946,8 @@
           "longitude": -104.98168590879663,
           "pace_s_per_km": 176.46946495180745,
           "power_w": 192.0,
-          "sample_index": 312
+          "sample_index": 312,
+          "speed_mps": 5.668157357564081
         },
         {
           "altitude_m": 1631.7,
@@ -898,7 +961,8 @@
           "longitude": -104.9813924137453,
           "pace_s_per_km": 176.51040431086724,
           "power_w": 197.0,
-          "sample_index": 317
+          "sample_index": 317,
+          "speed_mps": 5.666838450490592
         },
         {
           "altitude_m": 1632.2,
@@ -912,7 +976,8 @@
           "longitude": -104.98109891869396,
           "pace_s_per_km": 176.7918852927099,
           "power_w": 202.0,
-          "sample_index": 322
+          "sample_index": 322,
+          "speed_mps": 5.657786806628497
         },
         {
           "altitude_m": 1632.7,
@@ -926,7 +991,8 @@
           "longitude": -104.98080542364262,
           "pace_s_per_km": 177.30603632634794,
           "power_w": 207.0,
-          "sample_index": 327
+          "sample_index": 327,
+          "speed_mps": 5.64132722464754
         },
         {
           "altitude_m": 1633.2,
@@ -940,7 +1006,8 @@
           "longitude": -104.98051192859128,
           "pace_s_per_km": 178.0381332430783,
           "power_w": 182.0,
-          "sample_index": 332
+          "sample_index": 332,
+          "speed_mps": 5.618054306472274
         },
         {
           "altitude_m": 1633.7,
@@ -954,7 +1021,8 @@
           "longitude": -104.98021843353996,
           "pace_s_per_km": 178.96643750477944,
           "power_w": 187.0,
-          "sample_index": 337
+          "sample_index": 337,
+          "speed_mps": 5.588817418918182
         },
         {
           "altitude_m": 1634.2,
@@ -968,7 +1036,8 @@
           "longitude": -104.97992493848862,
           "pace_s_per_km": 180.06205842315424,
           "power_w": 192.0,
-          "sample_index": 342
+          "sample_index": 342,
+          "speed_mps": 5.554698124336294
         },
         {
           "altitude_m": 1634.7,
@@ -982,7 +1051,8 @@
           "longitude": -104.97963144343728,
           "pace_s_per_km": 181.28894919412596,
           "power_w": 197.0,
-          "sample_index": 347
+          "sample_index": 347,
+          "speed_mps": 5.516979549959012
         },
         {
           "altitude_m": 1635.2,
@@ -996,7 +1066,8 @@
           "longitude": -104.97933794838595,
           "pace_s_per_km": 182.6041755657994,
           "power_w": 202.0,
-          "sample_index": 352
+          "sample_index": 352,
+          "speed_mps": 5.477107209385044
         },
         {
           "altitude_m": 1635.7,
@@ -1010,7 +1081,8 @@
           "longitude": -104.97904445333461,
           "pace_s_per_km": 183.95861251684246,
           "power_w": 207.0,
-          "sample_index": 357
+          "sample_index": 357,
+          "speed_mps": 5.436641032675472
         },
         {
           "altitude_m": 1636.2,
@@ -1024,7 +1096,8 @@
           "longitude": -104.97875095828327,
           "pace_s_per_km": 185.29821768270713,
           "power_w": 182.0,
-          "sample_index": 362
+          "sample_index": 362,
+          "speed_mps": 5.397198863314377
         },
         {
           "altitude_m": 1636.7,
@@ -1038,7 +1111,8 @@
           "longitude": -104.97845746323193,
           "pace_s_per_km": 186.56598957369278,
           "power_w": 187.0,
-          "sample_index": 367
+          "sample_index": 367,
+          "speed_mps": 5.360392441296591
         },
         {
           "altitude_m": 1637.2,
@@ -1052,7 +1126,8 @@
           "longitude": -104.9781639681806,
           "pace_s_per_km": 187.70463481686662,
           "power_w": 192.0,
-          "sample_index": 372
+          "sample_index": 372,
+          "speed_mps": 5.327757919490851
         },
         {
           "altitude_m": 1637.7,
@@ -1066,7 +1141,8 @@
           "longitude": -104.97787047312927,
           "pace_s_per_km": 188.65984377653388,
           "power_w": 197.0,
-          "sample_index": 377
+          "sample_index": 377,
+          "speed_mps": 5.300684129965495
         },
         {
           "altitude_m": 1638.2,
@@ -1080,7 +1156,8 @@
           "longitude": -104.97757697807793,
           "pace_s_per_km": 189.38392409630447,
           "power_w": 202.0,
-          "sample_index": 382
+          "sample_index": 382,
+          "speed_mps": 5.280342937158318
         },
         {
           "altitude_m": 1638.8,
@@ -1094,7 +1171,8 @@
           "longitude": -104.97722478401633,
           "pace_s_per_km": 189.89587796768822,
           "power_w": 208.0,
-          "sample_index": 388
+          "sample_index": 388,
+          "speed_mps": 5.26605440281744
         },
         {
           "altitude_m": 1639.3,
@@ -1108,7 +1186,8 @@
           "longitude": -104.97693128896499,
           "pace_s_per_km": 189.99846640925557,
           "power_w": 183.0,
-          "sample_index": 393
+          "sample_index": 393,
+          "speed_mps": 5.263200409762888
         },
         {
           "altitude_m": 1639.8,
@@ -1122,7 +1201,8 @@
           "longitude": -104.97663779391365,
           "pace_s_per_km": 189.7997376242493,
           "power_w": 188.0,
-          "sample_index": 398
+          "sample_index": 398,
+          "speed_mps": 5.268731806619396
         },
         {
           "altitude_m": 1640.3,
@@ -1136,7 +1216,8 @@
           "longitude": -104.97634429886232,
           "pace_s_per_km": 189.31036265060965,
           "power_w": 193.0,
-          "sample_index": 403
+          "sample_index": 403,
+          "speed_mps": 5.282402437668612
         },
         {
           "altitude_m": 1640.8,
@@ -1150,7 +1231,8 @@
           "longitude": -104.97605080381098,
           "pace_s_per_km": 188.55624443335276,
           "power_w": 198.0,
-          "sample_index": 408
+          "sample_index": 408,
+          "speed_mps": 5.303607308490794
         },
         {
           "altitude_m": 1641.4,
@@ -1164,7 +1246,8 @@
           "longitude": -104.97569860974937,
           "pace_s_per_km": 187.35731864889587,
           "power_w": 204.0,
-          "sample_index": 414
+          "sample_index": 414,
+          "speed_mps": 5.337670389340111
         },
         {
           "altitude_m": 1641.9,
@@ -1178,7 +1261,8 @@
           "longitude": -104.97540511469805,
           "pace_s_per_km": 186.1711788475882,
           "power_w": 209.0,
-          "sample_index": 419
+          "sample_index": 419,
+          "speed_mps": 5.371801148313316
         },
         {
           "altitude_m": 1642.4,
@@ -1192,7 +1276,8 @@
           "longitude": -104.97511161964671,
           "pace_s_per_km": 184.8741096201672,
           "power_w": 184.0,
-          "sample_index": 424
+          "sample_index": 424,
+          "speed_mps": 5.40962427239374
         },
         {
           "altitude_m": 1642.9,
@@ -1206,7 +1291,8 @@
           "longitude": -104.97481812459537,
           "pace_s_per_km": 183.52364189204144,
           "power_w": 189.0,
-          "sample_index": 429
+          "sample_index": 429,
+          "speed_mps": 5.449571614439934
         },
         {
           "altitude_m": 1643.4,
@@ -1220,7 +1306,8 @@
           "longitude": -104.97452462954404,
           "pace_s_per_km": 182.17608624945706,
           "power_w": 194.0,
-          "sample_index": 434
+          "sample_index": 434,
+          "speed_mps": 5.4900221227319825
         },
         {
           "altitude_m": 1643.9,
@@ -1234,7 +1321,8 @@
           "longitude": -104.9742311344927,
           "pace_s_per_km": 180.88408861392688,
           "power_w": 199.0,
-          "sample_index": 439
+          "sample_index": 439,
+          "speed_mps": 5.5293698680948165
         },
         {
           "altitude_m": 1644.4,
@@ -1248,7 +1336,8 @@
           "longitude": -104.97393763944136,
           "pace_s_per_km": 179.694898965321,
           "power_w": 204.0,
-          "sample_index": 444
+          "sample_index": 444,
+          "speed_mps": 5.566085820575991
         },
         {
           "altitude_m": 1644.9,
@@ -1262,7 +1351,8 @@
           "longitude": -104.97364414439002,
           "pace_s_per_km": 178.64929720238064,
           "power_w": 209.0,
-          "sample_index": 449
+          "sample_index": 449,
+          "speed_mps": 5.598771689021993
         },
         {
           "altitude_m": 1645.4,
@@ -1276,7 +1366,8 @@
           "longitude": -104.97335064933868,
           "pace_s_per_km": 177.78105069495237,
           "power_w": 184.0,
-          "sample_index": 454
+          "sample_index": 454,
+          "speed_mps": 5.626205074257775
         },
         {
           "altitude_m": 1645.9,
@@ -1290,7 +1381,8 @@
           "longitude": -104.97305715428736,
           "pace_s_per_km": 177.11674940608236,
           "power_w": 189.0,
-          "sample_index": 459
+          "sample_index": 459,
+          "speed_mps": 5.647375864299466
         },
         {
           "altitude_m": 1646.4,
@@ -1304,7 +1396,8 @@
           "longitude": -104.97276365923602,
           "pace_s_per_km": 176.67586664205186,
           "power_w": 194.0,
-          "sample_index": 464
+          "sample_index": 464,
+          "speed_mps": 5.661514224405679
         },
         {
           "altitude_m": 1646.8,
@@ -1318,7 +1411,8 @@
           "longitude": -104.97252886319495,
           "pace_s_per_km": 176.49265990962067,
           "power_w": 198.0,
-          "sample_index": 468
+          "sample_index": 468,
+          "speed_mps": 5.66741009899056
         },
         {
           "altitude_m": 1647.3,
@@ -1332,7 +1426,8 @@
           "longitude": -104.97223536814361,
           "pace_s_per_km": 176.48088273062706,
           "power_w": 203.0,
-          "sample_index": 473
+          "sample_index": 473,
+          "speed_mps": 5.667789535383375
         },
         {
           "altitude_m": 1647.8,
@@ -1346,7 +1441,8 @@
           "longitude": -104.97194187309228,
           "pace_s_per_km": 176.71045913202357,
           "power_w": 208.0,
-          "sample_index": 478
+          "sample_index": 478,
+          "speed_mps": 5.660402389244772
         },
         {
           "altitude_m": 1648.3,
@@ -1360,7 +1456,8 @@
           "longitude": -104.97164837804094,
           "pace_s_per_km": 177.17497920416918,
           "power_w": 183.0,
-          "sample_index": 483
+          "sample_index": 483,
+          "speed_mps": 5.645513842226026
         },
         {
           "altitude_m": 1648.8,
@@ -1374,7 +1471,8 @@
           "longitude": -104.9713548829896,
           "pace_s_per_km": 177.8612109036309,
           "power_w": 188.0,
-          "sample_index": 488
+          "sample_index": 488,
+          "speed_mps": 5.623661182643582
         },
         {
           "altitude_m": 1649.3,
@@ -1388,7 +1486,8 @@
           "longitude": -104.97106138793826,
           "pace_s_per_km": 178.74894456381224,
           "power_w": 193.0,
-          "sample_index": 493
+          "sample_index": 493,
+          "speed_mps": 5.595640322411775
         },
         {
           "altitude_m": 1649.8,
@@ -1402,7 +1501,8 @@
           "longitude": -104.97076789288694,
           "pace_s_per_km": 179.81084203443632,
           "power_w": 198.0,
-          "sample_index": 498
+          "sample_index": 498,
+          "speed_mps": 5.562484897289794
         },
         {
           "altitude_m": 1650.3,
@@ -1416,7 +1516,8 @@
           "longitude": -104.9704743978356,
           "pace_s_per_km": 181.01239319226784,
           "power_w": 203.0,
-          "sample_index": 503
+          "sample_index": 503,
+          "speed_mps": 5.52543742168281
         },
         {
           "altitude_m": 1650.8,
@@ -1430,7 +1531,8 @@
           "longitude": -104.97018090278426,
           "pace_s_per_km": 182.31211314179143,
           "power_w": 208.0,
-          "sample_index": 508
+          "sample_index": 508,
+          "speed_mps": 5.485911984996804
         },
         {
           "altitude_m": 1651.3,
@@ -1444,7 +1546,8 @@
           "longitude": -104.96988740773293,
           "pace_s_per_km": 183.66213328227798,
           "power_w": 183.0,
-          "sample_index": 513
+          "sample_index": 513,
+          "speed_mps": 5.445448181835851
         },
         {
           "altitude_m": 1651.8,
@@ -1458,7 +1561,8 @@
           "longitude": -104.96959391268159,
           "pace_s_per_km": 185.0093390792978,
           "power_w": 188.0,
-          "sample_index": 518
+          "sample_index": 518,
+          "speed_mps": 5.405656397818895
         },
         {
           "altitude_m": 1652.3,
@@ -1472,7 +1576,8 @@
           "longitude": -104.96930041763025,
           "pace_s_per_km": 186.29717458543914,
           "power_w": 193.0,
-          "sample_index": 523
+          "sample_index": 523,
+          "speed_mps": 5.368155282820666
         },
         {
           "altitude_m": 1652.8,
@@ -1486,7 +1591,8 @@
           "longitude": -104.96900692257891,
           "pace_s_per_km": 187.46815986336702,
           "power_w": 198.0,
-          "sample_index": 528
+          "sample_index": 528,
+          "speed_mps": 5.334503222495184
         },
         {
           "altitude_m": 1653.3,
@@ -1500,7 +1606,8 @@
           "longitude": -104.96871342752758,
           "pace_s_per_km": 188.46705051616263,
           "power_w": 203.0,
-          "sample_index": 533
+          "sample_index": 533,
+          "speed_mps": 5.306126766371171
         },
         {
           "altitude_m": 1653.8,
@@ -1514,7 +1621,8 @@
           "longitude": -104.96841993247625,
           "pace_s_per_km": 189.24442185387537,
           "power_w": 208.0,
-          "sample_index": 538
+          "sample_index": 538,
+          "speed_mps": 5.284250123054198
         },
         {
           "altitude_m": 1654.4,
@@ -1528,7 +1636,8 @@
           "longitude": -104.96806773841465,
           "pace_s_per_km": 189.82946302484444,
           "power_w": 184.0,
-          "sample_index": 544
+          "sample_index": 544,
+          "speed_mps": 5.26790394600646
         },
         {
           "altitude_m": 1654.9,
@@ -1542,7 +1651,8 @@
           "longitude": -104.96777424336331,
           "pace_s_per_km": 189.99690449995066,
           "power_w": 189.0,
-          "sample_index": 549
+          "sample_index": 549,
+          "speed_mps": 5.2632440887387055
         },
         {
           "altitude_m": 1655.4,
@@ -1556,7 +1666,8 @@
           "longitude": -104.96748074831197,
           "pace_s_per_km": 189.86291788502615,
           "power_w": 194.0,
-          "sample_index": 554
+          "sample_index": 554,
+          "speed_mps": 5.26697224887306
         },
         {
           "altitude_m": 1655.9,
@@ -1570,7 +1681,8 @@
           "longitude": -104.96718725326063,
           "pace_s_per_km": 189.43470875197684,
           "power_w": 199.0,
-          "sample_index": 559
+          "sample_index": 559,
+          "speed_mps": 5.278922407135803
         },
         {
           "altitude_m": 1656.4,
@@ -1584,7 +1696,8 @@
           "longitude": -104.9668937582093,
           "pace_s_per_km": 188.73503715649093,
           "power_w": 204.0,
-          "sample_index": 564
+          "sample_index": 564,
+          "speed_mps": 5.298564817987622
         },
         {
           "altitude_m": 1657.0,
@@ -1598,7 +1711,8 @@
           "longitude": -104.96654156414769,
           "pace_s_per_km": 187.58901648373762,
           "power_w": 180.0,
-          "sample_index": 570
+          "sample_index": 570,
+          "speed_mps": 5.331053892203408
         },
         {
           "altitude_m": 1657.5,
@@ -1612,7 +1726,8 @@
           "longitude": -104.96624806909637,
           "pace_s_per_km": 186.43455592012,
           "power_w": 185.0,
-          "sample_index": 575
+          "sample_index": 575,
+          "speed_mps": 5.3641853376232715
         },
         {
           "altitude_m": 1658.0,
@@ -1626,7 +1741,8 @@
           "longitude": -104.96595457404503,
           "pace_s_per_km": 185.156912256272,
           "power_w": 190.0,
-          "sample_index": 580
+          "sample_index": 580,
+          "speed_mps": 5.401332727103618
         },
         {
           "altitude_m": 1658.5,
@@ -1640,7 +1756,8 @@
           "longitude": -104.96566107899369,
           "pace_s_per_km": 183.81348293405043,
           "power_w": 195.0,
-          "sample_index": 585
+          "sample_index": 585,
+          "speed_mps": 5.440948808471132
         },
         {
           "altitude_m": 1659.0,
@@ -1654,7 +1771,8 @@
           "longitude": -104.96536758394235,
           "pace_s_per_km": 182.46106448861752,
           "power_w": 200.0,
-          "sample_index": 590
+          "sample_index": 590,
+          "speed_mps": 5.4814181698038
         },
         {
           "altitude_m": 1659.5,
@@ -1668,7 +1786,8 @@
           "longitude": -104.96507408889101,
           "pace_s_per_km": 181.24821509849608,
           "power_w": 205.0,
-          "sample_index": 595
+          "sample_index": 595,
+          "speed_mps": 5.5211262786618995
         },
         {
           "altitude_m": 1659.8500000000156,
@@ -1682,7 +1801,8 @@
           "longitude": -104.96478059383968,
           "pace_s_per_km": null,
           "power_w": 180.0,
-          "sample_index": 600
+          "sample_index": 600,
+          "speed_mps": null
         }
       ],
       "selection": "nearest_axis",
@@ -2925,7 +3045,8 @@
           "longitude": -105.0,
           "pace_s_per_km": 204.31286670171372,
           "power_w": 180.0,
-          "sample_index": 0
+          "sample_index": 0,
+          "speed_mps": 4.89556233201121
         },
         {
           "altitude_m": 1600.5000000000002,
@@ -2939,7 +3060,8 @@
           "longitude": -104.99970650494866,
           "pace_s_per_km": 204.4736236892703,
           "power_w": 185.0,
-          "sample_index": 5
+          "sample_index": 5,
+          "speed_mps": 4.891520126143093
         },
         {
           "altitude_m": 1601.0,
@@ -2953,7 +3075,8 @@
           "longitude": -104.99941300989732,
           "pace_s_per_km": 204.9178236889831,
           "power_w": 190.0,
-          "sample_index": 10
+          "sample_index": 10,
+          "speed_mps": 4.880891622900633
         },
         {
           "altitude_m": 1601.5,
@@ -2967,7 +3090,8 @@
           "longitude": -104.99911951484599,
           "pace_s_per_km": 205.62526552616404,
           "power_w": 195.0,
-          "sample_index": 15
+          "sample_index": 15,
+          "speed_mps": 4.864059150832627
         },
         {
           "altitude_m": 1601.9,
@@ -2981,7 +3105,8 @@
           "longitude": -104.99888471880492,
           "pace_s_per_km": 206.36722303340088,
           "power_w": 199.0,
-          "sample_index": 19
+          "sample_index": 19,
+          "speed_mps": 4.8465292742015125
         },
         {
           "altitude_m": 1602.4,
@@ -2995,7 +3120,8 @@
           "longitude": -104.99859122375359,
           "pace_s_per_km": 207.49122394241041,
           "power_w": 204.0,
-          "sample_index": 24
+          "sample_index": 24,
+          "speed_mps": 4.820211575689865
         },
         {
           "altitude_m": 1602.9,
@@ -3009,7 +3135,8 @@
           "longitude": -104.99829772870225,
           "pace_s_per_km": 208.80018737343937,
           "power_w": 209.0,
-          "sample_index": 29
+          "sample_index": 29,
+          "speed_mps": 4.789919795075956
         },
         {
           "altitude_m": 1603.4,
@@ -3023,7 +3150,8 @@
           "longitude": -104.99800423365092,
           "pace_s_per_km": 210.25045481954146,
           "power_w": 184.0,
-          "sample_index": 34
+          "sample_index": 34,
+          "speed_mps": 4.756797894051879
         },
         {
           "altitude_m": 1603.9,
@@ -3037,7 +3165,8 @@
           "longitude": -104.99771073859958,
           "pace_s_per_km": 211.79051997439373,
           "power_w": 189.0,
-          "sample_index": 39
+          "sample_index": 39,
+          "speed_mps": 4.722121146741934
         },
         {
           "altitude_m": 1604.4,
@@ -3051,7 +3180,8 @@
           "longitude": -104.99741724354824,
           "pace_s_per_km": 213.36197519639794,
           "power_w": 194.0,
-          "sample_index": 44
+          "sample_index": 44,
+          "speed_mps": 4.687252965647316
         },
         {
           "altitude_m": 1604.9,
@@ -3065,7 +3195,8 @@
           "longitude": -104.9971237484969,
           "pace_s_per_km": 214.9011617727693,
           "power_w": 199.0,
-          "sample_index": 49
+          "sample_index": 49,
+          "speed_mps": 4.653594487869658
         },
         {
           "altitude_m": 1605.5,
@@ -3079,7 +3210,8 @@
           "longitude": -104.9967715544353,
           "pace_s_per_km": 216.6120232857978,
           "power_w": 205.0,
-          "sample_index": 55
+          "sample_index": 55,
+          "speed_mps": 4.616742483097771
         },
         {
           "altitude_m": 1606.0,
@@ -3093,7 +3225,8 @@
           "longitude": -104.99647805938397,
           "pace_s_per_km": 217.84727094043998,
           "power_w": 180.0,
-          "sample_index": 60
+          "sample_index": 60,
+          "speed_mps": 4.5904945690247905
         },
         {
           "altitude_m": 1606.5,
@@ -3107,7 +3240,8 @@
           "longitude": -104.99618456433264,
           "pace_s_per_km": 218.84486808856317,
           "power_w": 185.0,
-          "sample_index": 65
+          "sample_index": 65,
+          "speed_mps": 4.569512508270042
         },
         {
           "altitude_m": 1607.0,
@@ -3121,7 +3255,8 @@
           "longitude": -104.9958910692813,
           "pace_s_per_km": 219.55415196438875,
           "power_w": 190.0,
-          "sample_index": 70
+          "sample_index": 70,
+          "speed_mps": 4.554710246096842
         },
         {
           "altitude_m": 1607.5,
@@ -3135,7 +3270,8 @@
           "longitude": -104.99559757422996,
           "pace_s_per_km": 219.93795665143844,
           "power_w": 195.0,
-          "sample_index": 75
+          "sample_index": 75,
+          "speed_mps": 4.546740262741989
         },
         {
           "altitude_m": 1608.1,
@@ -3149,7 +3285,8 @@
           "longitude": -104.99524538016836,
           "pace_s_per_km": 219.94129571880694,
           "power_w": 201.0,
-          "sample_index": 81
+          "sample_index": 81,
+          "speed_mps": 4.546670947423087
         },
         {
           "altitude_m": 1608.6,
@@ -3163,7 +3300,8 @@
           "longitude": -104.99495188511702,
           "pace_s_per_km": 219.56288818845636,
           "power_w": 206.0,
-          "sample_index": 86
+          "sample_index": 86,
+          "speed_mps": 4.554528423182501
         },
         {
           "altitude_m": 1609.1,
@@ -3177,7 +3315,8 @@
           "longitude": -104.99465839006568,
           "pace_s_per_km": 218.8585374579097,
           "power_w": 181.0,
-          "sample_index": 91
+          "sample_index": 91,
+          "speed_mps": 4.5692262326566855
         },
         {
           "altitude_m": 1609.6,
@@ -3191,7 +3330,8 @@
           "longitude": -104.99436489501434,
           "pace_s_per_km": 217.8651659991391,
           "power_w": 186.0,
-          "sample_index": 96
+          "sample_index": 96,
+          "speed_mps": 4.590116398763828
         },
         {
           "altitude_m": 1610.1,
@@ -3205,7 +3345,8 @@
           "longitude": -104.99407139996302,
           "pace_s_per_km": 216.63325142006698,
           "power_w": 191.0,
-          "sample_index": 101
+          "sample_index": 101,
+          "speed_mps": 4.6162887785308415
         },
         {
           "altitude_m": 1610.7,
@@ -3219,7 +3360,8 @@
           "longitude": -104.99371920590141,
           "pace_s_per_km": 214.9250546846521,
           "power_w": 197.0,
-          "sample_index": 107
+          "sample_index": 107,
+          "speed_mps": 4.653075799522463
         },
         {
           "altitude_m": 1611.2,
@@ -3233,7 +3375,8 @@
           "longitude": -104.99342571085008,
           "pace_s_per_km": 213.3869161727761,
           "power_w": 202.0,
-          "sample_index": 112
+          "sample_index": 112,
+          "speed_mps": 4.686703698472974
         },
         {
           "altitude_m": 1611.7,
@@ -3247,7 +3390,8 @@
           "longitude": -104.99313221579874,
           "pace_s_per_km": 211.81546493221373,
           "power_w": 207.0,
-          "sample_index": 117
+          "sample_index": 117,
+          "speed_mps": 4.721563620271007
         },
         {
           "altitude_m": 1612.2,
@@ -3261,7 +3405,8 @@
           "longitude": -104.9928387207474,
           "pace_s_per_km": 210.27442561576754,
           "power_w": 182.0,
-          "sample_index": 122
+          "sample_index": 122,
+          "speed_mps": 4.75625427079569
         },
         {
           "altitude_m": 1612.7,
@@ -3275,7 +3420,8 @@
           "longitude": -104.99254522569606,
           "pace_s_per_km": 208.8223044843218,
           "power_w": 187.0,
-          "sample_index": 127
+          "sample_index": 127,
+          "speed_mps": 4.789411223865555
         },
         {
           "altitude_m": 1613.2,
@@ -3289,7 +3435,8 @@
           "longitude": -104.99225173064472,
           "pace_s_per_km": 207.5107268408794,
           "power_w": 192.0,
-          "sample_index": 132
+          "sample_index": 132,
+          "speed_mps": 4.819757442184295
         },
         {
           "altitude_m": 1613.7,
@@ -3303,7 +3450,8 @@
           "longitude": -104.99195823559339,
           "pace_s_per_km": 206.38348057091844,
           "power_w": 197.0,
-          "sample_index": 137
+          "sample_index": 137,
+          "speed_mps": 4.846146575411156
         },
         {
           "altitude_m": 1614.2,
@@ -3317,7 +3465,8 @@
           "longitude": -104.99166474054206,
           "pace_s_per_km": 205.47610046126096,
           "power_w": 202.0,
-          "sample_index": 142
+          "sample_index": 142,
+          "speed_mps": 4.86759866877313
         },
         {
           "altitude_m": 1614.6,
@@ -3331,7 +3480,8 @@
           "longitude": -104.991429944501,
           "pace_s_per_km": 204.9270673086305,
           "power_w": 206.0,
-          "sample_index": 146
+          "sample_index": 146,
+          "speed_mps": 4.880670830699381
         },
         {
           "altitude_m": 1615.1,
@@ -3345,7 +3495,8 @@
           "longitude": -104.99113644944966,
           "pace_s_per_km": 204.47855561438774,
           "power_w": 181.0,
-          "sample_index": 151
+          "sample_index": 151,
+          "speed_mps": 4.891401758866138
         },
         {
           "altitude_m": 1615.6,
@@ -3359,7 +3510,8 @@
           "longitude": -104.99084295439832,
           "pace_s_per_km": 204.30567393451992,
           "power_w": 186.0,
-          "sample_index": 156
+          "sample_index": 156,
+          "speed_mps": 4.895550633666901
         },
         {
           "altitude_m": 1616.1,
@@ -3373,7 +3525,8 @@
           "longitude": -104.99054945934698,
           "pace_s_per_km": 204.41321782588258,
           "power_w": 191.0,
-          "sample_index": 161
+          "sample_index": 161,
+          "speed_mps": 4.892968946111527
         },
         {
           "altitude_m": 1616.6,
@@ -3387,7 +3540,8 @@
           "longitude": -104.99025596429564,
           "pace_s_per_km": 204.79819788592835,
           "power_w": 196.0,
-          "sample_index": 166
+          "sample_index": 166,
+          "speed_mps": 4.883749335643063
         },
         {
           "altitude_m": 1617.1,
@@ -3401,7 +3555,8 @@
           "longitude": -104.9899624692443,
           "pace_s_per_km": 205.44979483069534,
           "power_w": 201.0,
-          "sample_index": 171
+          "sample_index": 171,
+          "speed_mps": 4.868223341375288
         },
         {
           "altitude_m": 1617.6,
@@ -3415,7 +3570,8 @@
           "longitude": -104.98966897419297,
           "pace_s_per_km": 206.3492136122858,
           "power_w": 206.0,
-          "sample_index": 176
+          "sample_index": 176,
+          "speed_mps": 4.8469532370281945
         },
         {
           "altitude_m": 1618.1,
@@ -3429,7 +3585,8 @@
           "longitude": -104.98937547914164,
           "pace_s_per_km": 207.46949256792576,
           "power_w": 181.0,
-          "sample_index": 181
+          "sample_index": 181,
+          "speed_mps": 4.820717668431886
         },
         {
           "altitude_m": 1618.5,
@@ -3443,7 +3600,8 @@
           "longitude": -104.98914068310057,
           "pace_s_per_km": 208.5013191906988,
           "power_w": 185.0,
-          "sample_index": 185
+          "sample_index": 185,
+          "speed_mps": 4.796802762452775
         },
         {
           "altitude_m": 1619.0,
@@ -3457,7 +3615,8 @@
           "longitude": -104.98884718804923,
           "pace_s_per_km": 209.9247135096651,
           "power_w": 190.0,
-          "sample_index": 190
+          "sample_index": 190,
+          "speed_mps": 4.764197623408897
         },
         {
           "altitude_m": 1619.5,
@@ -3471,7 +3630,8 @@
           "longitude": -104.9885536929979,
           "pace_s_per_km": 211.44966263317755,
           "power_w": 195.0,
-          "sample_index": 195
+          "sample_index": 195,
+          "speed_mps": 4.729752668599769
         },
         {
           "altitude_m": 1620.0,
@@ -3485,7 +3645,8 @@
           "longitude": -104.98826019794656,
           "pace_s_per_km": 213.01914271959612,
           "power_w": 200.0,
-          "sample_index": 200
+          "sample_index": 200,
+          "speed_mps": 4.694816194201484
         },
         {
           "altitude_m": 1620.6,
@@ -3499,7 +3660,8 @@
           "longitude": -104.98790800388495,
           "pace_s_per_km": 214.8727485006328,
           "power_w": 206.0,
-          "sample_index": 206
+          "sample_index": 206,
+          "speed_mps": 4.654211489853696
         },
         {
           "altitude_m": 1621.1,
@@ -3513,7 +3675,8 @@
           "longitude": -104.98761450883362,
           "pace_s_per_km": 216.31494406718843,
           "power_w": 181.0,
-          "sample_index": 211
+          "sample_index": 211,
+          "speed_mps": 4.623099851224583
         },
         {
           "altitude_m": 1621.6,
@@ -3527,7 +3690,8 @@
           "longitude": -104.98732101378228,
           "pace_s_per_km": 217.59353243421745,
           "power_w": 186.0,
-          "sample_index": 216
+          "sample_index": 216,
+          "speed_mps": 4.595862047878202
         },
         {
           "altitude_m": 1622.1,
@@ -3541,7 +3705,8 @@
           "longitude": -104.98702751873095,
           "pace_s_per_km": 218.6468636990644,
           "power_w": 191.0,
-          "sample_index": 221
+          "sample_index": 221,
+          "speed_mps": 4.573661901846485
         },
         {
           "altitude_m": 1622.6,
@@ -3555,7 +3720,8 @@
           "longitude": -104.98673402367962,
           "pace_s_per_km": 219.42187707166417,
           "power_w": 196.0,
-          "sample_index": 226
+          "sample_index": 226,
+          "speed_mps": 4.5574635422299385
         },
         {
           "altitude_m": 1623.1,
@@ -3569,7 +3735,8 @@
           "longitude": -104.98644052862828,
           "pace_s_per_km": 219.87819616400887,
           "power_w": 201.0,
-          "sample_index": 231
+          "sample_index": 231,
+          "speed_mps": 4.547979469090091
         },
         {
           "altitude_m": 1623.7,
@@ -3583,7 +3750,8 @@
           "longitude": -104.98608833456667,
           "pace_s_per_km": 219.9721488353573,
           "power_w": 207.0,
-          "sample_index": 237
+          "sample_index": 237,
+          "speed_mps": 4.546031746644347
         },
         {
           "altitude_m": 1624.2,
@@ -3597,7 +3765,8 @@
           "longitude": -104.98579483951534,
           "pace_s_per_km": 219.6674683115991,
           "power_w": 182.0,
-          "sample_index": 242
+          "sample_index": 242,
+          "speed_mps": 4.5523544167254
         },
         {
           "altitude_m": 1624.7,
@@ -3611,7 +3780,8 @@
           "longitude": -104.985501344464,
           "pace_s_per_km": 219.03105978962333,
           "power_w": 187.0,
-          "sample_index": 247
+          "sample_index": 247,
+          "speed_mps": 4.565617706381599
         },
         {
           "altitude_m": 1625.2,
@@ -3625,7 +3795,8 @@
           "longitude": -104.98520784941266,
           "pace_s_per_km": 218.0964606566959,
           "power_w": 192.0,
-          "sample_index": 252
+          "sample_index": 252,
+          "speed_mps": 4.585235652453946
         },
         {
           "altitude_m": 1625.8,
@@ -3639,7 +3810,8 @@
           "longitude": -104.98485565535107,
           "pace_s_per_km": 216.64949444523805,
           "power_w": 198.0,
-          "sample_index": 258
+          "sample_index": 258,
+          "speed_mps": 4.615941901534217
         },
         {
           "altitude_m": 1626.3,
@@ -3653,7 +3825,8 @@
           "longitude": -104.98456216029973,
           "pace_s_per_km": 215.24178529725674,
           "power_w": 203.0,
-          "sample_index": 263
+          "sample_index": 263,
+          "speed_mps": 4.646210835711681
         },
         {
           "altitude_m": 1626.8,
@@ -3667,7 +3840,8 @@
           "longitude": -104.9842686652484,
           "pace_s_per_km": 213.71992723299414,
           "power_w": 208.0,
-          "sample_index": 268
+          "sample_index": 268,
+          "speed_mps": 4.679382192725057
         },
         {
           "altitude_m": 1627.3,
@@ -3681,7 +3855,8 @@
           "longitude": -104.98397517019706,
           "pace_s_per_km": 212.15056491367184,
           "power_w": 183.0,
-          "sample_index": 273
+          "sample_index": 273,
+          "speed_mps": 4.714086754715948
         },
         {
           "altitude_m": 1627.8,
@@ -3695,7 +3870,8 @@
           "longitude": -104.98368167514572,
           "pace_s_per_km": 210.59824410926026,
           "power_w": 188.0,
-          "sample_index": 278
+          "sample_index": 278,
+          "speed_mps": 4.7489226466864265
         },
         {
           "altitude_m": 1628.3,
@@ -3709,7 +3885,8 @@
           "longitude": -104.98338818009438,
           "pace_s_per_km": 209.12275761821112,
           "power_w": 193.0,
-          "sample_index": 283
+          "sample_index": 283,
+          "speed_mps": 4.782513089622323
         },
         {
           "altitude_m": 1628.8,
@@ -3723,7 +3900,8 @@
           "longitude": -104.98309468504304,
           "pace_s_per_km": 207.777313513914,
           "power_w": 198.0,
-          "sample_index": 288
+          "sample_index": 288,
+          "speed_mps": 4.813558364014819
         },
         {
           "altitude_m": 1629.3,
@@ -3737,7 +3915,8 @@
           "longitude": -104.9828011899917,
           "pace_s_per_km": 206.6074388358337,
           "power_w": 203.0,
-          "sample_index": 293
+          "sample_index": 293,
+          "speed_mps": 4.840880715605883
         },
         {
           "altitude_m": 1629.8,
@@ -3751,7 +3930,8 @@
           "longitude": -104.98250769494038,
           "pace_s_per_km": 205.65046231315387,
           "power_w": 208.0,
-          "sample_index": 298
+          "sample_index": 298,
+          "speed_mps": 4.863461707640633
         },
         {
           "altitude_m": 1630.3,
@@ -3765,7 +3945,8 @@
           "longitude": -104.98221419988904,
           "pace_s_per_km": 204.93539531382797,
           "power_w": 183.0,
-          "sample_index": 303
+          "sample_index": 303,
+          "speed_mps": 4.880472054397631
         },
         {
           "altitude_m": 1630.7,
@@ -3779,7 +3960,8 @@
           "longitude": -104.98197940384797,
           "pace_s_per_km": 204.5517702303844,
           "power_w": 187.0,
-          "sample_index": 307
+          "sample_index": 307,
+          "speed_mps": 4.8896469684174715
         },
         {
           "altitude_m": 1631.2,
@@ -3793,7 +3975,8 @@
           "longitude": -104.98168590879663,
           "pace_s_per_km": 204.31916165775488,
           "power_w": 192.0,
-          "sample_index": 312
+          "sample_index": 312,
+          "speed_mps": 4.895226808805327
         },
         {
           "altitude_m": 1631.7,
@@ -3807,7 +3990,8 @@
           "longitude": -104.9813924137453,
           "pace_s_per_km": 204.36660253938987,
           "power_w": 197.0,
-          "sample_index": 317
+          "sample_index": 317,
+          "speed_mps": 4.8940877526963265
         },
         {
           "altitude_m": 1632.2,
@@ -3821,7 +4005,8 @@
           "longitude": -104.98109891869396,
           "pace_s_per_km": 204.6927852788022,
           "power_w": 202.0,
-          "sample_index": 322
+          "sample_index": 322,
+          "speed_mps": 4.886270423906386
         },
         {
           "altitude_m": 1632.7,
@@ -3835,7 +4020,8 @@
           "longitude": -104.98080542364262,
           "pace_s_per_km": 205.2885915694253,
           "power_w": 207.0,
-          "sample_index": 327
+          "sample_index": 327,
+          "speed_mps": 4.872055330377389
         },
         {
           "altitude_m": 1633.2,
@@ -3849,7 +4035,8 @@
           "longitude": -104.98051192859128,
           "pace_s_per_km": 206.13696465181945,
           "power_w": 182.0,
-          "sample_index": 332
+          "sample_index": 332,
+          "speed_mps": 4.851955991953186
         },
         {
           "altitude_m": 1633.7,
@@ -3863,7 +4050,8 @@
           "longitude": -104.98021843353996,
           "pace_s_per_km": 207.2127210141273,
           "power_w": 187.0,
-          "sample_index": 337
+          "sample_index": 337,
+          "speed_mps": 4.82670595270214
         },
         {
           "altitude_m": 1634.2,
@@ -3877,7 +4065,8 @@
           "longitude": -104.97992493848862,
           "pace_s_per_km": 208.48238958106614,
           "power_w": 192.0,
-          "sample_index": 342
+          "sample_index": 342,
+          "speed_mps": 4.797239289199626
         },
         {
           "altitude_m": 1634.7,
@@ -3891,7 +4080,8 @@
           "longitude": -104.97963144343728,
           "pace_s_per_km": 209.90420568243198,
           "power_w": 197.0,
-          "sample_index": 347
+          "sample_index": 347,
+          "speed_mps": 4.764664156782806
         },
         {
           "altitude_m": 1635.2,
@@ -3905,7 +4095,8 @@
           "longitude": -104.97933794838595,
           "pace_s_per_km": 211.42842084686063,
           "power_w": 202.0,
-          "sample_index": 352
+          "sample_index": 352,
+          "speed_mps": 4.7302289535596636
         },
         {
           "altitude_m": 1635.7,
@@ -3919,7 +4110,8 @@
           "longitude": -104.97904445333461,
           "pace_s_per_km": 212.998108634261,
           "power_w": 207.0,
-          "sample_index": 357
+          "sample_index": 357,
+          "speed_mps": 4.695280891856192
         },
         {
           "altitude_m": 1636.2,
@@ -3933,7 +4125,8 @@
           "longitude": -104.97875095828327,
           "pace_s_per_km": 214.55063920935405,
           "power_w": 182.0,
-          "sample_index": 362
+          "sample_index": 362,
+          "speed_mps": 4.661217200135069
         },
         {
           "altitude_m": 1636.7,
@@ -3947,7 +4140,8 @@
           "longitude": -104.97845746323193,
           "pace_s_per_km": 216.0199480931263,
           "power_w": 187.0,
-          "sample_index": 367
+          "sample_index": 367,
+          "speed_mps": 4.629429835665345
         },
         {
           "altitude_m": 1637.2,
@@ -3961,7 +4155,8 @@
           "longitude": -104.9781639681806,
           "pace_s_per_km": 217.33962753070804,
           "power_w": 192.0,
-          "sample_index": 372
+          "sample_index": 372,
+          "speed_mps": 4.601245475923909
         },
         {
           "altitude_m": 1637.7,
@@ -3975,7 +4170,8 @@
           "longitude": -104.97787047312927,
           "pace_s_per_km": 218.44672390095963,
           "power_w": 197.0,
-          "sample_index": 377
+          "sample_index": 377,
+          "speed_mps": 4.577863566788385
         },
         {
           "altitude_m": 1638.2,
@@ -3989,7 +4185,8 @@
           "longitude": -104.97757697807793,
           "pace_s_per_km": 219.28595089991205,
           "power_w": 202.0,
-          "sample_index": 382
+          "sample_index": 382,
+          "speed_mps": 4.560296173000396
         },
         {
           "altitude_m": 1638.8,
@@ -4003,7 +4200,8 @@
           "longitude": -104.97722478401633,
           "pace_s_per_km": 219.87931628487138,
           "power_w": 208.0,
-          "sample_index": 388
+          "sample_index": 388,
+          "speed_mps": 4.5479560751605375
         },
         {
           "altitude_m": 1639.3,
@@ -4017,7 +4215,8 @@
           "longitude": -104.97693128896499,
           "pace_s_per_km": 219.99822053851076,
           "power_w": 183.0,
-          "sample_index": 393
+          "sample_index": 393,
+          "speed_mps": 4.545491262976895
         },
         {
           "altitude_m": 1639.8,
@@ -4031,7 +4230,8 @@
           "longitude": -104.97663779391365,
           "pace_s_per_km": 219.7678858172318,
           "power_w": 188.0,
-          "sample_index": 398
+          "sample_index": 398,
+          "speed_mps": 4.550268378443986
         },
         {
           "altitude_m": 1640.3,
@@ -4045,7 +4245,8 @@
           "longitude": -104.97634429886232,
           "pace_s_per_km": 219.2006834249718,
           "power_w": 193.0,
-          "sample_index": 403
+          "sample_index": 403,
+          "speed_mps": 4.56207483253173
         },
         {
           "altitude_m": 1640.8,
@@ -4059,7 +4260,8 @@
           "longitude": -104.97605080381098,
           "pace_s_per_km": 218.3266429949598,
           "power_w": 198.0,
-          "sample_index": 408
+          "sample_index": 408,
+          "speed_mps": 4.580388130060237
         },
         {
           "altitude_m": 1641.4,
@@ -4073,7 +4275,8 @@
           "longitude": -104.97569860974937,
           "pace_s_per_km": 216.93708611722482,
           "power_w": 204.0,
-          "sample_index": 414
+          "sample_index": 414,
+          "speed_mps": 4.609806245339495
         },
         {
           "altitude_m": 1641.9,
@@ -4087,7 +4290,8 @@
           "longitude": -104.97540511469805,
           "pace_s_per_km": 215.56236879698653,
           "power_w": 209.0,
-          "sample_index": 419
+          "sample_index": 419,
+          "speed_mps": 4.639282809906665
         },
         {
           "altitude_m": 1642.4,
@@ -4101,7 +4305,8 @@
           "longitude": -104.97511161964671,
           "pace_s_per_km": 214.0591146290709,
           "power_w": 184.0,
-          "sample_index": 424
+          "sample_index": 424,
+          "speed_mps": 4.671948235249047
         },
         {
           "altitude_m": 1642.9,
@@ -4115,7 +4320,8 @@
           "longitude": -104.97481812459537,
           "pace_s_per_km": 212.49400515714115,
           "power_w": 189.0,
-          "sample_index": 429
+          "sample_index": 429,
+          "speed_mps": 4.7064482124707405
         },
         {
           "altitude_m": 1643.4,
@@ -4129,7 +4335,8 @@
           "longitude": -104.97452462954404,
           "pace_s_per_km": 210.93230245161365,
           "power_w": 194.0,
-          "sample_index": 434
+          "sample_index": 434,
+          "speed_mps": 4.741382742359263
         },
         {
           "altitude_m": 1643.9,
@@ -4143,7 +4350,8 @@
           "longitude": -104.9742311344927,
           "pace_s_per_km": 209.43501640771075,
           "power_w": 199.0,
-          "sample_index": 439
+          "sample_index": 439,
+          "speed_mps": 4.775364886081497
         },
         {
           "altitude_m": 1644.4,
@@ -4157,7 +4365,8 @@
           "longitude": -104.97393763944136,
           "pace_s_per_km": 208.05689920467654,
           "power_w": 204.0,
-          "sample_index": 444
+          "sample_index": 444,
+          "speed_mps": 4.807074117770137
         },
         {
           "altitude_m": 1644.9,
@@ -4171,7 +4380,8 @@
           "longitude": -104.97364414439002,
           "pace_s_per_km": 206.84520184321178,
           "power_w": 209.0,
-          "sample_index": 449
+          "sample_index": 449,
+          "speed_mps": 4.83530282233687
         },
         {
           "altitude_m": 1645.4,
@@ -4185,7 +4395,8 @@
           "longitude": -104.97335064933868,
           "pace_s_per_km": 205.83904706935618,
           "power_w": 184.0,
-          "sample_index": 454
+          "sample_index": 454,
+          "speed_mps": 4.8589952914042485
         },
         {
           "altitude_m": 1645.9,
@@ -4199,7 +4410,8 @@
           "longitude": -104.97305715428736,
           "pace_s_per_km": 205.06923984340145,
           "power_w": 189.0,
-          "sample_index": 459
+          "sample_index": 459,
+          "speed_mps": 4.877279155531296
         },
         {
           "altitude_m": 1646.4,
@@ -4213,7 +4425,8 @@
           "longitude": -104.97276365923602,
           "pace_s_per_km": 204.55833909543523,
           "power_w": 194.0,
-          "sample_index": 464
+          "sample_index": 464,
+          "speed_mps": 4.889489557441299
         },
         {
           "altitude_m": 1646.8,
@@ -4227,7 +4440,8 @@
           "longitude": -104.97252886319495,
           "pace_s_per_km": 204.3460332101833,
           "power_w": 198.0,
-          "sample_index": 468
+          "sample_index": 468,
+          "speed_mps": 4.8945814491281405
         },
         {
           "altitude_m": 1647.3,
@@ -4241,7 +4455,8 @@
           "longitude": -104.97223536814361,
           "pace_s_per_km": 204.33238564010674,
           "power_w": 203.0,
-          "sample_index": 473
+          "sample_index": 473,
+          "speed_mps": 4.89490914419454
         },
         {
           "altitude_m": 1647.8,
@@ -4255,7 +4470,8 @@
           "longitude": -104.97194187309228,
           "pace_s_per_km": 204.5984204640671,
           "power_w": 208.0,
-          "sample_index": 478
+          "sample_index": 478,
+          "speed_mps": 4.8885293361662905
         },
         {
           "altitude_m": 1648.3,
@@ -4269,7 +4485,8 @@
           "longitude": -104.97164837804094,
           "pace_s_per_km": 205.13671256767904,
           "power_w": 183.0,
-          "sample_index": 483
+          "sample_index": 483,
+          "speed_mps": 4.87567104555865
         },
         {
           "altitude_m": 1648.8,
@@ -4283,7 +4500,8 @@
           "longitude": -104.9713548829896,
           "pace_s_per_km": 205.93193381030022,
           "power_w": 188.0,
-          "sample_index": 488
+          "sample_index": 488,
+          "speed_mps": 4.8567982941012655
         },
         {
           "altitude_m": 1649.3,
@@ -4297,7 +4515,8 @@
           "longitude": -104.97106138793826,
           "pace_s_per_km": 206.96067210706875,
           "power_w": 193.0,
-          "sample_index": 493
+          "sample_index": 493,
+          "speed_mps": 4.832598460264874
         },
         {
           "altitude_m": 1649.8,
@@ -4311,7 +4530,8 @@
           "longitude": -104.97076789288694,
           "pace_s_per_km": 208.1912554902359,
           "power_w": 198.0,
-          "sample_index": 498
+          "sample_index": 498,
+          "speed_mps": 4.803964229477689
         },
         {
           "altitude_m": 1650.3,
@@ -4325,7 +4545,8 @@
           "longitude": -104.9704743978356,
           "pace_s_per_km": 209.5837003680916,
           "power_w": 203.0,
-          "sample_index": 503
+          "sample_index": 503,
+          "speed_mps": 4.771968682362243
         },
         {
           "altitude_m": 1650.8,
@@ -4339,7 +4560,8 @@
           "longitude": -104.97018090278426,
           "pace_s_per_km": 211.08993847627778,
           "power_w": 208.0,
-          "sample_index": 508
+          "sample_index": 508,
+          "speed_mps": 4.737833077951432
         },
         {
           "altitude_m": 1651.3,
@@ -4353,7 +4575,8 @@
           "longitude": -104.96988740773293,
           "pace_s_per_km": 212.65450032815005,
           "power_w": 183.0,
-          "sample_index": 513
+          "sample_index": 513,
+          "speed_mps": 4.702887066131076
         },
         {
           "altitude_m": 1651.8,
@@ -4367,7 +4590,8 @@
           "longitude": -104.96959391268159,
           "pace_s_per_km": 214.21583244152325,
           "power_w": 188.0,
-          "sample_index": 518
+          "sample_index": 518,
+          "speed_mps": 4.668521434480078
         },
         {
           "altitude_m": 1652.3,
@@ -4381,7 +4605,8 @@
           "longitude": -104.96930041763025,
           "pace_s_per_km": 215.70838784896543,
           "power_w": 193.0,
-          "sample_index": 523
+          "sample_index": 523,
+          "speed_mps": 4.636134107890655
         },
         {
           "altitude_m": 1652.8,
@@ -4395,7 +4620,8 @@
           "longitude": -104.96900692257891,
           "pace_s_per_km": 217.06554360992382,
           "power_w": 198.0,
-          "sample_index": 528
+          "sample_index": 528,
+          "speed_mps": 4.607070964882201
         },
         {
           "altitude_m": 1653.3,
@@ -4409,7 +4635,8 @@
           "longitude": -104.96871342752758,
           "pace_s_per_km": 218.2232634667799,
           "power_w": 203.0,
-          "sample_index": 533
+          "sample_index": 533,
+          "speed_mps": 4.5825640255022595
         },
         {
           "altitude_m": 1653.8,
@@ -4423,7 +4650,8 @@
           "longitude": -104.96841993247625,
           "pace_s_per_km": 219.1242536127863,
           "power_w": 208.0,
-          "sample_index": 538
+          "sample_index": 538,
+          "speed_mps": 4.563670560819187
         },
         {
           "altitude_m": 1654.4,
@@ -4437,7 +4665,8 @@
           "longitude": -104.96806773841465,
           "pace_s_per_km": 219.8023409072421,
           "power_w": 184.0,
-          "sample_index": 544
+          "sample_index": 544,
+          "speed_mps": 4.549553407914781
         },
         {
           "altitude_m": 1654.9,
@@ -4451,7 +4680,8 @@
           "longitude": -104.96777424336331,
           "pace_s_per_km": 219.99641240147793,
           "power_w": 189.0,
-          "sample_index": 549
+          "sample_index": 549,
+          "speed_mps": 4.545528985728743
         },
         {
           "altitude_m": 1655.4,
@@ -4465,7 +4695,8 @@
           "longitude": -104.96748074831197,
           "pace_s_per_km": 219.84111642792297,
           "power_w": 194.0,
-          "sample_index": 554
+          "sample_index": 554,
+          "speed_mps": 4.548748760390297
         },
         {
           "altitude_m": 1655.9,
@@ -4479,7 +4710,8 @@
           "longitude": -104.96718725326063,
           "pace_s_per_km": 219.34480666951183,
           "power_w": 199.0,
-          "sample_index": 559
+          "sample_index": 559,
+          "speed_mps": 4.559069351617398
         },
         {
           "altitude_m": 1656.4,
@@ -4493,7 +4725,8 @@
           "longitude": -104.9668937582093,
           "pace_s_per_km": 218.53386929677967,
           "power_w": 204.0,
-          "sample_index": 564
+          "sample_index": 564,
+          "speed_mps": 4.5760332518986155
         },
         {
           "altitude_m": 1657.0,
@@ -4507,7 +4740,8 @@
           "longitude": -104.96654156414769,
           "pace_s_per_km": 217.20562084288784,
           "power_w": 180.0,
-          "sample_index": 570
+          "sample_index": 570,
+          "speed_mps": 4.6040919978122785
         },
         {
           "altitude_m": 1657.5,
@@ -4521,7 +4755,8 @@
           "longitude": -104.96624806909637,
           "pace_s_per_km": 215.86761430462406,
           "power_w": 185.0,
-          "sample_index": 575
+          "sample_index": 575,
+          "speed_mps": 4.632705518856199
         },
         {
           "altitude_m": 1658.0,
@@ -4535,7 +4770,8 @@
           "longitude": -104.96595457404503,
           "pace_s_per_km": 214.38686761430384,
           "power_w": 190.0,
-          "sample_index": 580
+          "sample_index": 580,
+          "speed_mps": 4.664787355225687
         },
         {
           "altitude_m": 1658.5,
@@ -4549,7 +4785,8 @@
           "longitude": -104.96566107899369,
           "pace_s_per_km": 212.82990864252298,
           "power_w": 195.0,
-          "sample_index": 585
+          "sample_index": 585,
+          "speed_mps": 4.69900124367954
         },
         {
           "altitude_m": 1659.0,
@@ -4563,7 +4800,8 @@
           "longitude": -104.96536758394235,
           "pace_s_per_km": 211.2625637722634,
           "power_w": 200.0,
-          "sample_index": 590
+          "sample_index": 590,
+          "speed_mps": 4.733952055739668
         },
         {
           "altitude_m": 1659.5,
@@ -4577,7 +4815,8 @@
           "longitude": -104.96507408889101,
           "pace_s_per_km": 209.75399009459008,
           "power_w": 205.0,
-          "sample_index": 595
+          "sample_index": 595,
+          "speed_mps": 4.768245422480563
         },
         {
           "altitude_m": 1659.8500000000156,
@@ -4591,7 +4830,8 @@
           "longitude": -104.96478059383968,
           "pace_s_per_km": null,
           "power_w": 180.0,
-          "sample_index": 600
+          "sample_index": 600,
+          "speed_mps": null
         }
       ],
       "selection": "nearest_axis",
@@ -5839,7 +6079,8 @@
           "longitude": -105.0,
           "pace_s_per_km": 185.74818791524908,
           "power_w": 180.0,
-          "sample_index": 0
+          "sample_index": 0,
+          "speed_mps": 5.385118565212331
         },
         {
           "altitude_m": 1600.5000000000002,
@@ -5853,7 +6094,8 @@
           "longitude": -104.99970650494866,
           "pace_s_per_km": 185.89346586766203,
           "power_w": 185.0,
-          "sample_index": 5
+          "sample_index": 5,
+          "speed_mps": 5.380672138757404
         },
         {
           "altitude_m": 1601.0,
@@ -5867,7 +6109,8 @@
           "longitude": -104.99941300989732,
           "pace_s_per_km": 186.2970710854976,
           "power_w": 190.0,
-          "sample_index": 10
+          "sample_index": 10,
+          "speed_mps": 5.368980785190693
         },
         {
           "altitude_m": 1601.5,
@@ -5881,7 +6124,8 @@
           "longitude": -104.99911951484599,
           "pace_s_per_km": 186.93985777814976,
           "power_w": 195.0,
-          "sample_index": 15
+          "sample_index": 15,
+          "speed_mps": 5.350465065915884
         },
         {
           "altitude_m": 1601.9,
@@ -5895,7 +6139,8 @@
           "longitude": -104.99888471880492,
           "pace_s_per_km": 187.61400155831407,
           "power_w": 199.0,
-          "sample_index": 19
+          "sample_index": 19,
+          "speed_mps": 5.331182201621658
         },
         {
           "altitude_m": 1602.4,
@@ -5909,7 +6154,8 @@
           "longitude": -104.99859122375359,
           "pace_s_per_km": 188.63526255792547,
           "power_w": 204.0,
-          "sample_index": 24
+          "sample_index": 24,
+          "speed_mps": 5.3022327332588475
         },
         {
           "altitude_m": 1602.9,
@@ -5923,7 +6169,8 @@
           "longitude": -104.99829772870225,
           "pace_s_per_km": 189.8245671871991,
           "power_w": 209.0,
-          "sample_index": 29
+          "sample_index": 29,
+          "speed_mps": 5.268911774583557
         },
         {
           "altitude_m": 1603.4,
@@ -5937,7 +6184,8 @@
           "longitude": -104.99800423365092,
           "pace_s_per_km": 191.14224300957892,
           "power_w": 184.0,
-          "sample_index": 34
+          "sample_index": 34,
+          "speed_mps": 5.232477683457063
         },
         {
           "altitude_m": 1603.9,
@@ -5951,7 +6199,8 @@
           "longitude": -104.99771073859958,
           "pace_s_per_km": 192.54148872940928,
           "power_w": 189.0,
-          "sample_index": 39
+          "sample_index": 39,
+          "speed_mps": 5.194333261416119
         },
         {
           "altitude_m": 1604.4,
@@ -5965,7 +6214,8 @@
           "longitude": -104.99741724354824,
           "pace_s_per_km": 193.96923504613963,
           "power_w": 194.0,
-          "sample_index": 44
+          "sample_index": 44,
+          "speed_mps": 5.155978262212045
         },
         {
           "altitude_m": 1604.9,
@@ -5979,7 +6229,8 @@
           "longitude": -104.9971237484969,
           "pace_s_per_km": 195.36764468458617,
           "power_w": 199.0,
-          "sample_index": 49
+          "sample_index": 49,
+          "speed_mps": 5.118953936656624
         },
         {
           "altitude_m": 1605.5,
@@ -5993,7 +6244,8 @@
           "longitude": -104.9967715544353,
           "pace_s_per_km": 196.92200533106652,
           "power_w": 205.0,
-          "sample_index": 55
+          "sample_index": 55,
+          "speed_mps": 5.078416731407572
         },
         {
           "altitude_m": 1606.0,
@@ -6007,7 +6259,8 @@
           "longitude": -104.99647805938397,
           "pace_s_per_km": 198.044244190555,
           "power_w": 180.0,
-          "sample_index": 60
+          "sample_index": 60,
+          "speed_mps": 5.0495440259272755
         },
         {
           "altitude_m": 1606.5,
@@ -6021,7 +6274,8 @@
           "longitude": -104.99618456433264,
           "pace_s_per_km": 198.9505654130088,
           "power_w": 185.0,
-          "sample_index": 65
+          "sample_index": 65,
+          "speed_mps": 5.026463759097055
         },
         {
           "altitude_m": 1607.0,
@@ -6035,7 +6289,8 @@
           "longitude": -104.9958910692813,
           "pace_s_per_km": 199.59494788447225,
           "power_w": 190.0,
-          "sample_index": 70
+          "sample_index": 70,
+          "speed_mps": 5.010181270706539
         },
         {
           "altitude_m": 1607.5,
@@ -6049,7 +6304,8 @@
           "longitude": -104.99559757422996,
           "pace_s_per_km": 199.94363168642965,
           "power_w": 195.0,
-          "sample_index": 75
+          "sample_index": 75,
+          "speed_mps": 5.001414289016168
         },
         {
           "altitude_m": 1608.1,
@@ -6063,7 +6319,8 @@
           "longitude": -104.99524538016836,
           "pace_s_per_km": 199.94666954126234,
           "power_w": 201.0,
-          "sample_index": 81
+          "sample_index": 81,
+          "speed_mps": 5.001338042165401
         },
         {
           "altitude_m": 1608.6,
@@ -6077,7 +6334,8 @@
           "longitude": -104.99495188511702,
           "pace_s_per_km": 199.60288903518136,
           "power_w": 206.0,
-          "sample_index": 86
+          "sample_index": 86,
+          "speed_mps": 5.009981265500755
         },
         {
           "altitude_m": 1609.1,
@@ -6091,7 +6349,8 @@
           "longitude": -104.99465839006568,
           "pace_s_per_km": 198.9629883699901,
           "power_w": 181.0,
-          "sample_index": 91
+          "sample_index": 91,
+          "speed_mps": 5.026148855922372
         },
         {
           "altitude_m": 1609.6,
@@ -6105,7 +6364,8 @@
           "longitude": -104.99436489501434,
           "pace_s_per_km": 198.0605063275477,
           "power_w": 186.0,
-          "sample_index": 96
+          "sample_index": 96,
+          "speed_mps": 5.0491280386402195
         },
         {
           "altitude_m": 1610.1,
@@ -6119,7 +6379,8 @@
           "longitude": -104.99407139996302,
           "pace_s_per_km": 196.9412957669886,
           "power_w": 191.0,
-          "sample_index": 101
+          "sample_index": 101,
+          "speed_mps": 5.077917656383875
         },
         {
           "altitude_m": 1610.7,
@@ -6133,7 +6394,8 @@
           "longitude": -104.99371920590141,
           "pace_s_per_km": 195.38935215659544,
           "power_w": 197.0,
-          "sample_index": 107
+          "sample_index": 107,
+          "speed_mps": 5.1183833794747216
         },
         {
           "altitude_m": 1611.2,
@@ -6147,7 +6409,8 @@
           "longitude": -104.99342571085008,
           "pace_s_per_km": 193.9918950236184,
           "power_w": 202.0,
-          "sample_index": 112
+          "sample_index": 112,
+          "speed_mps": 5.1553740683202705
         },
         {
           "altitude_m": 1611.7,
@@ -6161,7 +6424,8 @@
           "longitude": -104.99313221579874,
           "pace_s_per_km": 192.5641526348546,
           "power_w": 207.0,
-          "sample_index": 117
+          "sample_index": 117,
+          "speed_mps": 5.193719982298148
         },
         {
           "altitude_m": 1612.2,
@@ -6175,7 +6439,8 @@
           "longitude": -104.9928387207474,
           "pace_s_per_km": 191.16402212348444,
           "power_w": 182.0,
-          "sample_index": 122
+          "sample_index": 122,
+          "speed_mps": 5.231879697875229
         },
         {
           "altitude_m": 1612.7,
@@ -6189,7 +6454,8 @@
           "longitude": -104.99254522569606,
           "pace_s_per_km": 189.8446623480114,
           "power_w": 187.0,
-          "sample_index": 127
+          "sample_index": 127,
+          "speed_mps": 5.2683523462520725
         },
         {
           "altitude_m": 1613.2,
@@ -6203,7 +6469,8 @@
           "longitude": -104.99225173064472,
           "pace_s_per_km": 188.65298269354423,
           "power_w": 192.0,
-          "sample_index": 132
+          "sample_index": 132,
+          "speed_mps": 5.301733186402657
         },
         {
           "altitude_m": 1613.7,
@@ -6217,7 +6484,8 @@
           "longitude": -104.99195823559339,
           "pace_s_per_km": 187.62877314553052,
           "power_w": 197.0,
-          "sample_index": 137
+          "sample_index": 137,
+          "speed_mps": 5.330761232952227
         },
         {
           "altitude_m": 1614.2,
@@ -6231,7 +6499,8 @@
           "longitude": -104.99166474054206,
           "pace_s_per_km": 186.80432565188588,
           "power_w": 202.0,
-          "sample_index": 142
+          "sample_index": 142,
+          "speed_mps": 5.354358535650476
         },
         {
           "altitude_m": 1614.6,
@@ -6245,7 +6514,8 @@
           "longitude": -104.991429944501,
           "pace_s_per_km": 186.30547397912062,
           "power_w": 206.0,
-          "sample_index": 146
+          "sample_index": 146,
+          "speed_mps": 5.368737913769337
         },
         {
           "altitude_m": 1615.1,
@@ -6259,7 +6529,8 @@
           "longitude": -104.99113644944966,
           "pace_s_per_km": 185.89795111493402,
           "power_w": 181.0,
-          "sample_index": 151
+          "sample_index": 151,
+          "speed_mps": 5.380541934752728
         },
         {
           "altitude_m": 1615.6,
@@ -6273,7 +6544,8 @@
           "longitude": -104.99084295439832,
           "pace_s_per_km": 185.74086846160625,
           "power_w": 186.0,
-          "sample_index": 156
+          "sample_index": 156,
+          "speed_mps": 5.385105697033623
         },
         {
           "altitude_m": 1616.1,
@@ -6287,7 +6559,8 @@
           "longitude": -104.99054945934698,
           "pace_s_per_km": 185.8385844122901,
           "power_w": 191.0,
-          "sample_index": 161
+          "sample_index": 161,
+          "speed_mps": 5.382265840722766
         },
         {
           "altitude_m": 1616.6,
@@ -6301,7 +6574,8 @@
           "longitude": -104.99025596429564,
           "pace_s_per_km": 186.18838207626865,
           "power_w": 196.0,
-          "sample_index": 166
+          "sample_index": 166,
+          "speed_mps": 5.372124269207461
         },
         {
           "altitude_m": 1617.1,
@@ -6315,7 +6589,8 @@
           "longitude": -104.9899624692443,
           "pace_s_per_km": 186.78042854794614,
           "power_w": 201.0,
-          "sample_index": 171
+          "sample_index": 171,
+          "speed_mps": 5.35504567551277
         },
         {
           "altitude_m": 1617.6,
@@ -6329,7 +6604,8 @@
           "longitude": -104.98966897419297,
           "pace_s_per_km": 187.59764268562097,
           "power_w": 206.0,
-          "sample_index": 176
+          "sample_index": 176,
+          "speed_mps": 5.331648560730969
         },
         {
           "altitude_m": 1618.1,
@@ -6343,7 +6619,8 @@
           "longitude": -104.98937547914164,
           "pace_s_per_km": 188.61552221637723,
           "power_w": 181.0,
-          "sample_index": 181
+          "sample_index": 181,
+          "speed_mps": 5.302789435275031
         },
         {
           "altitude_m": 1618.5,
@@ -6357,7 +6634,8 @@
           "longitude": -104.98914068310057,
           "pace_s_per_km": 189.5530217896372,
           "power_w": 185.0,
-          "sample_index": 185
+          "sample_index": 185,
+          "speed_mps": 5.276483038698075
         },
         {
           "altitude_m": 1619.0,
@@ -6371,7 +6649,8 @@
           "longitude": -104.98884718804923,
           "pace_s_per_km": 190.84628494292465,
           "power_w": 190.0,
-          "sample_index": 190
+          "sample_index": 190,
+          "speed_mps": 5.240617385749829
         },
         {
           "altitude_m": 1619.5,
@@ -6385,7 +6664,8 @@
           "longitude": -104.9885536929979,
           "pace_s_per_km": 192.23180088860983,
           "power_w": 195.0,
-          "sample_index": 195
+          "sample_index": 195,
+          "speed_mps": 5.202727935459848
         },
         {
           "altitude_m": 1620.0,
@@ -6399,7 +6679,8 @@
           "longitude": -104.98826019794656,
           "pace_s_per_km": 193.65775703209468,
           "power_w": 200.0,
-          "sample_index": 200
+          "sample_index": 200,
+          "speed_mps": 5.164297813621488
         },
         {
           "altitude_m": 1620.6,
@@ -6413,7 +6694,8 @@
           "longitude": -104.98790800388495,
           "pace_s_per_km": 195.34183554444937,
           "power_w": 206.0,
-          "sample_index": 206
+          "sample_index": 206,
+          "speed_mps": 5.119632638838993
         },
         {
           "altitude_m": 1621.1,
@@ -6427,7 +6709,8 @@
           "longitude": -104.98761450883362,
           "pace_s_per_km": 196.65210842790614,
           "power_w": 181.0,
-          "sample_index": 211
+          "sample_index": 211,
+          "speed_mps": 5.085409836347026
         },
         {
           "altitude_m": 1621.6,
@@ -6441,7 +6724,8 @@
           "longitude": -104.98732101378228,
           "pace_s_per_km": 197.81372584725594,
           "power_w": 186.0,
-          "sample_index": 216
+          "sample_index": 216,
+          "speed_mps": 5.05544825266611
         },
         {
           "altitude_m": 1622.1,
@@ -6455,7 +6739,8 @@
           "longitude": -104.98702751873095,
           "pace_s_per_km": 198.7706837699083,
           "power_w": 191.0,
-          "sample_index": 221
+          "sample_index": 221,
+          "speed_mps": 5.031028092030965
         },
         {
           "altitude_m": 1622.6,
@@ -6469,7 +6754,8 @@
           "longitude": -104.98673402367962,
           "pace_s_per_km": 199.47478241348364,
           "power_w": 196.0,
-          "sample_index": 226
+          "sample_index": 226,
+          "speed_mps": 5.013209896452963
         },
         {
           "altitude_m": 1623.1,
@@ -6483,7 +6769,8 @@
           "longitude": -104.98644052862828,
           "pace_s_per_km": 199.88934543225,
           "power_w": 201.0,
-          "sample_index": 231
+          "sample_index": 231,
+          "speed_mps": 5.002777415999162
         },
         {
           "altitude_m": 1623.7,
@@ -6497,7 +6784,8 @@
           "longitude": -104.98608833456667,
           "pace_s_per_km": 199.97469629806662,
           "power_w": 207.0,
-          "sample_index": 237
+          "sample_index": 237,
+          "speed_mps": 5.0006349213088015
         },
         {
           "altitude_m": 1624.2,
@@ -6511,7 +6799,8 @@
           "longitude": -104.98579483951534,
           "pace_s_per_km": 199.69789639632995,
           "power_w": 182.0,
-          "sample_index": 242
+          "sample_index": 242,
+          "speed_mps": 5.007589858397978
         },
         {
           "altitude_m": 1624.7,
@@ -6525,7 +6814,8 @@
           "longitude": -104.985501344464,
           "pace_s_per_km": 199.1197217273577,
           "power_w": 187.0,
-          "sample_index": 247
+          "sample_index": 247,
+          "speed_mps": 5.02217947701979
         },
         {
           "altitude_m": 1625.2,
@@ -6539,7 +6829,8 @@
           "longitude": -104.98520784941266,
           "pace_s_per_km": 198.2706360774828,
           "power_w": 192.0,
-          "sample_index": 252
+          "sample_index": 252,
+          "speed_mps": 5.043759217699289
         },
         {
           "altitude_m": 1625.8,
@@ -6553,7 +6844,8 @@
           "longitude": -104.98485565535107,
           "pace_s_per_km": 196.95605392853432,
           "power_w": 198.0,
-          "sample_index": 258
+          "sample_index": 258,
+          "speed_mps": 5.077536091687762
         },
         {
           "altitude_m": 1626.3,
@@ -6567,7 +6859,8 @@
           "longitude": -104.98456216029973,
           "pace_s_per_km": 195.6771168375563,
           "power_w": 203.0,
-          "sample_index": 263
+          "sample_index": 263,
+          "speed_mps": 5.110831919282873
         },
         {
           "altitude_m": 1626.8,
@@ -6581,7 +6874,8 @@
           "longitude": -104.9842686652484,
           "pace_s_per_km": 194.2944549259845,
           "power_w": 208.0,
-          "sample_index": 268
+          "sample_index": 268,
+          "speed_mps": 5.147320411997498
         },
         {
           "altitude_m": 1627.3,
@@ -6595,7 +6889,8 @@
           "longitude": -104.98397517019706,
           "pace_s_per_km": 192.8686144452725,
           "power_w": 183.0,
-          "sample_index": 273
+          "sample_index": 273,
+          "speed_mps": 5.185495430187757
         },
         {
           "altitude_m": 1627.8,
@@ -6609,7 +6904,8 @@
           "longitude": -104.98368167514572,
           "pace_s_per_km": 191.45823787761134,
           "power_w": 188.0,
-          "sample_index": 278
+          "sample_index": 278,
+          "speed_mps": 5.223814911355248
         },
         {
           "altitude_m": 1628.3,
@@ -6623,7 +6919,8 @@
           "longitude": -104.98338818009438,
           "pace_s_per_km": 190.1176524000941,
           "power_w": 193.0,
-          "sample_index": 283
+          "sample_index": 283,
+          "speed_mps": 5.26076439858457
         },
         {
           "altitude_m": 1628.8,
@@ -6637,7 +6934,8 @@
           "longitude": -104.98309468504304,
           "pace_s_per_km": 188.8952050105641,
           "power_w": 198.0,
-          "sample_index": 288
+          "sample_index": 288,
+          "speed_mps": 5.294914200416315
         },
         {
           "altitude_m": 1629.3,
@@ -6651,7 +6949,8 @@
           "longitude": -104.9828011899917,
           "pace_s_per_km": 187.8322656150853,
           "power_w": 203.0,
-          "sample_index": 293
+          "sample_index": 293,
+          "speed_mps": 5.324968787166426
         },
         {
           "altitude_m": 1629.8,
@@ -6665,7 +6964,8 @@
           "longitude": -104.98250769494038,
           "pace_s_per_km": 186.96275605253533,
           "power_w": 208.0,
-          "sample_index": 298
+          "sample_index": 298,
+          "speed_mps": 5.3498078784048175
         },
         {
           "altitude_m": 1630.3,
@@ -6679,7 +6979,8 @@
           "longitude": -104.98221419988904,
           "pace_s_per_km": 186.31304108483297,
           "power_w": 183.0,
-          "sample_index": 303
+          "sample_index": 303,
+          "speed_mps": 5.368519259837285
         },
         {
           "altitude_m": 1630.7,
@@ -6693,7 +6994,8 @@
           "longitude": -104.98197940384797,
           "pace_s_per_km": 185.96447095817612,
           "power_w": 187.0,
-          "sample_index": 307
+          "sample_index": 307,
+          "speed_mps": 5.378611665259314
         },
         {
           "altitude_m": 1631.2,
@@ -6707,7 +7009,8 @@
           "longitude": -104.98168590879663,
           "pace_s_per_km": 185.75311959884982,
           "power_w": 192.0,
-          "sample_index": 312
+          "sample_index": 312,
+          "speed_mps": 5.384749489685873
         },
         {
           "altitude_m": 1631.7,
@@ -6721,7 +7024,8 @@
           "longitude": -104.9813924137453,
           "pace_s_per_km": 185.79622501039174,
           "power_w": 197.0,
-          "sample_index": 317
+          "sample_index": 317,
+          "speed_mps": 5.383496527965917
         },
         {
           "altitude_m": 1632.2,
@@ -6735,7 +7039,8 @@
           "longitude": -104.98109891869396,
           "pace_s_per_km": 186.09259878584788,
           "power_w": 202.0,
-          "sample_index": 322
+          "sample_index": 322,
+          "speed_mps": 5.374897466296943
         },
         {
           "altitude_m": 1632.7,
@@ -6749,7 +7054,8 @@
           "longitude": -104.98080542364262,
           "pace_s_per_km": 186.63395389689308,
           "power_w": 207.0,
-          "sample_index": 327
+          "sample_index": 327,
+          "speed_mps": 5.359260863415102
         },
         {
           "altitude_m": 1633.2,
@@ -6763,7 +7069,8 @@
           "longitude": -104.98051192859128,
           "pace_s_per_km": 187.40478888183753,
           "power_w": 182.0,
-          "sample_index": 332
+          "sample_index": 332,
+          "speed_mps": 5.33715159114854
         },
         {
           "altitude_m": 1633.7,
@@ -6777,7 +7084,8 @@
           "longitude": -104.98021843353996,
           "pace_s_per_km": 188.38221724006698,
           "power_w": 187.0,
-          "sample_index": 337
+          "sample_index": 337,
+          "speed_mps": 5.309376547972306
         },
         {
           "altitude_m": 1634.2,
@@ -6791,7 +7099,8 @@
           "longitude": -104.97992493848862,
           "pace_s_per_km": 189.53582207714103,
           "power_w": 192.0,
-          "sample_index": 342
+          "sample_index": 342,
+          "speed_mps": 5.27696321811959
         },
         {
           "altitude_m": 1634.7,
@@ -6805,7 +7114,8 @@
           "longitude": -104.97963144343728,
           "pace_s_per_km": 190.8276514101483,
           "power_w": 197.0,
-          "sample_index": 347
+          "sample_index": 347,
+          "speed_mps": 5.241130572461088
         },
         {
           "altitude_m": 1635.2,
@@ -6819,7 +7129,8 @@
           "longitude": -104.97933794838595,
           "pace_s_per_km": 192.21250065102492,
           "power_w": 202.0,
-          "sample_index": 352
+          "sample_index": 352,
+          "speed_mps": 5.20325184891567
         },
         {
           "altitude_m": 1635.7,
@@ -6833,7 +7144,8 @@
           "longitude": -104.97904445333461,
           "pace_s_per_km": 193.63864566117365,
           "power_w": 207.0,
-          "sample_index": 357
+          "sample_index": 357,
+          "speed_mps": 5.164808981041688
         },
         {
           "altitude_m": 1636.2,
@@ -6847,7 +7159,8 @@
           "longitude": -104.97875095828327,
           "pace_s_per_km": 195.04918324232435,
           "power_w": 182.0,
-          "sample_index": 362
+          "sample_index": 362,
+          "speed_mps": 5.1273389201485315
         },
         {
           "altitude_m": 1636.7,
@@ -6861,7 +7174,8 @@
           "longitude": -104.97845746323193,
           "pace_s_per_km": 196.38409280596454,
           "power_w": 187.0,
-          "sample_index": 367
+          "sample_index": 367,
+          "speed_mps": 5.092372819231741
         },
         {
           "altitude_m": 1637.2,
@@ -6875,7 +7189,8 @@
           "longitude": -104.9781639681806,
           "pace_s_per_km": 197.5830449149203,
           "power_w": 192.0,
-          "sample_index": 372
+          "sample_index": 372,
+          "speed_mps": 5.061370023516247
         },
         {
           "altitude_m": 1637.7,
@@ -6889,7 +7204,8 @@
           "longitude": -104.97787047312927,
           "pace_s_per_km": 198.58885071183462,
           "power_w": 197.0,
-          "sample_index": 377
+          "sample_index": 377,
+          "speed_mps": 5.0356499234674175
         },
         {
           "altitude_m": 1638.2,
@@ -6903,7 +7219,8 @@
           "longitude": -104.97757697807793,
           "pace_s_per_km": 199.35128842844773,
           "power_w": 202.0,
-          "sample_index": 382
+          "sample_index": 382,
+          "speed_mps": 5.0163257903004705
         },
         {
           "altitude_m": 1638.8,
@@ -6917,7 +7234,8 @@
           "longitude": -104.97722478401633,
           "pace_s_per_km": 199.8903617543918,
           "power_w": 208.0,
-          "sample_index": 388
+          "sample_index": 388,
+          "speed_mps": 5.0027516826764895
         },
         {
           "altitude_m": 1639.3,
@@ -6931,7 +7249,8 @@
           "longitude": -104.97693128896499,
           "pace_s_per_km": 199.99838522263133,
           "power_w": 183.0,
-          "sample_index": 393
+          "sample_index": 393,
+          "speed_mps": 5.000040389274773
         },
         {
           "altitude_m": 1639.8,
@@ -6945,7 +7264,8 @@
           "longitude": -104.97663779391365,
           "pace_s_per_km": 199.78912802769602,
           "power_w": 188.0,
-          "sample_index": 398
+          "sample_index": 398,
+          "speed_mps": 5.005295216288687
         },
         {
           "altitude_m": 1640.3,
@@ -6959,7 +7279,8 @@
           "longitude": -104.97634429886232,
           "pace_s_per_km": 199.27382749623146,
           "power_w": 193.0,
-          "sample_index": 403
+          "sample_index": 403,
+          "speed_mps": 5.018282315784745
         },
         {
           "altitude_m": 1640.8,
@@ -6973,7 +7294,8 @@
           "longitude": -104.97605080381098,
           "pace_s_per_km": 198.47976102057706,
           "power_w": 198.0,
-          "sample_index": 408
+          "sample_index": 408,
+          "speed_mps": 5.038426943066042
         },
         {
           "altitude_m": 1641.4,
@@ -6987,7 +7309,8 @@
           "longitude": -104.97569860974937,
           "pace_s_per_km": 197.21733041587,
           "power_w": 204.0,
-          "sample_index": 414
+          "sample_index": 414,
+          "speed_mps": 5.0707868698732455
         },
         {
           "altitude_m": 1641.9,
@@ -7001,7 +7324,8 @@
           "longitude": -104.97540511469805,
           "pace_s_per_km": 195.968370645115,
           "power_w": 209.0,
-          "sample_index": 419
+          "sample_index": 419,
+          "speed_mps": 5.103211090897275
         },
         {
           "altitude_m": 1642.4,
@@ -7015,7 +7339,8 @@
           "longitude": -104.97511161964671,
           "pace_s_per_km": 194.60261511364695,
           "power_w": 184.0,
-          "sample_index": 424
+          "sample_index": 424,
+          "speed_mps": 5.139143058773698
         },
         {
           "altitude_m": 1642.9,
@@ -7029,7 +7354,8 @@
           "longitude": -104.97481812459537,
           "pace_s_per_km": 193.18064290723711,
           "power_w": 189.0,
-          "sample_index": 429
+          "sample_index": 429,
+          "speed_mps": 5.177093033717938
         },
         {
           "altitude_m": 1643.4,
@@ -7043,7 +7369,8 @@
           "longitude": -104.97452462954404,
           "pace_s_per_km": 191.7617466140432,
           "power_w": 194.0,
-          "sample_index": 434
+          "sample_index": 434,
+          "speed_mps": 5.215521016595176
         },
         {
           "altitude_m": 1643.9,
@@ -7057,7 +7384,8 @@
           "longitude": -104.9742311344927,
           "pace_s_per_km": 190.40135858700611,
           "power_w": 199.0,
-          "sample_index": 439
+          "sample_index": 439,
+          "speed_mps": 5.252901374689827
         },
         {
           "altitude_m": 1644.4,
@@ -7071,7 +7399,8 @@
           "longitude": -104.97393763944136,
           "pace_s_per_km": 189.14922827862972,
           "power_w": 204.0,
-          "sample_index": 444
+          "sample_index": 444,
+          "speed_mps": 5.287781529547374
         },
         {
           "altitude_m": 1644.9,
@@ -7085,7 +7414,8 @@
           "longitude": -104.97364414439002,
           "pace_s_per_km": 188.04829164480537,
           "power_w": 209.0,
-          "sample_index": 449
+          "sample_index": 449,
+          "speed_mps": 5.3188331045707855
         },
         {
           "altitude_m": 1645.4,
@@ -7099,7 +7429,8 @@
           "longitude": -104.97335064933868,
           "pace_s_per_km": 187.13410046191171,
           "power_w": 184.0,
-          "sample_index": 454
+          "sample_index": 454,
+          "speed_mps": 5.344894820544596
         },
         {
           "altitude_m": 1645.9,
@@ -7113,7 +7444,8 @@
           "longitude": -104.97305715428736,
           "pace_s_per_km": 186.43464920574803,
           "power_w": 189.0,
-          "sample_index": 459
+          "sample_index": 459,
+          "speed_mps": 5.365007071084619
         },
         {
           "altitude_m": 1646.4,
@@ -7127,7 +7459,8 @@
           "longitude": -104.97276365923602,
           "pace_s_per_km": 185.97043937169167,
           "power_w": 194.0,
-          "sample_index": 464
+          "sample_index": 464,
+          "speed_mps": 5.378438513185301
         },
         {
           "altitude_m": 1646.8,
@@ -7141,7 +7474,8 @@
           "longitude": -104.97252886319495,
           "pace_s_per_km": 185.7775394544421,
           "power_w": 198.0,
-          "sample_index": 468
+          "sample_index": 468,
+          "speed_mps": 5.384039594041042
         },
         {
           "altitude_m": 1647.3,
@@ -7155,7 +7489,8 @@
           "longitude": -104.97223536814361,
           "pace_s_per_km": 185.76513913670982,
           "power_w": 203.0,
-          "sample_index": 473
+          "sample_index": 473,
+          "speed_mps": 5.384400058614119
         },
         {
           "altitude_m": 1647.8,
@@ -7169,7 +7504,8 @@
           "longitude": -104.97194187309228,
           "pace_s_per_km": 186.00686199022394,
           "power_w": 208.0,
-          "sample_index": 478
+          "sample_index": 478,
+          "speed_mps": 5.377382269782629
         },
         {
           "altitude_m": 1648.3,
@@ -7183,7 +7519,8 @@
           "longitude": -104.97164837804094,
           "pace_s_per_km": 186.4959598023634,
           "power_w": 183.0,
-          "sample_index": 483
+          "sample_index": 483,
+          "speed_mps": 5.363238150114739
         },
         {
           "altitude_m": 1648.8,
@@ -7197,7 +7534,8 @@
           "longitude": -104.9713548829896,
           "pace_s_per_km": 187.21850203061402,
           "power_w": 188.0,
-          "sample_index": 488
+          "sample_index": 488,
+          "speed_mps": 5.342478123511228
         },
         {
           "altitude_m": 1649.3,
@@ -7211,7 +7549,8 @@
           "longitude": -104.97106138793826,
           "pace_s_per_km": 188.15321187956246,
           "power_w": 193.0,
-          "sample_index": 493
+          "sample_index": 493,
+          "speed_mps": 5.315858306291375
         },
         {
           "altitude_m": 1649.8,
@@ -7225,7 +7564,8 @@
           "longitude": -104.97076789288694,
           "pace_s_per_km": 189.27130713156876,
           "power_w": 198.0,
-          "sample_index": 498
+          "sample_index": 498,
+          "speed_mps": 5.284360652425221
         },
         {
           "altitude_m": 1650.3,
@@ -7239,7 +7579,8 @@
           "longitude": -104.9704743978356,
           "pace_s_per_km": 190.53645389079327,
           "power_w": 203.0,
-          "sample_index": 503
+          "sample_index": 503,
+          "speed_mps": 5.249165550598718
         },
         {
           "altitude_m": 1650.8,
@@ -7253,7 +7594,8 @@
           "longitude": -104.97018090278426,
           "pace_s_per_km": 191.90497382030267,
           "power_w": 208.0,
-          "sample_index": 508
+          "sample_index": 508,
+          "speed_mps": 5.2116163857467654
         },
         {
           "altitude_m": 1651.3,
@@ -7267,7 +7609,8 @@
           "longitude": -104.96988740773293,
           "pace_s_per_km": 193.32646598334304,
           "power_w": 183.0,
-          "sample_index": 513
+          "sample_index": 513,
+          "speed_mps": 5.173175772743889
         },
         {
           "altitude_m": 1651.8,
@@ -7281,7 +7624,8 @@
           "longitude": -104.96959391268159,
           "pace_s_per_km": 194.74500445243746,
           "power_w": 188.0,
-          "sample_index": 518
+          "sample_index": 518,
+          "speed_mps": 5.135373577928021
         },
         {
           "altitude_m": 1652.3,
@@ -7295,7 +7639,8 @@
           "longitude": -104.96930041763025,
           "pace_s_per_km": 196.10103812708303,
           "power_w": 193.0,
-          "sample_index": 523
+          "sample_index": 523,
+          "speed_mps": 5.099747518680033
         },
         {
           "altitude_m": 1652.8,
@@ -7309,7 +7654,8 @@
           "longitude": -104.96900692257891,
           "pace_s_per_km": 197.33404144353668,
           "power_w": 198.0,
-          "sample_index": 528
+          "sample_index": 528,
+          "speed_mps": 5.067778061370518
         },
         {
           "altitude_m": 1653.3,
@@ -7323,7 +7669,8 @@
           "longitude": -104.96871342752758,
           "pace_s_per_km": 198.3858414880661,
           "power_w": 203.0,
-          "sample_index": 533
+          "sample_index": 533,
+          "speed_mps": 5.040820428052484
         },
         {
           "altitude_m": 1653.8,
@@ -7337,7 +7684,8 @@
           "longitude": -104.96841993247625,
           "pace_s_per_km": 199.2043924919935,
           "power_w": 208.0,
-          "sample_index": 538
+          "sample_index": 538,
+          "speed_mps": 5.020037616901391
         },
         {
           "altitude_m": 1654.4,
@@ -7351,7 +7699,8 @@
           "longitude": -104.96806773841465,
           "pace_s_per_km": 199.82042720106008,
           "power_w": 184.0,
-          "sample_index": 544
+          "sample_index": 544,
+          "speed_mps": 5.00450874870603
         },
         {
           "altitude_m": 1654.9,
@@ -7365,7 +7714,8 @@
           "longitude": -104.96777424336331,
           "pace_s_per_km": 199.99673952782382,
           "power_w": 189.0,
-          "sample_index": 549
+          "sample_index": 549,
+          "speed_mps": 5.000081884301835
         },
         {
           "altitude_m": 1655.4,
@@ -7379,7 +7729,8 @@
           "longitude": -104.96748074831197,
           "pace_s_per_km": 199.8556544613704,
           "power_w": 194.0,
-          "sample_index": 554
+          "sample_index": 554,
+          "speed_mps": 5.003623636429438
         },
         {
           "altitude_m": 1655.9,
@@ -7393,7 +7744,8 @@
           "longitude": -104.96718725326063,
           "pace_s_per_km": 199.40475996072377,
           "power_w": 199.0,
-          "sample_index": 559
+          "sample_index": 559,
+          "speed_mps": 5.014976286779074
         },
         {
           "altitude_m": 1656.4,
@@ -7407,7 +7759,8 @@
           "longitude": -104.9668937582093,
           "pace_s_per_km": 198.66802380163716,
           "power_w": 204.0,
-          "sample_index": 564
+          "sample_index": 564,
+          "speed_mps": 5.0336365770886005
         },
         {
           "altitude_m": 1657.0,
@@ -7421,7 +7774,8 @@
           "longitude": -104.96654156414769,
           "pace_s_per_km": 197.4612992792215,
           "power_w": 180.0,
-          "sample_index": 570
+          "sample_index": 570,
+          "speed_mps": 5.064501197593472
         },
         {
           "altitude_m": 1657.5,
@@ -7435,7 +7789,8 @@
           "longitude": -104.96624806909637,
           "pace_s_per_km": 196.24569504101936,
           "power_w": 185.0,
-          "sample_index": 575
+          "sample_index": 575,
+          "speed_mps": 5.095976070741926
         },
         {
           "altitude_m": 1658.0,
@@ -7449,7 +7804,8 @@
           "longitude": -104.96595457404503,
           "pace_s_per_km": 194.90039194451498,
           "power_w": 190.0,
-          "sample_index": 580
+          "sample_index": 580,
+          "speed_mps": 5.1312660907483405
         },
         {
           "altitude_m": 1658.5,
@@ -7463,7 +7819,8 @@
           "longitude": -104.96566107899369,
           "pace_s_per_km": 193.48582883840106,
           "power_w": 195.0,
-          "sample_index": 585
+          "sample_index": 585,
+          "speed_mps": 5.1689013680475
         },
         {
           "altitude_m": 1659.0,
@@ -7477,7 +7834,8 @@
           "longitude": -104.96536758394235,
           "pace_s_per_km": 192.06181032740977,
           "power_w": 200.0,
-          "sample_index": 590
+          "sample_index": 590,
+          "speed_mps": 5.207347261313771
         },
         {
           "altitude_m": 1659.5,
@@ -7491,7 +7849,8 @@
           "longitude": -104.96507408889101,
           "pace_s_per_km": 190.75198202618242,
           "power_w": 205.0,
-          "sample_index": 595
+          "sample_index": 595,
+          "speed_mps": 5.2450699647288275
         },
         {
           "altitude_m": 1659.8500000000156,
@@ -7505,7 +7864,8 @@
           "longitude": -104.96478059383968,
           "pace_s_per_km": null,
           "power_w": 180.0,
-          "sample_index": 600
+          "sample_index": 600,
+          "speed_mps": null
         }
       ],
       "selection": "nearest_axis",

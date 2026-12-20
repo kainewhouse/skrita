@@ -571,9 +571,29 @@ def activity_stats(
             previous = piece_by_index.get(i - 1)
             p = piece_by_index.get(i)
             speed = p.speed if p and p.moving and p.speed > 0 else None
+            timestamp = sample.time.timestamp() if sample.time else None
+            range_index = bisect_right(timer.ends, timestamp) if timestamp is not None else 0
+            active = not timer.explicit or (
+                timestamp is not None
+                and range_index < len(timer.ranges)
+                and timer.ranges[range_index][0] <= timestamp
+            )
+            display_speed = sample.speed_mps if active else None
+            if (
+                display_speed is None
+                and active
+                and p is not None
+                and timestamp is not None
+                and p.start == timestamp
+                and i + 1 < len(activity.samples)
+                and activity.samples[i + 1].time is not None
+                and p.end == activity.samples[i + 1].time.timestamp()
+            ):
+                display_speed = p.distance / p.seconds
             presence = (
                 smooth[i] is not None,
                 speed is not None,
+                display_speed is not None,
                 bool(p and p.ratio),
                 bool(sample.heart_rate_bpm),
                 sample.cadence_rpm is not None,
@@ -598,6 +618,7 @@ def activity_stats(
                     "distance_m": cumulative[i] if edges else None,
                     "altitude_m": smooth[i],
                     "pace_s_per_km": 1000 / speed if speed else None,
+                    "speed_mps": display_speed,
                     "gap_pace_s_per_km": 1000 / (speed * p.ratio) if speed and p.ratio else None,
                     "heart_rate_bpm": sample.heart_rate_bpm or None,
                     "cadence_rpm": sample.cadence_rpm,

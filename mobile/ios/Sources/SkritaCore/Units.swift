@@ -59,3 +59,37 @@ public enum UnitSystem: String, CaseIterable, Identifiable, Sendable {
         return distanceText(meters)
     }
 }
+
+extension UnitSystem {
+    /// Bounds of the plotted samples, with room for a line even on a flat track.
+    public func elevationDomain(_ meters: [Double]) -> ClosedRange<Double>? {
+        let valid = meters.filter(\.isFinite)
+        guard let low = valid.min(), let high = valid.max() else { return nil }
+        let padding = max(1, (high - low) * 0.08)
+        return elevation(low - padding)...elevation(high + padding)
+    }
+}
+
+/// Presentation choices only. Treat downhill climbing and descent separately
+/// since the recordings can include lifts as well as runs.
+public struct SportDisplay: Sendable {
+    public let sport: String
+    public init(_ sport: String) { self.sport = sport }
+    public var usesPace: Bool { ["running", "trail_running", "walking", "hiking", "indoor_running"].contains(sport) }
+    public var downhill: Bool { ["alpine_skiing", "snowboarding"].contains(sport) }
+    public var bike: Bool { sport.contains("cycling") || sport == "mountain_biking" }
+    public var defaultCharts: Set<String> {
+        var result: Set<String> = ["altitude", usesPace ? "pace" : "speed", "heart"]
+        if bike { result.insert("power") }
+        if sport == "cross_country_skiing" { result.insert("cadence") }
+        return result
+    }
+}
+
+extension UnitSystem {
+    /// Unit conversion for an already-calculated moving split or lap, never a chart sample.
+    public func speedFromPace(_ secondsPerKm: Double?) -> String {
+        guard let secondsPerKm, secondsPerKm > 0, secondsPerKm.isFinite else { return "—" }
+        return speedText(1000 / secondsPerKm)
+    }
+}

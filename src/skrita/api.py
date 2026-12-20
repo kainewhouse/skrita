@@ -18,6 +18,8 @@ from skrita.activity_preview import activity_preview
 from skrita.activity_search import MAX_QUERY_LENGTH, SearchFilters
 from skrita.activity_stats import chart_stream
 from skrita.config import Settings
+from skrita.discovery import DiscoveryScan
+from skrita.discovery import results as discovery_results
 from skrita.garmin_changes import KINDS, ChangeStore
 from skrita.home import RANGES, HomeService
 from skrita.jobs import Queue
@@ -28,12 +30,15 @@ from skrita.pace import WINDOW_DAYS, PaceSettingsInput
 from skrita.photo_store import PhotoStore
 from skrita.photos import DERIVATIVE_LIMITS, MAX_ORIGINAL_BYTES
 from skrita.power import PowerSettingsInput
+from skrita.segment_editor import segment_geometry
 from skrita.training import TrainingSettingsInput
 from skrita.training_log import TrainingLogService
 
 
 class SegmentInput(BaseModel):
     activity_id: str
+    expected_stream_hash: str | None = None
+    expected_sport: str | None = None
     start_index: int = Field(ge=0)
     end_index: int = Field(ge=1)
     name: str = Field(min_length=1, max_length=200)
@@ -70,6 +75,7 @@ def create_app(settings: Settings | None = None, garmin_sync=None) -> FastAPI:
     )
     app.state.library = library
     changes = ChangeStore(library)
+    discovery = DiscoveryScan(library.settings.data_dir)
     app.add_middleware(TrustedHostMiddleware, allowed_hosts=list(library.settings.allowed_hosts))
 
     @app.middleware("http")
@@ -180,8 +186,11 @@ def create_app(settings: Settings | None = None, garmin_sync=None) -> FastAPI:
                 "activities",
                 "records",
                 "segments",
+                "segment_editor",
+                "route_discovery",
                 "file_import",
                 "metadata_overrides",
+                "display_names",
                 "decode_history",
                 "hr_zone_load",
                 "training_trends",
@@ -383,7 +392,7 @@ def create_app(settings: Settings | None = None, garmin_sync=None) -> FastAPI:
             "sample_count": len(canonical.samples),
             "source_format": canonical.source_format,
             "parser_version": canonical.parser_version,
-            "metadata_revision": row["metadata_revision"],
+            "metadata_revision": row["edit_revision"],
             "source_metadata": {"name": canonical.name, "sport": canonical.sport},
             "overrides": {"name": row["name_override"], "sport": row["sport_override"]},
             "analysis_input": json.loads(row["analysis_input_json"] or "null"),
@@ -441,7 +450,7 @@ def create_app(settings: Settings | None = None, garmin_sync=None) -> FastAPI:
         }
 
     def original_file(id_: str, named: bool = False):
-        row, _ = library.activity(id_)
+        row, canonical = library.activity(id_)
         with library.db.connect() as c:
             imported = c.execute(
                 "SELECT * FROM imports WHERE hash=?", (row["import_hash"],)
@@ -451,7 +460,7 @@ def create_app(settings: Settings | None = None, garmin_sync=None) -> FastAPI:
             return FileResponse(
                 path, filename=f"{id_}.{imported['format']}", media_type="application/octet-stream"
             )
-        header = track_export.content_disposition(row["name"], row["start"], imported["format"])
+        header = track_export.content_disposition(canonical.name, row["start"], imported["format"])
         return FileResponse(
             path, media_type="application/octet-stream", headers={"Content-Disposition": header}
         )
@@ -467,7 +476,7 @@ def create_app(settings: Settings | None = None, garmin_sync=None) -> FastAPI:
         if fmt not in track_export.FORMATS:
             raise HTTPException(404, "Unknown export format")
         row, canonical = library.activity(id_)
-        effective = canonical.model_copy(update={"name": row["name"], "sport": row["sport"]})
+        effective = effective_activity(canonical, row)
         try:
             body = track_export.export_activity(effective, fmt)
         except track_export.ExportUnavailable as exc:
@@ -478,7 +487,7 @@ def create_app(settings: Settings | None = None, garmin_sync=None) -> FastAPI:
             media_type=media_type,
             headers={
                 "Content-Disposition": track_export.content_disposition(
-                    row["name"], row["start"], extension
+                    canonical.name, row["start"], extension
                 )
             },
         )
@@ -597,6 +606,27 @@ def create_app(settings: Settings | None = None, garmin_sync=None) -> FastAPI:
     def records(sport: str | None = None):
         return library.records(sport or None)
 
+    @app.get("/api/activities/{id_}/segment-geometry")
+    def editor_geometry(
+        id_: str,
+        start_index: int | None = None,
+        end_index: int | None = None,
+        max_points: int = Query(2000, ge=2, le=2000),
+    ):
+        return segment_geometry(library, id_, start_index, end_index, max_points)
+
+    @app.get("/api/discovery")
+    def discover():
+        return discovery_results(library) | {
+            "scanning": discovery.running,
+            "scan_failed": discovery.failed,
+        }
+
+    @app.post("/api/discovery/scan", status_code=202)
+    def scan_history():
+        discovery.start()
+        return {"accepted": True}
+
     @app.get("/api/routes")
     def routes():
         with library.db.connect() as c:
@@ -630,7 +660,14 @@ def create_app(settings: Settings | None = None, garmin_sync=None) -> FastAPI:
 
     @app.post("/api/segments", status_code=201)
     def segment(body: SegmentInput):
-        return library.create_segment(body.activity_id, body.start_index, body.end_index, body.name)
+        return library.create_segment(
+            body.activity_id,
+            body.start_index,
+            body.end_index,
+            body.name,
+            expected_stream_hash=body.expected_stream_hash,
+            expected_sport=body.expected_sport,
+        )
 
     @app.put("/api/segments/{id_}")
     def revise_segment(id_: str, body: SegmentInput):

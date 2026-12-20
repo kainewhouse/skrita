@@ -23,8 +23,8 @@ Status: **done**, **partial**, **planned** (method documented, not built), **mis
 | --- | --- | --- | --- | --- |
 | Running best efforts | partial | 400 m, 1 km, mile, 5K, 10K, half, marathon. Missing ½ mile, 2 mile, 15K, 10 mile, 20K, 30K, 50K. No yearly view. | [ALGORITHMS § Best efforts](ALGORITHMS.md#best-efforts-and-records) | yes |
 | Cycling best efforts | partial | Same distance and power targets, separated by sport. | Same | yes |
-| Matched activities (repeated routes) | done (synthetic only) | Backend plus iPhone/web activity cards with bounded recent route history. Not validated on labelled real tracks. | [ALGORITHMS § Whole routes](ALGORITHMS.md#whole-routes) | yes |
-| Personal segment efforts and PRs | done (synthetic only) | Backend plus iPhone/web current-definition effort ranks, exclusions and timing bounds. Segments are created by original sample index. | [ALGORITHMS § Personal segments](ALGORITHMS.md#personal-segments) | yes |
+| Matched activities (repeated routes) | done (synthetic only) | Explore routes lists repeated whole paths, month counts and outings. Activity detail has a bounded route history. Not validated on labelled real tracks. | [ALGORITHMS § Whole routes](ALGORITHMS.md#whole-routes) | yes |
+| Personal segment efforts and PRs | done (synthetic only) | Backend plus iPhone/web current-definition effort ranks, exclusions and timing bounds. Manual iPhone trimming and repeat-based suggestions use original sample indices. Real-track accuracy still needs labels. | [ALGORITHMS § Personal segments](ALGORITHMS.md#personal-segments) | yes |
 | Segment effort comparison and time gap | missing | | | |
 | Community leaderboards, Live Segments | out of scope | | | no |
 
@@ -38,11 +38,11 @@ Status: **done**, **partial**, **planned** (method documented, not built), **mis
 | Heart rate, cadence, power averages | done | Time-weighted. | Same | yes |
 | Laps | done | Original device laps plus separate derived lap moving/pace/GAP, HR/cadence/power, coverage and warnings on iPhone/web. Lap method 1.0.0 is synthetic-validated. | | yes |
 | Distance splits | done | Km/mile splits, partials, moving pace, GAP, elevation change, HR/cadence; iPhone table. Gaps/pauses reset blocks. | Same | yes |
-| Map | partial | iPhone activity-card previews, MapKit header and full-screen view with track/start/finish and chart-selected position; web SVG outline. Segment markers remain. | | yes |
-| Interactive charts | partial | Bounded aligned server streams; linked iPhone and web distance charts for elevation, pace/GAP, HR, cadence and power; selection highlights the track. | Same | yes |
+| Map | partial | iPhone activity-card previews, MapKit standard and satellite views, route fitting and full-screen view with track/start/finish and chart-selected position; web SVG outline. Segment markers remain. | | yes |
+| Interactive charts | partial | Bounded aligned server streams; linked iPhone and web distance charts for elevation, pace/GAP, HR, cadence and power; selection highlights the track. iPhone adds speed and scales elevation to the plotted range. | Same | yes |
 | Pace zones (GAP-based, six zones) | missing | Needs GAP. | | yes |
 | Calories | done (device value) | iPhone shows source calories when present; no inferred calorie formula. | | yes |
-| Photos on activities, swipeable with the map | partial | Native picker, map/photo carousel, full-screen viewer and cover ordering implemented; adding and deleting confirmed on a physical iPhone. Cards retain map/track with photo badge. Web viewing, upload, ordering and delete are implemented. Garmin media import remains. | | yes |
+| Photos on activities, swipeable with the map | partial | Native picker, photo strip below the map, full-screen viewer and cover ordering implemented; adding and deleting confirmed on a physical iPhone. Cards retain map/track with photo badge. Web viewing, upload, ordering and delete are implemented. Garmin media import remains. | | yes |
 | Export GPX and other track formats | done | `GET /api/activities/{id}/export/{gpx,tcx,kml,geojson,csv,original}`; web detail has an Export selector; iPhone ⋯ menu → Export track opens the share sheet. GPX/KML/GeoJSON need GPS (409 otherwise); GPX carries hr/cad but not power (TCX does). | | yes |
 | Edit actions: crop, split, correct elevation/distance, hide map ends | missing | Later. | | yes |
 

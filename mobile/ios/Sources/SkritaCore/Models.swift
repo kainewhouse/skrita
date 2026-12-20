@@ -39,7 +39,7 @@ public struct Analysis: Codable, Sendable {
 
 public struct ActivitySummary: Codable, Identifiable, Sendable {
     public let id: String
-    public let name: String
+    public fileprivate(set) var name: String
     public let sport: String
     public let start: String?
     public let end: String?
@@ -57,7 +57,7 @@ public struct ActivitySummary: Codable, Identifiable, Sendable {
 public struct PersonalRecord: Codable, Identifiable, Sendable {
     public let id: String
     public let activityId: String
-    public let name: String
+    public fileprivate(set) var name: String
     public let sport: String
     public let kind: String
     public let target: Double
@@ -99,8 +99,8 @@ public struct ServerStatus: Codable, Sendable {
 
 public struct WireLibrary: Codable, Sendable {
     public let capabilities: Capabilities
-    public let activities: [ActivitySummary]
-    public let records: [PersonalRecord]
+    public fileprivate(set) var activities: [ActivitySummary]
+    public fileprivate(set) var records: [PersonalRecord]
     public let segments: [SegmentSummary]
     public let status: ServerStatus
     public let training: TrainingSeries?
@@ -150,7 +150,7 @@ public struct LibrarySnapshot: Codable, Sendable {
     public let endpoint: String
     public let savedAt: Date
     public let truncated: Bool
-    public let library: WireLibrary
+    public fileprivate(set) var library: WireLibrary
 
     public init(endpoint: String, library: WireLibrary, truncated: Bool = false, savedAt: Date = Date()) {
         self.schemaVersion = 1
@@ -235,6 +235,7 @@ public struct ActivityChartPoint: Codable, Identifiable, Sendable {
     public let elapsedS: Double?
     public let distanceM: Double?
     public let altitudeM: Double?
+    public let speedMps: Double?
     public let paceSPerKm: Double?
     public let gapPaceSPerKm: Double?
     public let heartRateBpm: Double?
@@ -245,6 +246,8 @@ public struct ActivityChartPoint: Codable, Identifiable, Sendable {
 }
 
 public struct ActivityCharts: Codable, Sendable {
+    public let streamHash: String?
+    public let sport: String?
     public let analysisVersion: String
     public let axis: String
     public let totalSamples: Int
@@ -349,5 +352,40 @@ public struct ActivityPreview: Codable, Sendable {
         self.activityId = activityId; self.previewVersion = previewVersion; self.streamHash = streamHash
         self.metadataRevision = metadataRevision; self.totalSamples = totalSamples
         self.points = points; self.truncated = truncated
+    }
+}
+
+public struct ActivityMetadata: Decodable, Sendable {
+    public struct Values: Decodable, Sendable {
+        public let name: String?
+        public let sport: String?
+    }
+    public let id: String
+    public let revision: Int
+    public let source: Values
+    public let overrides: Values
+    public let effective: Values
+}
+
+extension ActivitySummary {
+    public func displaying(_ title: String) -> Self {
+        var copy = self
+        copy.name = title
+        return copy
+    }
+}
+
+extension LibrarySnapshot {
+    /// A successful PATCH updates only the labels we already have. The rest
+    /// of the snapshot is still as old as savedAt, including any truncation.
+    public func displaying(_ title: String, for id: String) -> Self {
+        var copy = self
+        if let index = library.activities.firstIndex(where: { $0.id == id }) {
+            copy.library.activities[index].name = title
+        }
+        for index in library.records.indices where library.records[index].activityId == id {
+            copy.library.records[index].name = title
+        }
+        return copy
     }
 }

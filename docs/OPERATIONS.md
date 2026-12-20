@@ -83,7 +83,7 @@ The `--data-dir` option precedes the command. Its default is `$SKRITA_DATA_DIR` 
 
 Originals, current and historically referenced canonical streams, and library metadata are included in snapshots, including soft-deleted activities and failed imports. The inbox, unreferenced temporary/orphan files, and credentials are not included. Export produces one source canonical activity plus effective metadata, overrides, current analysis and input provenance per NDJSON line; it is an interchange format, not a complete backup.
 
-`rebuild` recalculates from the current canonical streams. `reparse` explicitly decodes archived originals with the installed parser and records successful decode history. Changed session counts or multi-session boundaries require explicit mapping and fail safely, retaining prior results. Metadata edits require the revision returned by `metadata`; null/clear restores the decoded source value. Edits preserve originals, invalidate old results immediately, and queue recalculation.
+`rebuild` recalculates from the current canonical streams. `reparse` explicitly decodes archived originals with the installed parser and records successful decode history. Changed session counts or multi-session boundaries require explicit mapping and fail safely, retaining prior results. Metadata edits require the revision returned by `metadata`; null/clear restores the decoded source value. Sport edits invalidate old results immediately and queue recalculation. Display names change labels and search only. Both preserve originals.
 
 ## What is implemented
 
@@ -109,3 +109,7 @@ node --check src/skrita/static/app.js
 ```
 
 Tests generate fictional recordings, including actual FIT binary files using Garmin's encoder. They do not need network access, a Garmin account, or personal data. Coverage includes numerical semantics, malformed files, matching adversaries, database/job concurrency, backup round trips, source checkpoint replay, HTTP boundaries, and end-to-end processing. The currently installed Starlette emits a test-client deprecation warning for HTTPX; requests/tests still pass. GitHub Actions runs the Python checks on every push (`.github/workflows/ci.yml`). The iPhone tests run locally; see [mobile/ios/README.md](../mobile/ios/README.md#tests).
+
+## Route discovery
+
+Use **Home → Explore routes and segments** to scan or update suggestions. The equivalent command is `.venv/bin/skrita --data-dir data/personal discover`. It opens SQLite read-only and verifies archived streams when building sketches. Private compressed GPS sketches and the atomically replaced report live under the library's ignored `discovery/` directory. Treat these as sensitive. They are disposable, excluded from backups and can be regenerated after restore. Stale sketches can remain on disk after an activity is deleted. The scan runs independently of the import queue. An interrupted scan must be requested again. See [the discovery method](ALGORITHMS.md#route-discovery-100).

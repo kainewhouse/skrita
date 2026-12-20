@@ -43,3 +43,32 @@ final class UnitsTests: XCTestCase {
         XCTAssertEqual(UnitSystem.imperial.targetText(2500), "1.55 mi")
     }
 }
+
+extension UnitsTests {
+    func testElevationDomainFollowsPlottedSamples() throws {
+        XCTAssertNil(UnitSystem.metric.elevationDomain([.nan, .infinity]))
+        XCTAssertEqual(UnitSystem.metric.elevationDomain([1500, 1525, 1510]), 1498...1527)
+        XCTAssertEqual(UnitSystem.metric.elevationDomain([-8, -8]), -9 ... -7)
+        let feet = try XCTUnwrap(UnitSystem.imperial.elevationDomain([1500, 1525]))
+        XCTAssertEqual(feet.lowerBound, 1498 / 0.3048, accuracy: 0.0001)
+        XCTAssertEqual(feet.upperBound, 1527 / 0.3048, accuracy: 0.0001)
+    }
+}
+
+extension UnitsTests {
+    func testSportDefaultsAndMovingSpeedConversion() throws {
+        for sport in ["cycling", "e_cycling", "alpine_skiing", "cross_country_skiing", "snowboarding"] {
+            XCTAssertTrue(SportDisplay(sport).defaultCharts.contains("speed"))
+            XCTAssertFalse(SportDisplay(sport).defaultCharts.contains("pace"))
+        }
+        XCTAssertTrue(SportDisplay("alpine_skiing").downhill)
+        XCTAssertFalse(SportDisplay("cross_country_skiing").downhill)
+        XCTAssertTrue(SportDisplay("running").defaultCharts.contains("pace"))
+        XCTAssertEqual(UnitSystem.metric.speedFromPace(200), "18 km/h")
+        XCTAssertEqual(UnitSystem.imperial.speedFromPace(200), "11 mph")
+        XCTAssertEqual(UnitSystem.metric.speedFromPace(0), "—")
+        let ride = try XCTUnwrap(APIJSON.demo().library.activities.first)
+        let charts = try XCTUnwrap(APIJSON.demoActivity(ride.id).charts)
+        XCTAssertTrue(charts.points.contains { ($0.speedMps ?? 0) > 0 })
+    }
+}

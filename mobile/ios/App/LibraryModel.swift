@@ -13,6 +13,8 @@ final class LibraryModel: ObservableObject {
     private var repository: LibraryRepository?
     private var client: APIClient?
     private var generation = UUID()
+    @Published private var displayNameOverrides: [String: String] = [:]
+    @Published private(set) var nameEditEpoch = 0
     private let cache: SnapshotStore
     private var started = false
     @Published private(set) var previewEpoch = UUID()
@@ -29,6 +31,14 @@ final class LibraryModel: ObservableObject {
     /// (roadmap item 10; the rest lives in ActivityPhotos.swift).
     @Published var photoOverrides: [String: PhotoCardInfo] = [:]
     var photoClient: APIClient? { client }
+    var segmentClient: APIClient? { isDemo ? nil : client }
+    var supportsSegmentEditor: Bool {
+        segmentClient != nil && snapshot?.library.capabilities.features.contains("segment_editor") == true
+    }
+    var supportsDiscovery: Bool {
+        segmentClient != nil && snapshot?.library.capabilities.features.contains("route_discovery") == true
+    }
+    func segmentsDidChange() async { await refresh() }
     var photoGeneration: UUID { generation }
 
     // Activities list: server keyset pages when advertised, otherwise the same filters
@@ -278,6 +288,7 @@ final class LibraryModel: ObservableObject {
     func connect(url: String, token: String) async {
         let current = UUID()
         generation = current
+        displayNameOverrides.removeAll()
         clearPreviews()
         isRefreshing = true
         error = nil
@@ -307,13 +318,25 @@ final class LibraryModel: ObservableObject {
     func refresh() async {
         guard let repository, !isRefreshing else { return }
         let current = generation
+        let nameEpoch = nameEditEpoch
         isRefreshing = true
         error = nil
         defer { if generation == current { isRefreshing = false } }
         do {
             let result = try await repository.refresh()
             guard generation == current else { return }
-            snapshot = result
+            if nameEpoch == nameEditEpoch {
+                snapshot = result
+                displayNameOverrides.removeAll()
+            } else {
+                // An edit landed while a now-stale refresh was in flight.
+                let updated = displayNameOverrides.reduce(result) { $0.displaying($1.value, for: $1.key) }
+                snapshot = updated
+                let ticket = await cache.ticket()
+                guard generation == current else { return }
+                try await cache.save(updated, ticket: ticket)
+                guard generation == current else { return }
+            }
             clearPreviews()
             message = "Connected"
             await reloadList()
@@ -328,6 +351,7 @@ final class LibraryModel: ObservableObject {
     func useDemo() async {
         let current = UUID()
         generation = current
+        displayNameOverrides.removeAll()
         clearPreviews()
         isRefreshing = false
         repository = nil
@@ -358,6 +382,52 @@ final class LibraryModel: ObservableObject {
     }
 
     var exportFormats: [String] { isDemo ? [] : snapshot?.library.capabilities.exportFormats ?? [] }
+
+    var supportsDisplayNames: Bool { !isDemo && client != nil && snapshot?.library.capabilities.features.contains("display_names") == true }
+
+    func activityMetadata(_ id: String) async throws -> ActivityMetadata {
+        guard supportsDisplayNames, let client else { throw APIError.cancelled }
+        let current = generation
+        let result = try await client.activityMetadata(id)
+        guard generation == current else { throw APIError.cancelled }
+        guard result.id == id else { throw APIError.invalidResponse }
+        return result
+    }
+
+    func displayName(for activity: ActivitySummary) -> String {
+        displayName(id: activity.id, fallback: activity.name)
+    }
+
+    func displayName(id: String, fallback: String) -> String {
+        displayNameOverrides[id] ?? fallback
+    }
+
+    func saveActivityName(_ metadata: ActivityMetadata, name: String?) async throws {
+        guard supportsDisplayNames, let client else { throw APIError.cancelled }
+        guard let effective = name ?? metadata.source.name else { throw APIError.invalidResponse }
+        let current = generation
+        let id = metadata.id
+        let ticket = await cache.ticket()
+        guard generation == current else { throw APIError.cancelled }
+        try await client.setActivityName(id, name: name, revision: metadata.revision)
+        guard generation == current else { throw APIError.cancelled }
+        displayNameOverrides[id] = effective
+        nameEditEpoch += 1
+        if let index = listed.firstIndex(where: { $0.id == id }) {
+            listed[index] = listed[index].displaying(effective)
+        }
+        if let updated = snapshot?.displaying(effective, for: id) {
+            snapshot = updated
+            do { try await cache.save(updated, ticket: ticket) }
+            catch {
+                guard generation == current else { throw APIError.cancelled }
+                self.error = "Name saved. Refresh to update your offline copy."
+            }
+        }
+        guard generation == current else { throw APIError.cancelled }
+        // Preserve deep scroll position unless a keyword could change membership.
+        if !query.terms.isEmpty { await reloadList() }
+    }
 
     func activityBundle(_ activity: ActivitySummary) async throws -> ActivityBundle {
         let current = generation

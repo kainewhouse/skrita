@@ -26,6 +26,7 @@ def parser() -> argparse.ArgumentParser:
     )
     commands = root.add_subparsers(dest="command", required=True)
     commands.add_parser("init", help="Create the library and apply database migrations")
+    commands.add_parser("discover", help="Scan local history for repeated directed segments")
     ingest = commands.add_parser(
         "import", help="Import files or directories of FIT/GPX/TCX recordings"
     )
@@ -215,6 +216,10 @@ def _start_garmin(library: Library, stop: threading.Event, sync=None) -> threadi
 
 def execute(args) -> dict | None:
     settings = Settings(args.data_dir.resolve()) if args.data_dir else Settings.from_env()
+    if args.command == "discover":
+        from skrita.discovery import scan
+
+        return scan(settings.data_dir)
     if args.command == "create-access-token":
         from skrita.access import create_access_token
 
@@ -487,7 +492,7 @@ def execute(args) -> dict | None:
                             "id": row["id"],
                             "activity": activity.model_dump(mode="json"),
                             "metadata": {
-                                "revision": current["metadata_revision"],
+                                "revision": current["edit_revision"],
                                 "name": current["name"],
                                 "sport": current["sport"],
                                 "overrides": {

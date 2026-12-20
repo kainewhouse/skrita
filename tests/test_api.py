@@ -144,3 +144,34 @@ def test_training_api_missing_settings_history_and_daily_series(client):
     assert series.json()["days"][0]["load"] == 20
     assert series.json()["days"][1]["load"] == 0
     assert client.get("/api/training/series?start=2026-01-02&end=2026-01-01").status_code == 422
+
+
+def test_display_name_api_preserves_results_and_exposes_edit_revision(client):
+    headers = {"X-Skrita-Client": "local"}
+    client.post("/api/imports?filename=ride.gpx", content=gpx_bytes(), headers=headers)
+    Worker(client.app.state.library).drain()
+    activity_id = client.get("/api/activities").json()[0]["id"]
+    path = f"/api/activities/{activity_id}"
+    before = client.get(path).json()
+    exports = {
+        fmt: client.get(f"{path}/export/{fmt}")
+        for fmt in ("gpx", "tcx", "geojson", "kml", "csv", "original")
+    }
+    assert "display_names" in client.get("/api/capabilities").json()["features"]
+    response = client.patch(
+        path + "/metadata", json={"expected_revision": 0, "name": "New name"}, headers=headers
+    )
+    assert response.status_code == 200
+    after = client.get(path).json()
+    assert after["metadata_revision"] == 1
+    assert after["name"] == "New name"
+    assert after["analysis"] == before["analysis"]
+    assert after["analysis_input"] == before["analysis_input"]
+    assert client.get(path + "/metadata").json()["revision"] == 1
+
+    for fmt, original in exports.items():
+        download = client.get(f"{path}/export/{fmt}")
+        assert download.status_code == original.status_code == 200
+        assert download.content == original.content
+        assert download.headers["content-disposition"] == original.headers["content-disposition"]
+    assert client.get("/api/activities/search?q=New%20name").json()["total"] == 1

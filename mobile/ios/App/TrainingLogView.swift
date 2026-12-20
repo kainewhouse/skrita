@@ -19,7 +19,7 @@ struct TrainingLogView: View {
     @FocusState private var yearFieldFocused: Bool
 
     private var reloadKey: String {
-        "\(model.connectionGeneration)|\(year)|\(month)|\(sport ?? "all")|\(showYear)"
+        "\(model.nameEditEpoch)|\(model.connectionGeneration)|\(year)|\(month)|\(sport ?? "all")|\(showYear)"
     }
 
     var body: some View {

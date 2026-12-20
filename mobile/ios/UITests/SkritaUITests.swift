@@ -39,17 +39,18 @@ final class SkritaUITests: XCTestCase {
         fullMap.tap()
         XCTAssertTrue(app.navigationBars["Activity map"].waitForExistence(timeout: 10))
         app.buttons["Done"].tap()
-        for _ in 0..<8 {
-            if app.segmentedControls["splitUnits"].waitForExistence(timeout: 3) { break }
-            app.swipeUp()
+        for id in ["activityChart_altitude", "activityChart_speed"] {
+            let chart = app.descendants(matching: .any)[id]
+            for _ in 0..<7 where !chart.exists { app.swipeUp() }
+            XCTAssertTrue(chart.exists)
         }
+        let chartShot = XCTAttachment(screenshot: app.screenshot())
+        chartShot.name = "Elevation and speed"
+        chartShot.lifetime = .keepAlways
+        add(chartShot)
+        for _ in 0..<10 where !app.segmentedControls["splitUnits"].isHittable { app.swipeUp() }
         XCTAssertTrue(app.segmentedControls["splitUnits"].exists)
         app.segmentedControls["splitUnits"].buttons["Miles"].tap()
-        for _ in 0..<6 {
-            if app.descendants(matching: .any)["activityChart_altitude"].exists { break }
-            app.swipeUp()
-        }
-        XCTAssertTrue(app.descendants(matching: .any)["activityChart_altitude"].exists)
         app.navigationBars.buttons.element(boundBy: 0).tap()
         app.tabBars.buttons["Training"].tap()
         XCTAssertTrue(app.navigationBars["Training"].exists)
@@ -68,6 +69,132 @@ final class SkritaUITests: XCTestCase {
         app.tabBars.buttons["Settings"].tap()
         XCTAssertTrue(app.textFields["serverURL"].waitForExistence(timeout: 10))
         XCTAssertTrue(app.secureTextFields["serverToken"].waitForExistence(timeout: 10))
+    }
+
+    @MainActor
+    func testSimulatorDisplayNameAndMap() throws {
+        let server = ProcessInfo.processInfo.environment["SKRITA_UITEST_URL"] ?? "http://127.0.0.1:8765"
+        let app = XCUIApplication()
+        app.launchArguments = ["--uitest-server", server]
+        app.launch()
+        XCTAssertTrue(app.staticTexts["Connected"].waitForExistence(timeout: 30))
+        let original = "Demo ride 5 — synthetic"
+        let edited = original + " loop"
+        func shot(_ name: String) {
+            let attachment = XCTAttachment(screenshot: app.screenshot())
+            attachment.name = name
+            attachment.lifetime = .keepAlways
+            add(attachment)
+        }
+        XCTAssertTrue(app.descendants(matching: .any)["homeThisWeekCard"].firstMatch.waitForExistence(timeout: 15))
+        shot("Home")
+        app.tabBars.buttons["Activities"].tap()
+        XCTAssertTrue(app.staticTexts[original].waitForExistence(timeout: 15))
+        XCTAssertTrue(app.descendants(matching: .any)["activityCardMap"].firstMatch.waitForExistence(timeout: 10))
+        shot("Feed")
+        app.staticTexts[original].tap()
+        XCTAssertTrue(app.buttons["Show satellite map"].waitForExistence(timeout: 10))
+        shot("Detail")
+        app.buttons["Show satellite map"].tap()
+        XCTAssertTrue(app.buttons["Show standard map"].waitForExistence(timeout: 10))
+        app.maps.firstMatch.swipeLeft()
+        app.buttons["Fit entire route"].tap()
+        app.buttons["Show standard map"].tap()
+        app.buttons["Activity actions"].tap()
+        app.buttons["Rename activity"].tap()
+        let field = app.descendants(matching: .any)["activityNameField"].firstMatch
+        XCTAssertTrue(field.waitForExistence(timeout: 10))
+        field.tap()
+        dismissSystemPrompts()
+        field.typeText(" loop")
+        shot("Rename")
+        app.buttons["Save"].tap()
+        XCTAssertTrue(app.staticTexts[edited].waitForExistence(timeout: 15))
+        app.navigationBars.buttons.element(boundBy: 0).tap()
+        XCTAssertTrue(app.staticTexts[edited].waitForExistence(timeout: 10))
+        app.staticTexts[edited].tap()
+        app.buttons["Activity actions"].tap()
+        app.buttons["Rename activity"].tap()
+        let restore = app.buttons["Restore original name"]
+        XCTAssertTrue(restore.waitForExistence(timeout: 10))
+        restore.tap()
+        XCTAssertTrue(app.navigationBars["Activity"].waitForExistence(timeout: 15))
+        XCTAssertTrue(app.staticTexts[original].waitForExistence(timeout: 10))
+        app.navigationBars.buttons.element(boundBy: 0).tap()
+        XCTAssertTrue(app.staticTexts[original].waitForExistence(timeout: 10))
+    }
+
+    @MainActor
+    func testSimulatorOnThisDay() throws {
+        let server = ProcessInfo.processInfo.environment["SKRITA_UITEST_URL"] ?? "http://127.0.0.1:8765"
+        let app = XCUIApplication()
+        app.launchArguments = ["--uitest-server", server, "--uitest-anniversary"]
+        app.launch()
+        XCTAssertTrue(app.staticTexts["Connected"].waitForExistence(timeout: 30))
+        app.tabBars.buttons["Activities"].tap()
+        let memory = app.buttons["anniversaryActivity"]
+        for _ in 0..<3 where !memory.isHittable { app.swipeUp() }
+        XCTAssertTrue(memory.waitForExistence(timeout: 10))
+        XCTAssertTrue(app.staticTexts["1 year ago · Cycling"].exists)
+        let shot = XCTAttachment(screenshot: app.screenshot())
+        shot.name = "On this day"
+        shot.lifetime = .keepAlways
+        add(shot)
+        memory.tap()
+        XCTAssertTrue(app.staticTexts["Demo ride 3 — synthetic"].waitForExistence(timeout: 10))
+        app.navigationBars.buttons.element(boundBy: 0).tap()
+        let dismiss = app.buttons["Dismiss memory"]
+        for _ in 0..<3 where !dismiss.isHittable { app.swipeDown() }
+        dismiss.tap()
+        XCTAssertTrue(memory.waitForNonExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["3 activities"].exists)
+    }
+
+    @MainActor
+    func testSimulatorDiscoveryAndManualSegment() throws {
+        let server = ProcessInfo.processInfo.environment["SKRITA_UITEST_URL"] ?? "http://127.0.0.1:8765"
+        let app = XCUIApplication()
+        app.launchArguments = ["--uitest-server", server]
+        app.launch()
+        XCTAssertTrue(app.staticTexts["Connected"].waitForExistence(timeout: 30))
+        let explore = app.buttons["exploreRoutes"]
+        XCTAssertTrue(explore.waitForExistence(timeout: 15))
+        for _ in 0..<4 where !explore.isHittable { app.swipeUp() }
+        explore.tap()
+        let suggestion = app.buttons["segmentSuggestion"].firstMatch
+        let scan = app.buttons["Scan activity history"]
+        if scan.waitForExistence(timeout: 3) { scan.tap() }
+        XCTAssertTrue(suggestion.waitForExistence(timeout: 30))
+        let shot = XCTAttachment(screenshot: app.screenshot())
+        shot.name = "Explore routes"
+        shot.lifetime = .keepAlways
+        add(shot)
+        suggestion.tap()
+        app.buttons["reviewSegment"].tap()
+        let editor = app.navigationBars["Create segment"]
+        XCTAssertTrue(editor.waitForExistence(timeout: 12))
+        XCTAssertTrue(app.buttons["Save"].isEnabled)
+        let selected = XCTAttachment(screenshot: app.screenshot())
+        selected.name = "Suggested segment"
+        selected.lifetime = .keepAlways
+        add(selected)
+        app.buttons["Cancel"].tap()
+        app.tabBars.buttons["Activities"].tap()
+        app.staticTexts["Demo ride 5 — synthetic"].tap()
+        app.buttons["Activity actions"].tap()
+        app.buttons["Create segment"].tap()
+        XCTAssertTrue(editor.waitForExistence(timeout: 12))
+        app.buttons["Move start forward"].tap()
+        app.buttons["Move finish backward"].tap()
+        let name = app.textFields["segmentName"]
+        for _ in 0..<3 where !name.isHittable { app.swipeUp() }
+        name.tap()
+        dismissSystemPrompts()
+        name.typeText("Test segment")
+        app.buttons["Save"].tap()
+        XCTAssertTrue(app.alerts["Segment created"].waitForExistence(timeout: 15))
+        app.alerts.buttons["Done"].tap()
+        XCTAssertTrue(editor.waitForNonExistence(timeout: 10))
     }
 
     /// Type into the list's search field (iOS may place it in the navigation bar or tab bar).

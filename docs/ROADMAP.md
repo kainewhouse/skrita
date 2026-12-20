@@ -24,6 +24,9 @@ Status values: **next**, **in progress**, **blocked** (with the blocker), **done
 | 16 | Garmin edit/deletion reconciliation | done | Migration 014. Skrita reports activities deleted in Garmin, sport changes and edited start/distance/duration; the owner accepts or ignores each in Settings, `skrita garmin changes`, or `/api/garmin/changes`. Nothing changes by itself. See [GARMIN.md § Edits and deletions](GARMIN.md#edits-and-deletions-in-garmin). |
 | 17 | iPhone app on a physical device over authenticated HTTPS | in progress | Installed on the owner's iPhone (paid developer team, signed by automatic provisioning; team ID passed on the xcodebuild command line, never committed). Server reachable over the owner's Tailscale network on HTTPS port 8766 with the access token. The phone is connected to the live library (December 15). Remaining: the owner's tests of the latest build. Web track exports send the token. See [MOBILE.md § Private remote access](MOBILE.md#private-remote-access). |
 | 18 | Source-revision review, parser session mapping, fuzzy duplicate review, sparse-GPS diagnostics | later | Robustness work listed in PROGRESS.md limitations. |
+| 19 | Display names, anniversaries and iPhone visual refresh | done | Reversible names, occasional anniversary card, Home and Training summaries, route styling, aerial imagery and fit controls. |
+| 20 | Explore routes and create segments | done | Local history scan, repeated routes, seasonal breakdown, suggestions and manual trimming on iPhone. Accuracy remains subject to item 12. |
+| 21 | Sport-specific activity charts | done | Elevation auto-ranging, recorded or interval speed, downhill descent, moving speed in non-foot splits and laps. |
 
 ## Open questions for the user
 

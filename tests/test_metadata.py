@@ -215,3 +215,52 @@ def test_reparse_accepts_refined_multisession_end(library, monkeypatch):
     with library.db.connect() as c:
         assert c.execute("SELECT count(*) FROM decode_runs").fetchone()[0] == 2
         assert c.execute("SELECT count(*) FROM jobs WHERE status='failed'").fetchone()[0] == 0
+
+
+def test_name_edit_preserves_results_and_uses_independent_edit_revision(library):
+    _, id_ = ingest(library)
+    before_row, source = library.activity(id_)
+    before_records = library.records()
+    with library.db.connect() as c:
+        before_jobs = c.execute("SELECT count(*) FROM jobs").fetchone()[0]
+    result = library.update_metadata(id_, MetadataPatch(expected_revision=0, name="Morning ride"))
+    after_row, after_source = library.activity(id_)
+    assert result["revision"] == 1
+    assert after_source == source
+    assert after_row["analysis_json"] == before_row["analysis_json"]
+    assert after_row["metadata_revision"] == before_row["metadata_revision"]
+    assert [{k: v for k, v in r.items() if k != "name"} for r in library.records()] == [
+        {k: v for k, v in r.items() if k != "name"} for r in before_records
+    ]
+    with library.db.connect() as c:
+        assert c.execute("SELECT count(*) FROM jobs").fetchone()[0] == before_jobs
+    with pytest.raises(ConflictError):
+        library.update_metadata(id_, MetadataPatch(expected_revision=0, name="Stale"))
+    library.update_metadata(id_, MetadataPatch(expected_revision=1, name=None))
+    assert library.metadata(id_)["revision"] == 2
+    assert library.metadata(id_)["effective"]["name"] == source.name
+    library.update_metadata(id_, MetadataPatch(expected_revision=2, sport="running"))
+    assert library.activity(id_)[0]["metadata_revision"] == 3
+    assert library.records() == []
+
+
+def test_name_edit_during_analysis_keeps_calculation_valid(library, monkeypatch):
+    _, id_ = ingest(library)
+    before, source = library.activity(id_)
+    analyze = library_module.analyze
+
+    def rename_during_analysis(activity):
+        library.update_metadata(id_, MetadataPatch(expected_revision=0, name="On the ridge"))
+        return analyze(activity)
+
+    monkeypatch.setattr(library_module, "analyze", rename_during_analysis)
+    with library.db.transaction() as c:
+        library._invalidate_analysis(c, id_)
+    assert library.records() == []
+    library.analyze_activity(id_)
+    final, canonical = library.activity(id_)
+    assert final["name"] == "On the ridge"
+    assert final["analysis_json"] == before["analysis_json"]
+    assert final["analysis_input_json"] == before["analysis_input_json"]
+    assert canonical == source
+    assert library.records()

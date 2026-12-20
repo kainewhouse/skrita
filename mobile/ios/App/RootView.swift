@@ -29,18 +29,20 @@ struct ConnectionBanner: View {
     @EnvironmentObject var model: LibraryModel
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
-            Label(model.message, systemImage: model.isDemo ? "sparkles" : "externaldrive.connected.to.line.below")
-                .font(.headline).accessibilityIdentifier("connectionState")
-            if model.isDemo {
-                Text("Three fictional rides to explore the app.").font(.caption).foregroundStyle(.secondary)
-            } else if let saved = model.snapshot?.savedAt {
-                Text("Last refreshed \(saved.formatted(date: .abbreviated, time: .shortened))")
-                    .font(.caption).foregroundStyle(.secondary)
+            HStack(spacing: 7) {
+                Circle().fill(model.isDemo ? Color.orange : model.error == nil ? .trailAccent : .orange)
+                    .frame(width: 8, height: 8)
+                Text(model.message).font(.subheadline.weight(.semibold)).accessibilityIdentifier("connectionState")
+                Spacer(minLength: 3)
+                if !model.isDemo, let saved = model.snapshot?.savedAt {
+                    Text("Updated \(saved, style: .relative) ago").font(.caption).foregroundStyle(.secondary)
+                        .accessibilityLabel("Last refreshed \(saved.formatted())")
+                }
             }
             if let error = model.error { Text(error).font(.caption).foregroundStyle(.orange) }
             if model.isRefreshing { ProgressView("Refreshing") }
         }
-        .padding(.vertical, 4)
+        .padding(.vertical, 1)
     }
 }
 
@@ -56,6 +58,10 @@ struct ActivityView: View {
     @State private var exporting: String?
     @State private var exportError: String?
     @State private var fullMap = false
+    @State private var renaming = false
+    @State private var creatingSegment = false
+    @AppStorage("aerialActivityMap") private var aerial = false
+    private var title: String { model.displayName(for: model.activity(id: activity.id) ?? activity) }
     @StateObject private var photoState = ActivityPhotoState()
 
     var body: some View {
@@ -65,8 +71,14 @@ struct ActivityView: View {
                 if !photoState.photos.isEmpty { photoStrip.listRowInsets(EdgeInsets()) }
             }
             Section {
-                LabeledContent("Sport", value: sportName(activity.sport))
-                if let date = activity.startDate { LabeledContent("Started", value: date.formatted()) }
+                HStack(spacing: 12) {
+                    SportBadge(sport: activity.sport)
+                    VStack(alignment: .leading, spacing: 5) {
+                        Text(title).font(.title2.bold()).fixedSize(horizontal: false, vertical: true)
+                        Text("\(sportName(activity.sport)) · \(activity.startDate?.formatted(date: .abbreviated, time: .shortened) ?? "Date unavailable")")
+                            .font(.subheadline).foregroundStyle(.secondary)
+                    }
+                }.padding(.vertical, 5)
             }
             if let detailError {
                 Section { Text(detailError).font(.caption); Button("Retry activity details") { Task { await loadDetails() } } }
@@ -74,10 +86,19 @@ struct ActivityView: View {
             ActivityStatsBody(activity: activity, bundle: bundle, selectedDistance: $selectedDistance)
 
         }
-        .navigationTitle(activity.name).navigationBarTitleDisplayMode(.inline)
+        .listSectionSpacing(14)
+        .navigationTitle("Activity").navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
                 Menu {
+                    if model.supportsDisplayNames {
+                        Button { renaming = true } label: { Label("Rename activity", systemImage: "pencil") }
+                    }
+                    if model.supportsSegmentEditor {
+                        Button { creatingSegment = true } label: {
+                            Label("Create segment", systemImage: "point.topleft.down.to.point.bottomright.curvepath")
+                        }
+                    }
                     if model.canEditPhotos {
                         Button { photoState.pickerShown = true } label: { Label("Add photos", systemImage: "photo.badge.plus") }
                         #if DEBUG
@@ -110,6 +131,11 @@ struct ActivityView: View {
                     .toolbar { Button("Done") { fullMap = false } }
             }
         }
+        .sheet(isPresented: $creatingSegment) {
+            SegmentEditorLoader(activityID: activity.id, startIndex: nil, endIndex: nil,
+                                suggestedName: "", expectedHash: nil)
+        }
+        .sheet(isPresented: $renaming) { RenameActivity(activity: activity) }
         .sheet(item: $shared) { file in ShareSheet(url: file.url) }
         .alert("Export failed", isPresented: Binding(get: { exportError != nil }, set: { if !$0 { exportError = nil } })) {
             Button("OK", role: .cancel) {}
@@ -120,14 +146,13 @@ struct ActivityView: View {
 
     private var header: some View {
         mapContent
-            .simultaneousGesture(TapGesture().onEnded { if track.count > 1 { fullMap = true } })
             .overlay(alignment: .bottomTrailing) {
                 if track.count > 1 {
                     Button { fullMap = true } label: { Image(systemName: "arrow.up.left.and.arrow.down.right").padding(10).background(.regularMaterial, in: Circle()) }
                         .accessibilityLabel("Open full-screen map").padding()
                 }
             }
-            .frame(height: 300)
+            .frame(height: 320)
     }
 
     /// Photos sit below the map, not in a carousel with it: paging took over the map's drags
@@ -148,28 +173,10 @@ struct ActivityView: View {
         .frame(height: 140)
     }
 
-    /// The whole track with a margin. An explicit region keeps the camera when the screen updates.
-    private var trackRegion: MKCoordinateRegion {
-        let latitudes = track.map(\.latitude), longitudes = track.map(\.longitude)
-        let south = latitudes.min() ?? 0, north = latitudes.max() ?? 0, west = longitudes.min() ?? 0, east = longitudes.max() ?? 0
-        return MKCoordinateRegion(center: .init(latitude: (south + north) / 2, longitude: (west + east) / 2),
-                                  span: .init(latitudeDelta: max(0.002, (north - south) * 1.3), longitudeDelta: max(0.002, (east - west) * 1.3)))
-    }
-
     @ViewBuilder private var mapContent: some View {
         if track.count > 1 {
-            Map(initialPosition: .region(trackRegion), interactionModes: [.pan, .zoom]) {
-                if let charts = bundle?.charts {
-                    ForEach(Array(trackSections(charts.points).enumerated()), id: \.offset) { _, section in
-                        MapPolyline(coordinates: section).stroke(.green, lineWidth: 4)
-                    }
-                }
-                if let selectedCoordinate {
-                    Annotation("Selected distance", coordinate: selectedCoordinate) { Circle().fill(.blue).frame(width: 16, height: 16).overlay(Circle().stroke(.white, lineWidth: 2)) }
-                }
-                Annotation("Start", coordinate: track[0]) { Circle().fill(.green).frame(width: 12, height: 12).overlay(Circle().stroke(.white, lineWidth: 2)) }
-                Annotation("Finish", coordinate: track[track.count - 1]) { Circle().fill(.red).frame(width: 12, height: 12).overlay(Circle().stroke(.white, lineWidth: 2)) }
-            }.mapStyle(.standard(elevation: .realistic, pointsOfInterest: .excludingAll))
+            RouteMap(points: track, sections: bundle?.charts.map { trackSections($0.points) } ?? [],
+                     cursor: selectedCoordinate, open: { fullMap = true }, aerial: $aerial)
         } else {
             ContentUnavailableView(trackLoaded ? "No GPS track" : "Loading map", systemImage: trackLoaded ? "map" : "hourglass")
         }
@@ -268,6 +275,16 @@ struct RecordsView: View {
 
 struct TrainingView: View {
     @EnvironmentObject var model: LibraryModel
+
+    private func trainingStat(_ title: String, _ value: Double?, _ color: Color) -> some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text(title).font(.subheadline).foregroundStyle(.secondary)
+            Text(value.map { String(format: "%.0f", $0) } ?? "Unknown")
+                .font(.system(.title2, design: .rounded, weight: .bold)).monospacedDigit()
+                .foregroundStyle(color).lineLimit(1).minimumScaleFactor(0.65)
+        }.frame(maxWidth: .infinity, alignment: .leading).accessibilityElement(children: .combine)
+    }
+
     var body: some View {
         List {
             Section { ConnectionBanner() }
@@ -287,13 +304,17 @@ struct TrainingView: View {
 
             if let series = model.snapshot?.library.training {
                 Section("Training trends") {
+                    if let last = series.days.last {
+                        HStack(spacing: 12) {
+                            trainingStat("Fitness", last.fitness, .trailAccent)
+                            trainingStat("Fatigue", last.fatigue, .orange)
+                            trainingStat("Form", last.form, .primary)
+                        }.padding(.vertical, 6)
+                    }
                     TrainingTrendChart(days: series.days.map { .init($0.date, fitness: $0.fitness, fatigue: $0.fatigue, form: $0.form, load: $0.load) })
                         .accessibilityIdentifier("trainingChart")
                     if let first = series.days.first, let last = series.days.last {
                         Text("\(first.date) – \(last.date) · \(series.timezone)").font(.caption).foregroundStyle(.secondary)
-                        LabeledContent("Fitness", value: number(last.fitness, suffix: ""))
-                        LabeledContent("Fatigue", value: number(last.fatigue, suffix: ""))
-                        LabeledContent("Form", value: number(last.form, suffix: ""))
                         if last.flags.contains("warm_up") { Text("The trend is still warming up from the start of your imported history.").font(.caption) }
                         if last.flags.contains("history_incomplete") { Text("Some activities have no usable heart-rate load. Trends carry prior values across incomplete days.").font(.caption) }
                     }
@@ -322,6 +343,11 @@ struct SegmentsView: View {
     var body: some View {
         List {
             Section { ConnectionBanner() }
+            if model.supportsDiscovery {
+                NavigationLink { DiscoveryView() } label: { Label("Explore routes", systemImage: "map") }
+                Text("To create a segment, open an activity and choose Create segment in its ••• menu.")
+                    .font(.footnote).foregroundStyle(.secondary)
+            }
             ForEach(model.snapshot?.library.segments ?? []) { segment in
                 NavigationLink { SegmentView(segment: segment) } label: {
                     VStack(alignment: .leading, spacing: 5) {
@@ -346,7 +372,7 @@ struct SegmentView: View {
             if let message { Text(message) }
             ForEach(efforts) { effort in
                 VStack(alignment: .leading, spacing: 4) {
-                    LabeledContent(effort.activityName, value: duration(effort.elapsedS))
+                    LabeledContent(model.displayName(id: effort.activityId, fallback: effort.activityName), value: duration(effort.elapsedS))
                     Text("Boundary timing uncertainty: \(String(format: "%.1f", effort.uncertaintyS)) s").font(.caption)
                     if effort.excluded == 1 { Text("Excluded from records").font(.caption) }
                     else if effort.eligible == 0 { Text("Needs review").font(.caption) }

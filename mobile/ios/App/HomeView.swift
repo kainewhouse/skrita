@@ -13,12 +13,12 @@ struct HomeView: View {
     @AppStorage("homeWeekMetric") private var weekMetric = HomeMetric.distance.rawValue
 
     private var reloadKey: String {
-        "\(model.endpoint)|\(model.isDemo)|\(sport ?? "all")|\(model.snapshot?.savedAt.timeIntervalSince1970 ?? 0)"
+        "\(model.nameEditEpoch)|\(model.endpoint)|\(model.isDemo)|\(sport ?? "all")|\(model.snapshot?.savedAt.timeIntervalSince1970 ?? 0)"
     }
 
     var body: some View {
         List {
-            Section { ConnectionBanner() }
+            Section { ConnectionBanner() }.listSectionSpacing(10)
             if !model.supportsHome {
                 Section {
                     ContentUnavailableView("Home needs a newer server", systemImage: "square.grid.2x2",
@@ -40,6 +40,13 @@ struct HomeView: View {
                 if let cards {
                     sportFilter(cards)
                     thisWeek(cards)
+                    if model.supportsDiscovery {
+                        Section {
+                            NavigationLink { DiscoveryView() } label: {
+                                Label("Explore routes and segments", systemImage: "map.fill").font(.headline)
+                            }.accessibilityIdentifier("exploreRoutes")
+                        }.listSectionSpacing(14)
+                    }
                     streak(cards)
                     trainingLog(cards)
                     fitness(cards)
@@ -99,14 +106,19 @@ struct HomeView: View {
                     }
                 }
                 .accessibilityIdentifier("homeSportFilter")
-            }
+                .listRowInsets(EdgeInsets(top: 4, leading: 0, bottom: 4, trailing: 0))
+                .listRowBackground(Color.clear)
+            }.listSectionSpacing(10)
         }
     }
 
     private func chip(_ title: String, selected: Bool, action: @escaping () -> Void) -> some View {
-        Button(title, action: action)
-            .buttonStyle(.bordered)
-            .tint(selected ? .green : .secondary)
+        Button(action: action) {
+            Text(title).font(.subheadline.weight(.semibold))
+                .foregroundStyle(selected ? Color.white : Color.primary)
+                .padding(.horizontal, 15).padding(.vertical, 9)
+                .background(selected ? Color.trailPine : Color(uiColor: .secondarySystemGroupedBackground), in: Capsule())
+        }.buttonStyle(.plain)
             .accessibilityAddTraits(selected ? .isSelected : [])
     }
 
@@ -117,31 +129,53 @@ struct HomeView: View {
             NavigationLink {
                 ProgressDetailView(sport: sport, initialMetric: metric)
             } label: {
-                VStack(alignment: .leading, spacing: 10) {
+                VStack(alignment: .leading, spacing: 14) {
                     HStack {
-                        stat("Distance", homeValue(.distance, totals.distanceM))
-                        stat("Elevation", homeValue(.elevation, totals.elevationGainM))
-                        stat("Time", homeValue(.time, totals.movingTimeS))
-                        stat("Activities", String(totals.count))
+                        Text("This week").font(.headline)
+                        Spacer()
+                        Text(dayRange(cards.thisWeek.start, cards.thisWeek.end)).font(.caption.weight(.medium))
+                        Image(systemName: "arrow.up.right").font(.caption.bold())
                     }
-                    Chart(Array(cards.thisWeek.weeks.enumerated()), id: \.offset) { index, week in
-                        BarMark(x: .value("Week", index), y: .value(metric.title, plotValue(metric, metric.value(week))), width: .fixed(12))
-                            .foregroundStyle(index == cards.thisWeek.weeks.count - 1 ? Color.green : Color.green.opacity(0.45))
-                            .cornerRadius(3)
+                    VStack(alignment: .leading, spacing: 1) {
+                        Text(metric.title).font(.subheadline.weight(.medium))
+                        Text(homeValue(metric, metric.value(totals)))
+                            .font(.system(.largeTitle, design: .rounded, weight: .bold))
+                            .foregroundStyle(Color.trailMint).monospacedDigit()
                     }
-                    .chartXAxis { weekAxis(cards.thisWeek.weeks.map(\.start)) }.chartXScale(domain: indexDomain(cards.thisWeek.weeks.count))
-                    .chartYAxis { AxisMarks(values: .automatic(desiredCount: 3)) { value in
-                        AxisGridLine(); AxisValueLabel { Text(axisValue(metric, value.as(Double.self))) } } }
-                    .frame(height: 120)
-                    .accessibilityLabel("\(metric.title) for the last 12 weeks")
+                    HStack {
+                        ForEach(HomeMetric.allCases.filter { $0 != metric }) { item in
+                            VStack(alignment: .leading, spacing: 3) {
+                                Text(item.title).font(.caption).foregroundStyle(.white.opacity(0.8))
+                                Text(homeValue(item, item.value(totals)))
+                                    .font(.system(.headline, design: .rounded, weight: .semibold))
+                                    .lineLimit(1).minimumScaleFactor(0.65)
+                            }.frame(maxWidth: .infinity, alignment: .leading)
+                        }
+                    }
+                    if cards.thisWeek.weeks.allSatisfy({ $0.count == 0 }) {
+                        Text("No activities in the last 12 weeks.").font(.subheadline)
+                    } else {
+                        Chart(Array(cards.thisWeek.weeks.enumerated()), id: \.offset) { index, week in
+                            BarMark(x: .value("Week", index), y: .value(metric.title, plotValue(metric, metric.value(week))), width: .fixed(12))
+                                .foregroundStyle(index == cards.thisWeek.weeks.count - 1 ? Color.trailMint : Color.trailMint.opacity(0.48))
+                                .cornerRadius(3)
+                        }
+                        .chartXAxis { weekAxis(cards.thisWeek.weeks.map(\.start)) }.chartXScale(domain: indexDomain(cards.thisWeek.weeks.count))
+                        .chartYAxis { AxisMarks(values: .automatic(desiredCount: 3)) { value in
+                            AxisGridLine(); AxisValueLabel { Text(axisValue(metric, value.as(Double.self))) } } }
+                        .frame(height: 110).environment(\.colorScheme, .dark)
+                        .accessibilityLabel("\(metric.title) for the last 12 weeks")
+                    }
                     missingNote(totals, metric: nil)
-                }
+                }.foregroundStyle(.white).padding(.vertical, 9)
             }
+            .navigationLinkIndicatorVisibility(.hidden)
+            .listRowBackground(ContourBackground())
             .accessibilityIdentifier("homeThisWeekCard")
             Picker("Chart", selection: $weekMetric) {
                 ForEach(HomeMetric.allCases) { Text($0.title).tag($0.rawValue) }
             }.pickerStyle(.segmented).accessibilityIdentifier("homeWeekMetric")
-        } header: { Text("This week · \(dayRange(cards.thisWeek.start, cards.thisWeek.end))") }
+        }.listSectionSpacing(16)
     }
 
     private func streak(_ cards: HomeCards) -> some View {
@@ -585,7 +619,7 @@ struct TrainingLogDetailView: View {
                     let row = HStack {
                         Circle().fill(sportColor(activity.sport)).frame(width: 10, height: 10)
                         VStack(alignment: .leading) {
-                            Text(activity.name)
+                            Text(model.displayName(id: activity.id, fallback: activity.name))
                             Text("\(shortDate(day.date)) · \(sportName(activity.sport)) · \(duration(activity.durationS))\(activity.durationBasis == "elapsed" ? " elapsed" : "")")
                                 .font(.caption).foregroundStyle(.secondary)
                         }
@@ -651,7 +685,7 @@ struct WeeklyLoadDetailView: View {
             } footer: { Text("\(load.label). Paler bars include activities without a load. Not Strava Relative Effort.") }
             Section("This week") {
                 ForEach(load.activities) { activity in
-                    let row = LabeledContent(activity.name, value: activity.load.map { String(format: "%.0f", $0) } ?? (activity.state == "pending" ? "Pending" : "No load"))
+                    let row = LabeledContent(model.displayName(id: activity.id, fallback: activity.name), value: activity.load.map { String(format: "%.0f", $0) } ?? (activity.state == "pending" ? "Pending" : "No load"))
                     if let summary = model.activity(id: activity.id) {
                         NavigationLink { ActivityView(activity: summary) } label: { row }
                     } else { row }
@@ -769,10 +803,10 @@ struct TrainingTrendChart: View {
                     RuleMark(x: .value("Selected day", selected.date)).foregroundStyle(Color.gray).lineStyle(StrokeStyle(lineWidth: 1))
                         .annotation(position: .top, spacing: 4, overflowResolution: .init(x: .fit(to: .chart), y: .disabled)) { tip(selected) }
                     if let value = selected.day.fatigue { PointMark(x: .value("Selected day", selected.date), y: .value("Value", value)).foregroundStyle(.orange) }
-                    if let value = selected.day.fitness { PointMark(x: .value("Selected day", selected.date), y: .value("Value", value)).foregroundStyle(.green) }
+                    if let value = selected.day.fitness { PointMark(x: .value("Selected day", selected.date), y: .value("Value", value)).foregroundStyle(Color.trailAccent) }
                 }
             }
-            .chartForegroundStyleScale(["Fitness": Color.green, "Fatigue": Color.orange])
+            .chartForegroundStyleScale(["Fitness": Color.trailAccent, "Fatigue": Color.orange])
             .modifier(TrendAxis(domain: domain, selection: $selection))
             .frame(height: 220)
             .padding(.top, 44) // room for the data tip, so the chart never moves while reading it

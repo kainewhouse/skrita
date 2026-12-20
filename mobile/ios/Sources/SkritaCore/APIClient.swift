@@ -181,6 +181,18 @@ public struct APIClient: Sendable {
         return try await request("api/activities/search", query: items)
     }
 
+    public func activityMetadata(_ id: String) async throws -> ActivityMetadata {
+        guard UUID(uuidString: id) != nil else { throw APIError.invalidResponse }
+        return try await get("api/activities/\(id)/metadata")
+    }
+
+    public func setActivityName(_ id: String, name: String?, revision: Int) async throws {
+        guard UUID(uuidString: id) != nil else { throw APIError.invalidResponse }
+        let body = try JSONSerialization.data(withJSONObject: ["expected_revision": revision, "name": name as Any? ?? NSNull()])
+        let (_, response) = try await send("PATCH", "api/activities/\(id)/metadata", body: body, contentType: "application/json")
+        guard response.statusCode == 200 else { throw APIError.http(response.statusCode) }
+    }
+
     public func activityDetail(_ id: String) async throws -> ActivityDetail {
         try await request("api/activities/\(id)")
     }

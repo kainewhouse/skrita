@@ -6,6 +6,9 @@ import SkritaCore
 /// otherwise the same filters select from this phone's saved summaries.
 struct ActivitiesView: View {
     @EnvironmentObject var model: LibraryModel
+    @Environment(\.scenePhase) private var phase
+    @State private var anniversary: OnThisDay?
+    @State private var today = Date()
     @State private var importing = false
     @State private var keyword = ""
     @State private var sport = ""
@@ -26,7 +29,9 @@ struct ActivitiesView: View {
 
     var body: some View {
         List {
-            Section { ConnectionBanner() }
+            if model.error != nil || model.isRefreshing || model.listSource == .saved || model.isDemo {
+                Section { ConnectionBanner() }.listSectionSpacing(10)
+            }
             if model.snapshot != nil || model.listLoaded {
                 filters
                 // One section per card leaves a visible gap between activities.
@@ -35,11 +40,17 @@ struct ActivitiesView: View {
                         NavigationLink { ActivityView(activity: activity) } label: {
                             ActivityCard(activity: activity)
                         }
+                        .navigationLinkIndicatorVisibility(.hidden)
+                        .listRowInsets(EdgeInsets())
                         .onAppear { model.loadMoreIfNeeded(after: activity) }
                     } header: {
                         if activity.id == model.listed.first?.id { total }
                     }
-                    .listSectionSpacing(12)
+                    .listSectionSpacing(16)
+                    if activity.id == model.listed.first?.id, !query.isFiltered,
+                       model.listedQuery?.isFiltered == false, let anniversary, anniversary.activity.id != activity.id {
+                        reminder(anniversary)
+                    }
                 }
                 Section {
                     footer
@@ -64,6 +75,10 @@ struct ActivitiesView: View {
         .searchable(text: $keyword, prompt: "Search activity names")
         .autocorrectionDisabled()
         .refreshable { await model.refresh() }
+        .onChange(of: memoryScope) { anniversary = nil }
+        .onChange(of: phase) { if phase == .active { today = Date() } }
+        .onReceive(NotificationCenter.default.publisher(for: UIApplication.significantTimeChangeNotification)) { _ in today = Date() }
+        .task(id: memoryKey) { await findAnniversary() }
         .task(id: query) {
             let next = query
             if model.listedQuery == next && model.listLoaded { return }
@@ -85,22 +100,93 @@ struct ActivitiesView: View {
     }
 
     private var total: some View {
-        Text(model.listTotal == 1 ? "1 activity" : "\(model.listTotal) activities").accessibilityIdentifier("activityTotal")
+        Text(model.listTotal == 1 ? "1 activity" : "\(model.listTotal) activities")
+            .font(.subheadline.weight(.semibold)).textCase(nil).accessibilityIdentifier("activityTotal")
     }
 
     @ViewBuilder private var filters: some View {
         Section {
-            Picker("Sport", selection: $sport) {
-                Text("All sports").tag("")
-                ForEach(sports, id: \.self) { Text(sportName($0)).tag($0) }
+            ViewThatFits(in: .horizontal) {
+                HStack { sportPicker; Spacer(); dateToggle.fixedSize() }
+                VStack(alignment: .leading, spacing: 10) { sportPicker; dateToggle }
             }
-            .accessibilityIdentifier("sportFilter")
-            Toggle("Date range", isOn: $datesOn).accessibilityIdentifier("dateFilter")
             if datesOn {
                 DatePicker("From", selection: $from, in: ...to, displayedComponents: .date)
                 DatePicker("To", selection: $to, in: from..., displayedComponents: .date)
             }
         }
+    }
+
+    private var sportPicker: some View {
+        Picker("Sport", selection: $sport) {
+            Text("All sports").tag("")
+            ForEach(sports, id: \.self) { Text(sportName($0)).tag($0) }
+        }.labelsHidden().pickerStyle(.menu).accessibilityIdentifier("sportFilter")
+    }
+
+    private var dateToggle: some View {
+        Toggle("Date range", isOn: $datesOn).font(.subheadline).accessibilityIdentifier("dateFilter")
+    }
+
+    private var memoryScope: String {
+        #if DEBUG
+        if ProcessInfo.processInfo.arguments.contains("--uitest-anniversary") {
+            return "testAnniversary." + model.connectionGeneration.uuidString
+        }
+        #endif
+        return "onThisDay." + (model.snapshot?.library.capabilities.libraryId ?? "")
+    }
+
+    private var memoryDate: Date {
+        #if DEBUG
+        if ProcessInfo.processInfo.arguments.contains("--uitest-anniversary"),
+           let january = APIJSON.date("2027-01-03T15:00:00Z") { return january }
+        #endif
+        return today
+    }
+    private var memoryKey: String {
+        "\(model.nameEditEpoch)|\(memoryScope)|\(model.snapshot?.savedAt.timeIntervalSince1970 ?? 0)|\(ActivitySearchQuery.day(today, in: .current))|\(TimeZone.current.identifier)"
+    }
+
+    private func findAnniversary() async {
+        guard let snapshot = model.snapshot, !model.isDemo else { anniversary = nil; return }
+        let last = UserDefaults.standard.object(forKey: memoryScope + ".shown") as? Date
+        let dismissed = UserDefaults.standard.object(forKey: memoryScope + ".dismissed") as? Date
+        let now = memoryDate, zone = TimeZone.current
+        let result = await Task.detached(priority: .utility) {
+            OnThisDay.pick(from: snapshot.library.activities, now: now, zone: zone, lastShown: last, dismissed: dismissed)
+        }.value
+        guard !Task.isCancelled,
+              UserDefaults.standard.object(forKey: memoryScope + ".dismissed") as? Date == dismissed else { return }
+        anniversary = result
+    }
+
+    private func reminder(_ memory: OnThisDay) -> some View {
+        Section {
+            HStack {
+                Label("On this day", systemImage: "clock.arrow.circlepath")
+                    .font(.headline).foregroundStyle(Color.trailMint)
+                Spacer()
+                Button {
+                    UserDefaults.standard.set(memoryDate, forKey: memoryScope + ".dismissed")
+                    anniversary = nil
+                } label: { Image(systemName: "xmark").frame(width: 44, height: 44) }
+                    .buttonStyle(.plain).accessibilityLabel("Dismiss memory")
+            }.listRowSeparator(.hidden)
+                .listRowBackground(Color.trailPine)
+            NavigationLink { ActivityView(activity: memory.activity) } label: {
+                VStack(alignment: .leading, spacing: 6) {
+                    Text(model.displayName(for: memory.activity)).font(.title3.bold())
+                    let years = memory.years == 1 ? "1 year ago" : "\(memory.years) years ago"
+                    Text("\(years) · \(sportName(memory.activity.sport))").font(.subheadline)
+                    if let meters = memory.activity.analysis?.metrics["distance_m"]?.value {
+                        Text(distance(meters)).font(.headline.monospacedDigit()).foregroundStyle(Color.trailMint)
+                    }
+                }.padding(.bottom, 10)
+            }.accessibilityIdentifier("anniversaryActivity")
+                .listRowBackground(ContourBackground())
+                .onAppear { UserDefaults.standard.set(memoryDate, forKey: memoryScope + ".shown") }
+        }.foregroundStyle(.white)
     }
 
     /// Keep a chosen sport listed even if the current page's counts omit it.

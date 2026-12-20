@@ -53,5 +53,5 @@ class MetadataPatch(Model):
 
 
 def effective_activity(activity: Activity, row: dict) -> Activity:
-    """Shallow copy is safe: only name/sport change, samples are never mutated."""
-    return activity.model_copy(update={"name": row["name"], "sport": row["sport"]})
+    """Apply classification to calculations, keeping display labels out of derived data."""
+    return activity.model_copy(update={"sport": row["sport"]})

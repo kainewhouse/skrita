@@ -35,6 +35,8 @@ Activity photos: capability `activity_photos` supports private originals, metada
 
 Client capabilities and library identity: `/api/capabilities`. Metadata: `GET/PATCH /api/activities/{id}/metadata` (PATCH requires `expected_revision`; absent fields stay unchanged, null clears). History: `/api/activities/{id}/history`. Reparse one original: `POST /api/imports/{hash}/reparse`. Available override categories: `/api/sports`.
 
+The `display_names` capability indicates that name-only edits preserve existing calculated results and do not queue analysis. Metadata `revision` and activity detail `metadata_revision` are edit revisions. Calculation provenance such as `analysis_input.metadata_revision` retains the calculation revision. Existing revisions remain valid, and only sport edits advance it going forward. Preview, lap and chart provenance likewise uses the calculation revision. Clearing a name restores the source name. All six track downloads keep source names in their bodies and filenames. The library interchange export still carries override metadata separately.
+
 Training calendar: `GET /api/training/log?year=2026&month=12` and `GET /api/training/calendar?year=2026` (capability `training_log`) return stored-result weekly/day and annual/month totals with optional `tz` and `sport` filters. The iPhone Training tab opens the weekly log and year view. Missing-value counts and current-library PR semantics remain explicit.
 
 Power analysis: capability `power_analysis`; settings `GET/PUT /api/power/settings`, per activity `/api/activities/{id}/power`, library curve `/api/power/curve`, FTP history `/api/power/ftp`. Enter FTP in the web Power tab or with `skrita power-settings`; see [docs/TRAINING.md](TRAINING.md#functional-threshold-power-ftp).
@@ -43,4 +45,10 @@ Pace analysis: capability `pace_analysis`; settings `GET/PUT /api/pace/settings`
 
 Training settings: `GET/PUT /api/training/settings`; revision history: `/api/training/settings/history`; individual load/coverage/zones: `/api/activities/{id}/training`; daily trends: `/api/training/series?start=2026-01-01&end=2026-02-01`. See [training configuration](TRAINING.md) for the JSON input and missing-data rules. No personal heart-rate values are configured by default.
 
-Creating a segment uses a name, activity ID, and zero-based inclusive start/end sample indices. Stream pagination returns the offset and total count. The browser displays at most the first 10,000 samples; API pagination exposes the rest. Segment creation from visual track selection is future work.
+Creating a segment uses a name, activity ID, and zero-based inclusive start/end sample indices. The optional `expected_stream_hash` and `expected_sport` fields reject creation if the recording or effective sport changed while selecting. `GET /api/activities/{id}/segment-geometry` returns bounded chart-compatible GPS points with original indices, `stream_hash` and effective `sport`. Optional `start_index` and `end_index` request exact endpoints in the returned points. Distances accumulate GPS geometry only within uninterrupted blocks and exclude gaps. Stream pagination returns the offset and total count. The browser displays at most the first 10,000 samples; API pagination exposes the rest.
+
+## Discovery
+
+`GET /api/discovery` returns the latest scan, usable and scanned counts, stale/running/failure indicators, up to 100 repeated whole routes, and reviewable segment suggestions. Each item includes bounded preview points, reference activity and stream hash, distinct activity IDs, years and 12 UTC month counts. Suggestions include inclusive source indices and optional net elevation change. Removed, reclassified or reparsed contributors invalidate their suggestions. The feature flags are `route_discovery` and `segment_editor`.
+
+`POST /api/discovery/scan` starts one scan per server and returns 202. Refresh discovery for status. No segment is saved by this endpoint. Only an explicit `POST /api/segments` creates a segment and starts backfill.

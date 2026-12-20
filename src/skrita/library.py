@@ -228,7 +228,7 @@ class Library:
         row, source = self.activity(id_)
         return {
             "id": id_,
-            "revision": row["metadata_revision"],
+            "revision": row["edit_revision"],
             "source": {"name": source.name, "sport": source.sport},
             "overrides": {"name": row["name_override"], "sport": row["sport_override"]},
             "effective": {"name": row["name"], "sport": row["sport"]},
@@ -241,10 +241,13 @@ class Library:
             raise ValueError("Supply at least one metadata field")
         with self.db.transaction() as c:
             fresh = c.execute("SELECT * FROM activities WHERE id=?", (id_,)).fetchone()
+            edit_revision = c.execute(
+                "SELECT COALESCE(MAX(revision), 0) FROM activity_edits WHERE activity_id=?", (id_,)
+            ).fetchone()[0]
             if fresh["deleted_at"]:
                 raise KeyError("Activity not found")
             if (
-                fresh["metadata_revision"] != patch.expected_revision
+                edit_revision != patch.expected_revision
                 or fresh["stream_hash"] != row["stream_hash"]
             ):
                 raise ConflictError("Activity changed; reload before editing")
@@ -254,8 +257,9 @@ class Library:
             before = dict(old) if old else {"name": None, "sport": None}
             overrides = before | changes
             if overrides == before:
-                return {"id": id_, "revision": fresh["metadata_revision"], "changed": False}
-            revision = fresh["metadata_revision"] + 1
+                return {"id": id_, "revision": edit_revision, "changed": False}
+            revision = edit_revision + 1
+            sport_changed = overrides["sport"] != before["sport"]
             timestamp = now_iso()
             c.execute(
                 """INSERT INTO activity_overrides VALUES (?,?,?,?) ON CONFLICT(activity_id)
@@ -271,13 +275,15 @@ class Library:
                 (
                     overrides["name"] or source.name,
                     overrides["sport"] or source.sport,
-                    revision,
+                    revision if sport_changed else fresh["metadata_revision"],
                     id_,
                 ),
             )
-            self._invalidate_analysis(c, id_)
-            job = self._enqueue_analysis(c, id_, row["stream_hash"], rerun=True)
-        return {"id": id_, "revision": revision, "changed": True, "job_id": job}
+            if sport_changed:
+                self._invalidate_analysis(c, id_)
+                job = self._enqueue_analysis(c, id_, row["stream_hash"], rerun=True)
+                return {"id": id_, "revision": revision, "changed": True, "job_id": job}
+        return {"id": id_, "revision": revision, "changed": True}
 
     def history(self, id_: str) -> dict:
         # History stays available for tombstones, without restoring them.
@@ -306,7 +312,8 @@ class Library:
     def activity(self, id_: str, include_deleted: bool = False) -> tuple[dict, Activity]:
         with self.db.connect() as c:
             row = c.execute(
-                """SELECT a.*,o.name AS name_override,o.sport AS sport_override
+                """SELECT a.*,o.name AS name_override,o.sport AS sport_override,
+                COALESCE((SELECT MAX(revision) FROM activity_edits e WHERE e.activity_id=a.id), 0) AS edit_revision
                 FROM activities a LEFT JOIN activity_overrides o ON o.activity_id=a.id WHERE a.id=?""",
                 (id_,),
             ).fetchone()
@@ -467,9 +474,15 @@ class Library:
         end_index: int,
         name: str,
         segment_id: str | None = None,
+        expected_stream_hash: str | None = None,
+        expected_sport: str | None = None,
     ) -> dict:
         row, activity = self.activity(activity_id)
         activity = effective_activity(activity, row)
+        if (expected_stream_hash is not None and row["stream_hash"] != expected_stream_hash) or (
+            expected_sport is not None and activity.sport != expected_sport
+        ):
+            raise ConflictError("Activity changed; reload before creating a segment")
         if not name.strip() or len(name) > 200:
             raise ValueError("Segment name must contain 1–200 characters")
         if not 0 <= start_index < end_index < len(activity.samples):
