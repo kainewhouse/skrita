@@ -23,6 +23,7 @@
 		ABB369E76F557AA6A41B2B7C /* SkritaUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9871460BDE151679C7E5772D /* SkritaUITests.swift */; };
 		ACD6564F2A1B5DA700064221 /* TrailStyle.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3AE9165B671854D860C6C659 /* TrailStyle.swift */; };
 		BC0C3E67C58C5B23775ECC50 /* ActivityCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = EB110CF5B2008AB54A94FB73 /* ActivityCard.swift */; };
+		C6CADD979454CF0BC911CC08 /* SegmentResultsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9215923F66D3D31CDC1062E1 /* SegmentResultsView.swift */; };
 		CF766E1A643E015353B812CC /* ActivitiesView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 61D3A929FFE6096F83AF252D /* ActivitiesView.swift */; };
 		EA2A1D4C0ED1E7D615465897 /* ActivityStatsBody.swift in Sources */ = {isa = PBXBuildFile; fileRef = 54D49D243619993CF57328D6 /* ActivityStatsBody.swift */; };
 		EE5DBD8CB9A962291D28E8C5 /* TrainingLogView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 626C49C432C1D67D12AD2D50 /* TrainingLogView.swift */; };
@@ -60,6 +61,7 @@
 		61D3A929FFE6096F83AF252D /* ActivitiesView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ActivitiesView.swift; sourceTree = "<group>"; };
 		626C49C432C1D67D12AD2D50 /* TrainingLogView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TrainingLogView.swift; sourceTree = "<group>"; };
 		7E344CEF60C471828A31D795 /* SkritaUITests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = SkritaUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		9215923F66D3D31CDC1062E1 /* SegmentResultsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SegmentResultsView.swift; sourceTree = "<group>"; };
 		9871460BDE151679C7E5772D /* SkritaUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SkritaUITests.swift; sourceTree = "<group>"; };
 		A175F43D048C87F7B3251AA5 /* SkritaApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SkritaApp.swift; sourceTree = "<group>"; };
 		A59EF37EAE5D6BDD9316E93E /* KeychainStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeychainStore.swift; sourceTree = "<group>"; };
@@ -133,6 +135,7 @@
 				C2E847D0345771F8FD49DC5F /* RootView.swift */,
 				1E8D7D531B1C107E1647A2F3 /* RouteMap.swift */,
 				3122C538AB666CCFC1C8BB84 /* SegmentEditor.swift */,
+				9215923F66D3D31CDC1062E1 /* SegmentResultsView.swift */,
 				A175F43D048C87F7B3251AA5 /* SkritaApp.swift */,
 				3AE9165B671854D860C6C659 /* TrailStyle.swift */,
 				626C49C432C1D67D12AD2D50 /* TrainingLogView.swift */,
@@ -300,6 +303,7 @@
 				2EDB55988D007F3032D1A08C /* RootView.swift in Sources */,
 				F36D527B2B4CE13151BA2B48 /* RouteMap.swift in Sources */,
 				64651F005CE6C7646F38B3EE /* SegmentEditor.swift in Sources */,
+				C6CADD979454CF0BC911CC08 /* SegmentResultsView.swift in Sources */,
 				055C0CDBE33A08ADDCEA5F85 /* SkritaApp.swift in Sources */,
 				ACD6564F2A1B5DA700064221 /* TrailStyle.swift in Sources */,
 				EE5DBD8CB9A962291D28E8C5 /* TrainingLogView.swift in Sources */,

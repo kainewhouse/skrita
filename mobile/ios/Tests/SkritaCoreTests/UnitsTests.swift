@@ -61,6 +61,8 @@ extension UnitsTests {
             XCTAssertTrue(SportDisplay(sport).defaultCharts.contains("speed"))
             XCTAssertFalse(SportDisplay(sport).defaultCharts.contains("pace"))
         }
+        XCTAssertFalse(SportDisplay("backcountry_skiing").downhill)
+        XCTAssertTrue(SportDisplay("backcountry_skiing").defaultCharts.contains("speed"))
         XCTAssertTrue(SportDisplay("alpine_skiing").downhill)
         XCTAssertFalse(SportDisplay("cross_country_skiing").downhill)
         XCTAssertTrue(SportDisplay("running").defaultCharts.contains("pace"))

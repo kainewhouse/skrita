@@ -27,6 +27,7 @@ Status values: **next**, **in progress**, **blocked** (with the blocker), **done
 | 19 | Display names, anniversaries and iPhone visual refresh | done | Reversible names, occasional anniversary card, Home and Training summaries, route styling, aerial imagery and fit controls. |
 | 20 | Explore routes and create segments | done | Local history scan, repeated routes, seasonal breakdown, suggestions and manual trimming on iPhone. Accuracy remains subject to item 12. |
 | 21 | Sport-specific activity charts | done | Elevation auto-ranging, recorded or interval speed, downhill descent, moving speed in non-foot splits and laps. |
+| 22 | Backcountry ski cards and personal segment history | done | Garmin-backed climbing cards, saved and suggested hits, results chart, selected effort profiles and comparisons. See [MOBILE](MOBILE.md). |
 
 ## Open questions for the user
 

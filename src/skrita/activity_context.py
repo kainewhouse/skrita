@@ -8,6 +8,7 @@ import json
 import sqlite3
 
 from skrita.db import Database
+from skrita.segment_results import suggested_hits
 
 
 def activity_context(db: Database, activity_id: str, limit: int = 50) -> dict:
@@ -32,6 +33,7 @@ def activity_context(db: Database, activity_id: str, limit: int = 50) -> dict:
                 "best_effort_total": best_total,
                 "segment_efforts": segments,
                 "segment_effort_total": segment_total,
+                **suggested_hits(c, db.path.parent, activity_id, segments, limit),
                 "route": _route(c, activity_id),
             }
         finally:

@@ -18,6 +18,7 @@ struct SportBadge: View {
         case "cycling", "indoor_cycling", "e_cycling", "mountain_biking": return "bicycle"
         case "walking": return "figure.walk"
         case "hiking", "snowshoeing": return "figure.hiking"
+        case "backcountry_skiing": return "figure.skiing.crosscountry"
         case "alpine_skiing": return "figure.skiing.downhill"
         case "cross_country_skiing": return "figure.skiing.crosscountry"
         case "snowboarding": return "figure.snowboarding"

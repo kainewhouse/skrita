@@ -41,6 +41,8 @@ public struct ActivitySummary: Codable, Identifiable, Sendable {
     public let id: String
     public fileprivate(set) var name: String
     public let sport: String
+    public var displaySport: String? = nil
+    public var presentationSport: String { displaySport ?? sport }
     public let start: String?
     public let end: String?
     public let analysis: Analysis?
@@ -310,6 +312,15 @@ public struct ActivityContext: Codable, Sendable {
     public let bestEffortTotal: Int
     public let segmentEfforts: [SegmentEffort]
     public let segmentEffortTotal: Int
+    public struct SuggestionHit: Codable, Identifiable, Sendable {
+        public let id, segmentId, segmentName, start: String
+        public let elapsedS, distanceM: Double
+        public let riseM: Double?
+        public let rank, rankedCount: Int
+    }
+    public let suggestedSegments: [SuggestionHit]?
+    public let suggestedSegmentTotal: Int?
+    public let suggestionsStale: Bool?
     public let route: Route?
 }
 

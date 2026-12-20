@@ -72,10 +72,10 @@ struct ActivityView: View {
             }
             Section {
                 HStack(spacing: 12) {
-                    SportBadge(sport: activity.sport)
+                    SportBadge(sport: activity.presentationSport)
                     VStack(alignment: .leading, spacing: 5) {
                         Text(title).font(.title2.bold()).fixedSize(horizontal: false, vertical: true)
-                        Text("\(sportName(activity.sport)) · \(activity.startDate?.formatted(date: .abbreviated, time: .shortened) ?? "Date unavailable")")
+                        Text("\(sportName(activity.presentationSport)) · \(activity.startDate?.formatted(date: .abbreviated, time: .shortened) ?? "Date unavailable")")
                             .font(.subheadline).foregroundStyle(.secondary)
                     }
                 }.padding(.vertical, 5)
@@ -349,7 +349,11 @@ struct SegmentsView: View {
                     .font(.footnote).foregroundStyle(.secondary)
             }
             ForEach(model.snapshot?.library.segments ?? []) { segment in
-                NavigationLink { SegmentView(segment: segment) } label: {
+                NavigationLink {
+                    if model.supportsSegmentResults {
+                        SegmentResultsView(segmentID: segment.id, suggested: false, initialEffortID: nil)
+                    } else { SegmentView(segment: segment) }
+                } label: {
                     VStack(alignment: .leading, spacing: 5) {
                         Text(segment.name).font(.headline)
                         Text("\(distance(segment.distanceM)) · \(sportName(segment.sport))").font(.caption).foregroundStyle(.secondary)

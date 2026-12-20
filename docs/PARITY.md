@@ -25,7 +25,7 @@ Status: **done**, **partial**, **planned** (method documented, not built), **mis
 | Cycling best efforts | partial | Same distance and power targets, separated by sport. | Same | yes |
 | Matched activities (repeated routes) | done (synthetic only) | Explore routes lists repeated whole paths, month counts and outings. Activity detail has a bounded route history. Not validated on labelled real tracks. | [ALGORITHMS § Whole routes](ALGORITHMS.md#whole-routes) | yes |
 | Personal segment efforts and PRs | done (synthetic only) | Backend plus iPhone/web current-definition effort ranks, exclusions and timing bounds. Manual iPhone trimming and repeat-based suggestions use original sample indices. Real-track accuracy still needs labels. | [ALGORITHMS § Personal segments](ALGORITHMS.md#personal-segments) | yes |
-| Segment effort comparison and time gap | missing | | | |
+| Segment effort comparison and time gap | partial | Personal timeline, activity drill-down, selected time delta and scrubbable charts overlaid against a top-three effort. No time-gap replay. | [Personal segment profiles](ALGORITHMS.md#personal-segment-results-and-profiles-100) | yes |
 | Community leaderboards, Live Segments | out of scope | | | no |
 
 ## Activity detail

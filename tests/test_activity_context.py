@@ -233,6 +233,9 @@ def test_empty_deleted_and_missing_activities(seeded):
         "best_effort_total": 0,
         "segment_efforts": [],
         "segment_effort_total": 0,
+        "suggested_segments": [],
+        "suggested_segment_total": 0,
+        "suggestions_stale": True,
         "route": None,
     }
     for id_ in ("missing", "deleted"):

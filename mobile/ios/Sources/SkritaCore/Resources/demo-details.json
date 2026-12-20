@@ -2475,7 +2475,10 @@
           "start": "2026-01-05T15:01:35+00:00",
           "uncertainty_s": 1.9
         }
-      ]
+      ],
+      "suggested_segment_total": 0,
+      "suggested_segments": [],
+      "suggestions_stale": true
     },
     "detail": {
       "analysis": {
@@ -5504,7 +5507,10 @@
           "start": "2026-01-03T15:01:50+00:00",
           "uncertainty_s": 2.2
         }
-      ]
+      ],
+      "suggested_segment_total": 0,
+      "suggested_segments": [],
+      "suggestions_stale": true
     },
     "detail": {
       "analysis": {
@@ -8538,7 +8544,10 @@
           "start": "2026-01-01T15:01:40+00:00",
           "uncertainty_s": 2.0
         }
-      ]
+      ],
+      "suggested_segment_total": 0,
+      "suggested_segments": [],
+      "suggestions_stale": true
     },
     "detail": {
       "analysis": {

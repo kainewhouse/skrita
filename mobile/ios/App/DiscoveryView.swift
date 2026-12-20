@@ -175,6 +175,12 @@ private struct DiscoveryRouteView: View {
             Section { DiscoveryCard(item: item) }
             if item.kind != "route" {
                 Section {
+                    if model.supportsSegmentResults {
+                        NavigationLink {
+                            SegmentResultsView(segmentID: item.id, suggested: true, initialEffortID: nil)
+                        } label: { Label("Your results", systemImage: "chart.xyaxis.line") }
+                        .accessibilityIdentifier("suggestionResults")
+                    }
                     Button { editing = true } label: {
                         Label("Review and create segment", systemImage: "point.topleft.down.to.point.bottomright.curvepath")
                     }.accessibilityIdentifier("reviewSegment")

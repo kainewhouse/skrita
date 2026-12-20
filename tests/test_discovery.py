@@ -87,3 +87,50 @@ def test_manual_and_suggested_endpoints(tmp_path):
         Worker(lib).drain()
         segment = client.get("/api/segments").json()[0]
         assert len(client.get(f"/api/segments/{segment['id']}/efforts").json()) == 3
+
+
+def test_personal_results_profiles_revisions_and_provisional_status(tmp_path):
+    app = create_app(Settings(tmp_path))
+    lib = app.state.library
+    populate(lib)
+    scan(tmp_path, workers=1)
+    with TestClient(app) as client:
+        item = client.get("/api/discovery").json()["suggestions"][0]
+        assert "traversals" not in item
+        activity = item["activity_id"]
+        context = f"/api/activities/{activity}/context"
+        hits = client.get(context).json()
+        assert not hits["suggestions_stale"] and not hits["segment_efforts"]
+        hit = next(e for e in hits["suggested_segments"] if e["segment_id"] == item["id"])
+        path = f"/api/segment-results/{item['id']}"
+        assert client.get(path).status_code == 404
+        data = client.get(path + "?suggested=true").json()
+        assert [e["rank"] for e in data["efforts"]] == [1, 2, 3]
+        assert data["efforts"][hit["rank"] - 1]["id"] == hit["id"]
+        profile = f"{path}/efforts/{hit['id']}?suggested=true"
+        detail = client.get(profile).json()
+        assert detail["id"] == hit["id"] and 2 <= len(detail["points"]) <= 400
+        assert client.get(path + "/efforts/bad?suggested=true").status_code == 404
+        lib.update_metadata(activity, MetadataPatch(expected_revision=0, name="Autumn loop"))
+        assert "Autumn loop" in {
+            e["activity_name"] for e in client.get(path + "?suggested=true").json()["efforts"]
+        }
+        sid = lib.create_segment(activity, item["start_index"], item["end_index"], "Loop")["id"]
+        Worker(lib).drain()
+        current = client.get(context).json()
+        assert hit not in current["suggested_segments"]
+        saved = current["segment_efforts"][0]
+        url = f"/api/segment-results/{sid}"
+        assert client.get(url + "?suggested=true").status_code == 404
+        assert len(client.get(url).json()["efforts"]) == 3
+        saved_profile = f"{url}/efforts/{saved['id']}"
+        assert client.get(saved_profile).json()["points"] == detail["points"]
+        lib.set_excluded("segment", saved["id"], True)
+        history = client.get(url).json()["efforts"]
+        assert [e["rank"] for e in history if e["rank"]] == [1, 2]
+        assert next(e for e in history if e["id"] == saved["id"])["rank"] is None
+        lib.create_segment(activity, 14, 87, "Revised loop", sid)
+        assert client.get(saved_profile).status_code == 404
+        lib.delete_activity(item["activity_ids"][-1])
+        assert client.get(profile).status_code == 404
+        assert client.get(path + "?suggested=true").status_code == 404

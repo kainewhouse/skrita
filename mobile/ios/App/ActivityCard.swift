@@ -10,7 +10,7 @@ struct ActivityCard: View {
     @Environment(\.dynamicTypeSize) private var dynamicType
 
     private var metrics: [String: Metric] { activity.analysis?.metrics ?? [:] }
-    private var profile: SportDisplay { SportDisplay(activity.sport) }
+    private var profile: SportDisplay { SportDisplay(activity.presentationSport) }
     private var sections: [[CLLocationCoordinate2D]] {
         var result: [[CLLocationCoordinate2D]] = []
         var current: [CLLocationCoordinate2D] = []
@@ -29,11 +29,11 @@ struct ActivityCard: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
             HStack(spacing: 10) {
-                SportBadge(sport: activity.sport)
+                SportBadge(sport: activity.presentationSport)
                 VStack(alignment: .leading, spacing: 4) {
                     Text(model.displayName(for: activity)).font(.title3.bold()).foregroundStyle(.primary)
                         .lineLimit(3).fixedSize(horizontal: false, vertical: true)
-                    Text("\(sportName(activity.sport)) · \(activity.startDate?.formatted(date: .abbreviated, time: .shortened) ?? "Date unavailable")")
+                    Text("\(sportName(activity.presentationSport)) · \(activity.startDate?.formatted(date: .abbreviated, time: .shortened) ?? "Date unavailable")")
                         .font(.caption).foregroundStyle(.secondary)
                 }
                 Spacer(minLength: 0)
@@ -56,7 +56,7 @@ struct ActivityCard: View {
                 if profile.downhill {
                     stat("Descent", elevation(metrics["elevation_loss_m"]?.value))
                 } else if let gain = metrics["elevation_gain_m"]?.value {
-                    stat("Elevation", elevation(gain))
+                    stat(activity.presentationSport == "backcountry_skiing" ? "Climbed" : "Elevation", elevation(gain))
                 } else {
                     stat("Heart rate", number(metrics["average_heart_rate_bpm"]?.value, suffix: "bpm"))
                 }

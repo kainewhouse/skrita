@@ -462,7 +462,7 @@ func sportColor(_ sport: String) -> Color {
         "running": 0x338ced, "trail_running": 0x338ced, "indoor_running": 0x338ced,
         "cycling": 0xe76624, "indoor_cycling": 0xe76624, "e_cycling": 0xe76624,
         "hiking": 0x00a888, "walking": 0x00a888, "snowshoeing": 0x00a888,
-        "cross_country_skiing": 0xd28e05, "alpine_skiing": 0x9887ef, "snowboarding": 0x9887ef,
+        "cross_country_skiing": 0xd28e05, "backcountry_skiing": 0x337fc4, "alpine_skiing": 0x9887ef, "snowboarding": 0x9887ef,
         "swimming": 0xe24d8b, "rowing": 0xeb6263, "indoor_rowing": 0xeb6263,
     ]
     guard let hex = palette[sport] else { return .gray }

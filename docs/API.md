@@ -52,3 +52,10 @@ Creating a segment uses a name, activity ID, and zero-based inclusive start/end 
 `GET /api/discovery` returns the latest scan, usable and scanned counts, stale/running/failure indicators, up to 100 repeated whole routes, and reviewable segment suggestions. Each item includes bounded preview points, reference activity and stream hash, distinct activity IDs, years and 12 UTC month counts. Suggestions include inclusive source indices and optional net elevation change. Removed, reclassified or reparsed contributors invalidate their suggestions. The feature flags are `route_discovery` and `segment_editor`.
 
 `POST /api/discovery/scan` starts one scan per server and returns 202. Refresh discovery for status. No segment is saved by this endpoint. Only an explicit `POST /api/segments` creates a segment and starts backfill.
+
+## Personal segment results
+
+The capability is `segment_results`. Activity context includes independent `suggested_segments`, `suggested_segment_total` and `suggestions_stale` fields alongside the saved effort list. Each group uses the context limit. Activity list and search can include a presentation-only `display_sport` from the stored Garmin summary.
+
+* `GET /api/segment-results/{id}` returns current geometry and personal history, ordered by elapsed time. Add `?suggested=true` for a scan suggestion. Ranks are null for excluded or ineligible attempts.
+* `GET /api/segment-results/{id}/efforts/{effort_id}` accepts the same query flag. It reads the selected recording for a bounded distance-linked profile and observed sensor means. Unknown, mismatched, deleted or superseded attempts return 404. A recording gap across the requested interval returns 422.

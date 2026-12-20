@@ -131,6 +131,7 @@ def test_legacy_list_shape_and_offset_paging_unchanged(client):
         "pr_count",
         "photo_count",
         "cover_photo_id",
+        "display_sport",
     }
     assert "splits" not in first[0]["analysis"]
     assert [a["id"] for a in client.get("/api/activities?sport=cycling").json()] == ["id4", "id2"]
@@ -264,3 +265,37 @@ def test_pr_counts_equal_records_on_random_synthetic_library(client):
             break
     assert {k: v for k, v in paged.items() if v} == expected
     assert len(paged) == len(listed) == page["total"]
+
+
+def test_backcountry_display_sport_uses_garmin_summary_and_effective_sport(client):
+    db = client.app.state.db
+    with db.transaction() as c:
+        for identifier, sport, kind in [
+            ("tour", "alpine_skiing", "backcountry_skiing"),
+            ("resort", "alpine_skiing", "resort_skiing"),
+            ("changed", "running", "backcountry_skiing"),
+        ]:
+            add_activity(c, identifier, day(1), sport=sport)
+            c.execute(
+                "INSERT INTO sources VALUES (?,?,?,?,?)",
+                ("garmin", "personal", identifier, identifier, day(1)),
+            )
+            c.execute(
+                "INSERT INTO provider_summaries VALUES (?,?,?,?,?)",
+                (
+                    "garmin",
+                    "personal",
+                    identifier,
+                    json.dumps({"activityType": {"typeKey": kind}}),
+                    day(1),
+                ),
+            )
+    for endpoint in ("/api/activities", "/api/activities/search"):
+        response = client.get(endpoint).json()
+        rows = response if isinstance(response, list) else response["items"]
+        values = {row["id"]: (row["sport"], row["display_sport"]) for row in rows}
+        assert values == {
+            "tour": ("alpine_skiing", "backcountry_skiing"),
+            "resort": ("alpine_skiing", None),
+            "changed": ("running", None),
+        }

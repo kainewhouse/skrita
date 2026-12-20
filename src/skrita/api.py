@@ -31,6 +31,7 @@ from skrita.photo_store import PhotoStore
 from skrita.photos import DERIVATIVE_LIMITS, MAX_ORIGINAL_BYTES
 from skrita.power import PowerSettingsInput
 from skrita.segment_editor import segment_geometry
+from skrita.segment_results import segment_results
 from skrita.training import TrainingSettingsInput
 from skrita.training_log import TrainingLogService
 
@@ -187,6 +188,7 @@ def create_app(settings: Settings | None = None, garmin_sync=None) -> FastAPI:
                 "records",
                 "segments",
                 "segment_editor",
+                "segment_results",
                 "route_discovery",
                 "file_import",
                 "metadata_overrides",
@@ -648,6 +650,14 @@ def create_app(settings: Settings | None = None, garmin_sync=None) -> FastAPI:
                     (id_,),
                 )
             ]
+
+    @app.get("/api/segment-results/{id_}")
+    def personal_results(id_: str, suggested: bool = False):
+        return segment_results(library, id_, suggested)
+
+    @app.get("/api/segment-results/{id_}/efforts/{effort_id}")
+    def effort_profile(id_: str, effort_id: str, suggested: bool = False):
+        return segment_results(library, id_, suggested, effort_id)
 
     @app.get("/api/segments")
     def segments():

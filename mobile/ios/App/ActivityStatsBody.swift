@@ -10,7 +10,7 @@ struct ActivityStatsBody: View {
     @State private var splitUnit = UnitSystem.saved().splitKey
     @State private var chosenCharts: Set<String>?
     private var analysis: Analysis? { bundle?.detail.analysis ?? activity.analysis }
-    private var profile: SportDisplay { SportDisplay(activity.sport) }
+    private var profile: SportDisplay { SportDisplay(activity.presentationSport) }
     private var foot: Bool { profile.usesPace }
     private var visibleCharts: Set<String> { chosenCharts ?? profile.defaultCharts }
 
@@ -65,6 +65,9 @@ struct ActivityStatsBody: View {
                     }
                 }
                 if foot, analysis.metrics["average_gap_pace_s_per_km"]?.value != nil { Text("GAP uses the Minetti running-cost model. Terrain and technical difficulty are not modeled.").font(.caption).foregroundStyle(.secondary) }
+            }
+            if let context = bundle?.context {
+                ActivitySegmentHits(context: context)
             }
             if let charts = bundle?.charts, !charts.points.isEmpty {
                 chartSection(charts)
@@ -313,14 +316,10 @@ private struct ActivityContextSections: View {
             }.accessibilityIdentifier("activityRoute")
         }
         let bestTop = context.bestEfforts.filter { ($0.rank ?? Int.max) <= 3 }
-        let segmentTop = context.segmentEfforts.filter { ($0.rank ?? Int.max) <= 3 }
-        if !bestTop.isEmpty || !segmentTop.isEmpty {
+        if !bestTop.isEmpty {
             Section("Top results") {
                 ForEach(bestTop) { effort in
                     LabeledContent(effort.kind == "power" ? "\(duration(effort.target)) power" : UnitSystem.saved().targetText(effort.target), value: "#\(effort.rank!) · \(bestValue(effort))")
-                }
-                ForEach(segmentTop) { effort in
-                    LabeledContent(effort.segmentName, value: "#\(effort.rank!) · \(duration(effort.elapsedS))")
                 }
                 Text("Ranks compare eligible, non-excluded efforts currently in this library.").font(.caption).foregroundStyle(.secondary)
             }
@@ -335,19 +334,6 @@ private struct ActivityContextSections: View {
             }
             if context.bestEffortTotal > context.bestEfforts.count { Text("Showing \(context.bestEfforts.count) of \(context.bestEffortTotal) efforts.").font(.caption) }
         }.accessibilityIdentifier("activityBestEfforts")
-        Section("Segments") {
-            if context.segmentEfforts.isEmpty { Text("No segment efforts available.") }
-            ForEach(context.segmentEfforts) { effort in
-                VStack(alignment: .leading, spacing: 4) {
-                    LabeledContent(effort.segmentName, value: duration(effort.elapsedS))
-                    Text("\(distance(effort.distanceM)) · uncertainty ±\(number(effort.uncertaintyS, suffix: "s"))")
-                        .font(.caption)
-                    Text(status(effort.eligible, effort.excluded, effort.rank, effort.rankedCount)).font(.caption).foregroundStyle(.secondary)
-                }
-            }
-            if context.segmentEffortTotal > context.segmentEfforts.count { Text("Showing \(context.segmentEfforts.count) of \(context.segmentEffortTotal) efforts.").font(.caption) }
-            Text("Segment matching is provisional and has only been validated on synthetic recordings.").font(.caption).foregroundStyle(.secondary)
-        }.accessibilityIdentifier("activitySegments")
     }
     private func bestValue(_ effort: ActivityContext.BestEffort) -> String {
         effort.kind == "power" ? number(effort.value, suffix: "W") : duration(effort.value)
@@ -355,5 +341,65 @@ private struct ActivityContextSections: View {
     private func status(_ eligible: Int, _ excluded: Int, _ rank: Int?, _ count: Int) -> String {
         let review = excluded != 0 ? "Excluded" : eligible == 0 ? "Not eligible · review data quality" : "Eligible"
         return rank.map { "\(review) · rank \($0) of \(count)" } ?? "\(review) · unranked"
+    }
+}
+
+private struct ActivitySegmentHits: View {
+    @EnvironmentObject private var model: LibraryModel
+    let context: ActivityContext
+
+    var body: some View {
+        let suggestions = context.suggestedSegments ?? []
+        Section {
+            if context.segmentEfforts.isEmpty && suggestions.isEmpty {
+                Text("No segments matched this activity.").foregroundStyle(.secondary)
+            }
+            ForEach(context.segmentEfforts) { item in
+                if model.supportsSegmentResults {
+                    NavigationLink {
+                        SegmentResultsView(segmentID: item.segmentId, suggested: false, initialEffortID: item.id)
+                    } label: { savedLabel(item) }
+                    .accessibilityIdentifier("savedSegmentHit")
+                } else { savedLabel(item) }
+            }
+            ForEach(suggestions) { item in
+                NavigationLink {
+                    SegmentResultsView(segmentID: item.segmentId, suggested: true, initialEffortID: item.id)
+                } label: {
+                    let rise = item.riseM.map { " · " + ($0 > 0 ? "+" : "") + elevation($0) } ?? ""
+                    hit(item.segmentName, item.elapsedS, distance(item.distanceM) + rise,
+                        "Suggested · #\(item.rank) of \(item.rankedCount)", "sparkles")
+                }.accessibilityIdentifier("suggestedSegmentHit")
+            }
+            if context.suggestionsStale == true && model.supportsDiscovery {
+                NavigationLink { DiscoveryView() } label: {
+                    Label("Update suggestions in Explore", systemImage: "arrow.clockwise")
+                }
+            }
+        } header: {
+            Text("Segments")
+        } footer: {
+            if !suggestions.isEmpty { Text("Suggested times are provisional. Save a segment to check your full history.") }
+            if context.segmentEffortTotal > context.segmentEfforts.count || (context.suggestedSegmentTotal ?? 0) > suggestions.count {
+                Text("Showing the first matches in each group.")
+            }
+        }
+    }
+
+    private func savedLabel(_ item: ActivityContext.SegmentEffort) -> some View {
+        let status = item.excluded != 0 ? "Excluded" : item.rank.map { "Personal #\($0) of \(item.rankedCount)" } ?? "Needs review"
+        return hit(item.segmentName, item.elapsedS, distance(item.distanceM), status, "flag.checkered")
+    }
+    private func hit(_ name: String, _ time: Double, _ detail: String, _ status: String, _ icon: String) -> some View {
+        HStack(spacing: 10) {
+            Image(systemName: icon).foregroundStyle(Color.trailAccent).accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 4) {
+                Text(name).font(.headline)
+                Text(detail).font(.subheadline).foregroundStyle(.secondary)
+                Text(status).font(.caption.weight(.semibold)).foregroundStyle(Color.trailAccent)
+            }
+            Spacer()
+            Text(duration(time)).font(.system(.headline, design: .rounded)).monospacedDigit()
+        }.padding(.vertical, 4)
     }
 }

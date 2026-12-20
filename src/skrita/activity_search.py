@@ -52,6 +52,15 @@ mine AS (
     GROUP BY m.activity_id
 )
 SELECT page.*,coalesce(prs.pr_count,0) AS pr_count,
+    CASE WHEN page.sport='alpine_skiing' AND EXISTS (
+        SELECT 1 FROM sources s JOIN provider_summaries ps
+          ON ps.provider=s.provider AND ps.account=s.account AND ps.external_id=s.external_id
+        WHERE s.import_hash=(SELECT import_hash FROM activities WHERE id=page.id)
+          AND s.provider='garmin' AND json_valid(ps.summary_json)
+          AND json_extract(ps.summary_json,'$.activityType.typeKey')
+              IN ('backcountry_skiing','backcountry_skiing_snowboarding',
+                  'backcountry_skiing_snowboarding_ws')
+    ) THEN 'backcountry_skiing' ELSE NULL END AS display_sport,
     (SELECT count(*) FROM activity_photos ph WHERE ph.activity_id=page.id) AS photo_count,
     (SELECT ph.id FROM activity_photos ph WHERE ph.activity_id=page.id
         ORDER BY ph.position,ph.id LIMIT 1) AS cover_photo_id

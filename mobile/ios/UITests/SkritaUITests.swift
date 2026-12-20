@@ -2,6 +2,55 @@ import XCTest
 
 final class SkritaUITests: XCTestCase {
     @MainActor
+    func testSimulatorSegmentResults() throws {
+        continueAfterFailure = false
+        let server = ProcessInfo.processInfo.environment["SKRITA_UITEST_URL"] ?? "http://127.0.0.1:8765"
+        let app = XCUIApplication()
+        app.launchArguments = ["--uitest-server", server]
+        app.launch()
+        XCTAssertTrue(app.staticTexts["Connected"].waitForExistence(timeout: 30))
+        XCTAssertTrue(app.descendants(matching: .any)["homeThisWeekCard"].firstMatch.waitForExistence(timeout: 12))
+        app.tabBars.buttons["Activities"].tap()
+        let ride = app.staticTexts["Demo ride 5 — synthetic"]
+        XCTAssertTrue(ride.waitForExistence(timeout: 12))
+        ride.tap()
+        XCTAssertTrue(app.descendants(matching: .any)["activityHeadline"].waitForExistence(timeout: 15))
+        let saved = app.buttons["savedSegmentHit"].firstMatch
+        for _ in 0..<6 where !saved.isHittable { app.swipeUp() }
+        XCTAssertTrue(saved.isHittable)
+        saved.tap()
+        let mode = app.segmentedControls["segmentMode"]
+        XCTAssertTrue(mode.waitForExistence(timeout: 12))
+        for _ in 0..<3 where !mode.isHittable { app.swipeUp() }
+        let history = app.descendants(matching: .any)["segmentHistoryChart"].firstMatch
+        XCTAssertTrue(history.waitForExistence(timeout: 10))
+        let shot = XCTAttachment(screenshot: app.screenshot())
+        shot.name = "Personal segment results"
+        shot.lifetime = .keepAlways
+        add(shot)
+        mode.buttons["Analyze effort"].tap()
+        let compare = app.buttons["segmentCompare"]
+        for _ in 0..<4 where !compare.isHittable { app.swipeUp() }
+        XCTAssertTrue(compare.waitForExistence(timeout: 10))
+        compare.tap()
+        let other = app.buttons.matching(NSPredicate(format: "label BEGINSWITH '#'" )).firstMatch
+        XCTAssertTrue(other.waitForExistence(timeout: 5))
+        other.tap()
+        let caption = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'Dashed lines'" )).firstMatch
+        XCTAssertTrue(caption.waitForExistence(timeout: 10))
+        let plots = XCTAttachment(screenshot: app.screenshot())
+        plots.name = "Segment analysis"
+        plots.lifetime = .keepAlways
+        add(plots)
+        app.navigationBars.buttons.element(boundBy: 0).tap()
+        let suggestion = app.buttons["suggestedSegmentHit"].firstMatch
+        for _ in 0..<4 where !suggestion.isHittable { app.swipeUp() }
+        XCTAssertTrue(suggestion.isHittable)
+        suggestion.tap()
+        XCTAssertTrue(mode.waitForExistence(timeout: 12))
+    }
+
+    @MainActor
     func testDemoNavigation() throws {
         let app = XCUIApplication()
         app.launchArguments = ["--uitest-demo"]

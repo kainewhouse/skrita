@@ -11,7 +11,9 @@ from skrita.analysis import location, speed_ceiling, valid_dt
 from skrita.geo import haversine
 from skrita.storage import Archive, atomic_write, digest
 
-DISCOVERY_VERSION = "1.0.0"
+DISCOVERY_VERSION = "1.1.0"
+SKETCH_VERSION = "1.0.0"
+REPORT_FILE = "report-1.1.json"
 SOURCE_SQL = """SELECT id,sport,stream_path,stream_hash,start FROM activities
                 WHERE deleted_at IS NULL ORDER BY start DESC,id"""
 
@@ -62,7 +64,7 @@ def _sketch_file(args):
         root
         / "discovery"
         / "sketches"
-        / digest(f"{DISCOVERY_VERSION}:{row['sport']}:{row['stream_hash']}".encode())
+        / digest(f"{SKETCH_VERSION}:{row['sport']}:{row['stream_hash']}".encode())
     )
     if not cache.exists():
         activity = Archive(root).read_activity(row["stream_path"], row["stream_hash"])
@@ -182,15 +184,24 @@ def _verify(args):
 
     root, row, checks = args
     activity = Archive(root).read_activity(row["stream_path"], row["stream_hash"])
-    found = []
-    for key, ref, lo, hi in checks:
-        # Padding accounts for drift between the coarse anchor and the actual crossing.
-        part = activity.model_copy(
-            update={"sport": row["sport"], "samples": activity.samples[lo : hi + 1]}
-        )
-        matches = match_segment(part, ref)
-        if any(m.eligible and m.elapsed_s >= 30 for m in matches):
-            found.append(key)
+    activity = activity.model_copy(update={"sport": row["sport"]})
+    found = {}
+    for key, ref in checks:
+        # Voting is per outing, but the owner's results should include every lap.
+        traversals = [
+            dict(
+                activity_id=row["id"],
+                start=m.start.isoformat(),
+                end=m.end.isoformat(),
+                elapsed_s=m.elapsed_s,
+                distance_m=m.distance_m,
+                uncertainty_s=m.uncertainty_s,
+            )
+            for m in match_segment(activity, ref)
+            if m.eligible and m.elapsed_s >= 30
+        ]
+        if traversals:
+            found[key] = traversals
     return found
 
 
@@ -245,16 +256,8 @@ def suggestions(root, rows, files, workers=3):
             rise = b[4] - a[4] if a[4] is not None and b[4] is not None else None
             key = len(seeds)
             seeds.append((owner, kind, reference, cumulative(reference)[-1], rise, a[0], b[0]))
-            for index, (k, i, j) in votes.items():
-                block = blocks[k][1]
-                checks[index].append(
-                    (
-                        key,
-                        reference,
-                        block[max(0, i - 12)][0],
-                        block[min(len(block) - 1, j + 12)][0],
-                    )
-                )
+            for index in votes:
+                checks[index].append((key, reference))
         if not seeds:
             continue
         args = [(root, rows[index], work) for index, work in checks.items()]
@@ -267,11 +270,13 @@ def suggestions(root, rows, files, workers=3):
             hits = sorted(i for i, found in zip(checks, answers, strict=True) if key in found)
             if owner not in hits or len(hits) < 3:
                 continue
-            results.append(
-                _item(
-                    rows[owner], [rows[i] for i in hits], kind, reference, length, rise, start, end
-                )
+            item = _item(
+                rows[owner], [rows[i] for i in hits], kind, reference, length, rise, start, end
             )
+            item["traversals"] = [t for answer in answers for t in answer.get(key, [])]
+            for t in item["traversals"]:
+                t["id"] = digest(f"{item['id']}:{t['activity_id']}:{t['start']}".encode())[:24]
+            results.append(item)
     return sorted(results, key=lambda r: -len(r["activity_ids"])), len(usable)
 
 
@@ -295,16 +300,15 @@ def scan(root, workers=3):
         inputs={r["id"]: signature(r) for r in rows},
         suggestions=candidates,
     )
-    atomic_write(root / "discovery" / "report.json", json.dumps(report).encode())
+    atomic_write(root / "discovery" / REPORT_FILE, json.dumps(report).encode())
     return dict(scanned=len(rows), usable=usable, suggestions=len(candidates))
 
 
-def results(library):
-    """Live repeat groups and only suggestions whose contributing sources still exist."""
+def valid_suggestions(root, rows):
+    """Check every contributor against the current snapshot before disclosing a result."""
     from skrita.matching import MATCH_VERSION
 
-    root = library.settings.data_dir
-    path = root / "discovery" / "report.json"
+    path = root / "discovery" / REPORT_FILE
     report = {}
     if path.exists():
         report = json.loads(path.read_bytes())
@@ -313,6 +317,21 @@ def results(library):
             or report.get("match_version") != MATCH_VERSION
         ):
             report = {}
+    inputs = report.get("inputs", {})
+    current = {key: signature(row) for key, row in rows.items()}
+    report["stale"] = inputs != current
+    report["suggestions"] = [
+        item
+        for item in report.get("suggestions", [])
+        if all(key in current and current[key] == inputs.get(key) for key in item["activity_ids"])
+    ]
+    return report
+
+
+def results(library):
+    """Live repeat groups and only suggestions whose contributing sources still exist."""
+    from skrita.matching import MATCH_VERSION
+
     routes = []
     with library.db.connect() as db:
         db.execute("BEGIN")
@@ -346,13 +365,10 @@ def results(library):
                     route["distance_m"],
                 )
             )
-    inputs = report.get("inputs", {})
-    current = {key: signature(row) for key, row in rows.items()}
-    items = [
-        item
-        for item in report.get("suggestions", [])
-        if all(key in current and current[key] == inputs.get(key) for key in item["activity_ids"])
-    ]
+    report = valid_suggestions(library.settings.data_dir, rows)
+    items = report["suggestions"]
+    for item in items:
+        item.pop("traversals", None)
     for item in items + routes:
         months = [0] * 12
         for activity_id in item["activity_ids"]:
@@ -364,7 +380,7 @@ def results(library):
         scanned_count=report.get("scanned_count", 0),
         generated_at=report.get("generated_at"),
         usable_count=report.get("usable_count", 0),
-        stale=inputs != current,
+        stale=report["stale"],
         routes=routes,
         suggestions=items,
     )
