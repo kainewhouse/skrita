@@ -8,7 +8,7 @@ The native iPhone app, written in SwiftUI. Shared activity processing remains in
 - Activities with keyword/sport/date search and progressive server pages (capability `activity_search`), their available metrics/quality flags, personal records, segment list and connected effort history, processing/sync status, and a Training chart backed by the server's versioned daily series.
 - Activity photo picker, metadata-free previews, map and photo strip and cover ordering (capability `activity_photos`); photo bytes stay in memory. Adding and deleting a photo has been confirmed on a physical iPhone.
 - Activity actions include display-only renaming, restoring the original name, and selecting a personal segment on a track. Home → Explore routes and segments shows recurring outings and reviewable suggestions. See [the mobile guide](../../docs/MOBILE.md).
-- Fictional bundled demo generated from the real backend API.
+- Fictional bundled demo library generated from the real backend API. It covers every main screen.
 - Atomic, versioned offline snapshot of the activity list/metrics, records, segments and status. Refresh failures retain the last complete snapshot and display its timestamp. Segment effort history currently needs a connection.
 - Keychain storage for the personal-server access token; no Garmin credentials enter this app.
 - HTTPS plus bearer token for physical phones. The simulator alone can use HTTP on localhost/127.0.0.1. Redirects are rejected; certificate validation uses the platform defaults.
@@ -67,7 +67,7 @@ xcodebuild -project Skrita.xcodeproj -scheme Skrita \
 
 The UI suite expects the synthetic three-activity server on port 8765; to target another isolated synthetic server, prefix the command with `TEST_RUNNER_SKRITA_UITEST_URL=http://127.0.0.1:<port>`. A server without `activity_search` exercises the saved-summary fallback. It does not connect to Garmin. Tests use debug launch arguments to select the demo or simulator backend; these hooks are excluded from release builds.
 
-Regenerate the deterministic synthetic contract fixture after API changes, from the repository root:
+Regenerate the deterministic demo library and contract fixtures after API changes, from the repository root:
 
 ```sh
 .venv/bin/python scripts/export_mobile_fixture.py
@@ -84,6 +84,7 @@ Do not replace the fixture with personal recordings or production API output. Te
 - `App/LibraryModel.swift`: foreground app state and connection lifecycle.
 - `App/RootView.swift`: replaceable SwiftUI inspection screens.
 - `App/ActivitiesView.swift`, `App/ActivityCard.swift`: Activities search/filters, infinite scroll and cards (map preview, current-library PR trophy).
+- `Sources/SkritaCore/DemoServer.swift`: bundled answers for the demo's read-only screens.
 - `Sources/SkritaCore/ActivitySearch.swift`: search query/page DTOs and the saved-summary filter used offline, in the demo and with older servers.
 - `Tests/SkritaCoreTests/`: deterministic native tests and optional live contract test.
 - `UITests/`: simulator UI/integration tests.

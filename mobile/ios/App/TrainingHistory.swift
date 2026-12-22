@@ -12,10 +12,8 @@ struct TrainingHistory: View {
     @State private var loadedKey = ""
     @State private var error: String?
     private var key: String { "\(model.connectionGeneration)|\(model.snapshot?.savedAt.timeIntervalSince1970 ?? 0)|\(window.key)|\(sport ?? "")" }
-    private var demo: Bool { model.isDemo }
     private var cached: [TrainingDay] {
         guard sport == nil, let days = model.snapshot?.library.training?.days else { return [] }
-        if demo { return Array(days.suffix(28)) }
         guard let start = window.startKey, let first = days.first, let last = days.last,
               first.date <= start, last.date >= window.endKey else { return [] }
         let end = window.endKey
@@ -26,7 +24,7 @@ struct TrainingHistory: View {
         let series = loadedKey == key ? result : nil
         let days = series?.days ?? cached
         Section(mode == .load ? "Training load" : "Training trends") {
-            if !demo { HistoryWindowControl(window: $window, identifier: "trainingRange") }
+            HistoryWindowControl(window: $window, identifier: "trainingRange")
             if let first = days.first, let last = days.last {
                 if mode == .load {
                     LoadHistory(days: days)
@@ -76,7 +74,7 @@ struct TrainingHistory: View {
     private func load() async {
         let requested = key
         error = nil
-        guard !demo, cached.isEmpty, let client = model.segmentClient else { return }
+        guard cached.isEmpty, let client = model.segmentClient else { return }
         do {
             let value = try await client.trainingSeries(start: window.startKey, end: window.endKey, sport: sport)
             guard !Task.isCancelled, requested == key else { return }

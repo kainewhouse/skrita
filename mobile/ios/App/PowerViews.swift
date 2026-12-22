@@ -3,11 +3,11 @@ import Charts
 import SkritaCore
 
 extension LibraryModel {
-    var supportsPower: Bool { !isDemo && snapshot?.library.capabilities.features.contains("power_analysis") == true }
+    var supportsPower: Bool { snapshot?.library.capabilities.features.contains("power_analysis") == true }
 
     func power(sport: String?, start: String?, end: String?) async throws -> (PowerCurve, FtpHistory) {
         let current = connectionGeneration
-        guard let client = photoClient, supportsPower else { throw APIError.unauthorized }
+        guard let client = segmentClient, supportsPower else { throw APIError.unauthorized }
         let curve = try await client.powerCurve(sport: sport, start: start, end: end)
         let history = try await client.ftpHistory(sport: sport ?? curve.sport)
         guard current == connectionGeneration else { throw APIError.cancelled }

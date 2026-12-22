@@ -2,11 +2,11 @@ import SwiftUI
 import SkritaCore
 
 extension LibraryModel {
-    var supportsPace: Bool { !isDemo && snapshot?.library.capabilities.features.contains("pace_analysis") == true }
+    var supportsPace: Bool { snapshot?.library.capabilities.features.contains("pace_analysis") == true }
 
     func racePredictions() async throws -> RacePredictions {
         let current = connectionGeneration
-        guard let client = photoClient, supportsPace else { throw APIError.unauthorized }
+        guard let client = segmentClient, supportsPace else { throw APIError.unauthorized }
         let result = try await client.racePredictions()
         guard current == connectionGeneration else { throw APIError.cancelled }
         return result

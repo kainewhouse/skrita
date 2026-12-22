@@ -24,7 +24,7 @@ private actor RecordingTransport: HTTPTransport {
 final class HomeTests: XCTestCase {
     func testSyntheticHomeFixtureContract() throws {
         let demo = try APIJSON.demoHome()
-        XCTAssertEqual(demo.asOf, "2026-04-15")
+        XCTAssertEqual(demo.asOf, APIJSON.demoToday)
         let cards = try XCTUnwrap(demo.cards(sport: nil))
         XCTAssertEqual(cards.version, "1.0.0")
         XCTAssertEqual(cards.weekStart, "monday")

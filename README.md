@@ -4,9 +4,9 @@ A private training log that runs on your own Mac. Skrita collects your recorded 
 
 <p>
   <img src="docs/images/home.jpg" width="200" alt="Home screen with this week's totals and a weekly distance chart">
-  <img src="docs/images/activities.jpg" width="200" alt="Activities list with a ride and a map of its route">
+  <img src="docs/images/activities.jpg" width="200" alt="Activities list with a mountain bike ride, a map of its route and a memory from a year ago">
   <img src="docs/images/activity.jpg" width="200" alt="One ride with its route map and photos">
-  <img src="docs/images/training.jpg" width="200" alt="Training chart with fitness and fatigue">
+  <img src="docs/images/training.jpg" width="200" alt="Training screen with a chart of fitness and fatigue over 28 days">
 </p>
 
 *All screenshots show the built-in demo, which is fictional.*

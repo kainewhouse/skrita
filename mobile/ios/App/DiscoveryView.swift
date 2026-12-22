@@ -205,11 +205,14 @@ private struct DiscoveryRouteView: View {
                         } label: { Label("Your results", systemImage: "chart.xyaxis.line") }
                         .accessibilityIdentifier("suggestionResults")
                     }
-                    Button { editing = true } label: {
-                        Label("Review and create segment", systemImage: "point.topleft.down.to.point.bottomright.curvepath")
-                    }.accessibilityIdentifier("reviewSegment")
+                    if !model.isDemo {
+                        Button { editing = true } label: {
+                            Label("Review and create segment", systemImage: "point.topleft.down.to.point.bottomright.curvepath")
+                        }.accessibilityIdentifier("reviewSegment")
+                    }
                 } footer: {
-                    Text("You can adjust both ends and the name. Saving starts a fresh comparison against your history.")
+                    Text(model.isDemo ? "Creating a segment needs a connected library."
+                         : "You can adjust both ends and the name. Saving starts a fresh comparison against your history.")
                 }
             }
             Section {

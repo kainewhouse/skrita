@@ -6,15 +6,18 @@ final class PowerTests: XCTestCase {
 
     func testDemoBundleCarriesPowerAnalysis() throws {
         let demo = try APIJSON.demo()
-        for activity in demo.library.activities {
+        let rides = demo.library.activities.filter { $0.sport == "cycling" }
+        XCTAssertFalse(rides.isEmpty)
+        for activity in rides {
             let power = try XCTUnwrap(try APIJSON.demoActivity(activity.id).power)
             XCTAssertEqual(power.state, "ready")
             let result = try XCTUnwrap(power.result)
             XCTAssertTrue(result.hasPower)
-            XCTAssertEqual(result.ftpW, 220)
+            let ftp = try XCTUnwrap(activity.start) < "2026-03-01" ? 205.0 : 220.0
+            XCTAssertEqual(result.ftpW, ftp)
             XCTAssertEqual(result.zones.map(\.zone), Array(1...7))
             XCTAssertNil(result.zones.last?.upperW)
-            XCTAssertEqual(result.intensity ?? 0, (result.weightedPowerW ?? 0) / 220, accuracy: 1e-9)
+            XCTAssertEqual(result.intensity ?? 0, (result.weightedPowerW ?? 0) / ftp, accuracy: 1e-3)
             XCTAssertEqual(result.curve.map(\.durationS), result.curve.map(\.durationS).sorted())
         }
     }

@@ -27,7 +27,7 @@ struct HomeView: View {
             } else {
                 if model.isDemo {
                     Section {
-                        Text("Fictional multi-sport sample dated \(cards?.asOf ?? "April 2026"), separate from the three demo rides.")
+                        Text("A fictional library that ends on \(HistoryWindow.today.formatted(date: .long, time: .omitted)). Every outing in it is invented.")
                             .font(.caption).foregroundStyle(.secondary)
                     }
                 }
@@ -677,22 +677,7 @@ struct FitnessDetailView: View {
     let sport: String?
     var body: some View {
         List {
-            if model.isDemo {
-            Section {
-                TrainingTrendChart(days: fitness.days.map { .init($0.date, fitness: $0.fitness, fatigue: $0.fatigue, form: $0.form, load: $0.load) }, showsForm: true)
-                    .accessibilityIdentifier("fitnessChart")
-                Text("Form (yesterday's fitness minus fatigue)").font(.caption).foregroundStyle(.secondary)
-            }
-            Section {
-                LabeledContent("Fitness", value: number(fitness.current, suffix: ""))
-                LabeledContent("Fatigue", value: number(fitness.fatigue, suffix: ""))
-                LabeledContent("Form", value: number(fitness.form, suffix: ""))
-                LabeledContent("Change over 30 days", value: signed(fitness.change30Days))
-                fitnessNotes(fitness)
-            } footer: {
-                Text("Heart-rate zone load with \(Int(fitness.fitnessDays))-day and \(Int(fitness.fatigueDays))-day averages, days in \(fitness.timezone). Describes training trends, not medical readiness.")
-            }
-            } else { TrainingHistory(sport: sport, mode: .fitness) }
+            TrainingHistory(sport: sport, mode: .fitness)
         }.navigationTitle("Fitness")
     }
 }
@@ -703,33 +688,9 @@ struct WeeklyLoadDetailView: View {
     let sport: String?
     var body: some View {
         List {
-            if model.isDemo {
-            Section {
-                Chart {
-                    if let band = load.band {
-                        RectangleMark(yStart: .value("Low", band.low), yEnd: .value("High", band.high))
-                            .foregroundStyle(Color.green.opacity(0.15))
-                    }
-                    ForEach(Array(load.weeks.enumerated()), id: \.offset) { index, week in
-                        BarMark(x: .value("Week", index), y: .value("Load", week.total), width: .fixed(12))
-                            .foregroundStyle(week.pending + week.unscored > 0 ? Color.green.opacity(0.5) : Color.green)
-                            .cornerRadius(3)
-                    }
-                }
-                .chartXAxis { weekAxis(load.weeks.map(\.start)) }.chartXScale(domain: indexDomain(load.weeks.count))
-                .frame(height: 220).accessibilityIdentifier("weeklyLoadChart")
-                if let band = load.band {
-                    Text("Usual range \(Int(band.low.rounded()))–\(Int(band.high.rounded())): middle half (25th–75th percentile) of \(band.weeksUsed) recent complete weeks.")
-                        .font(.caption)
-                } else {
-                    Text("A usual range needs at least four recent complete weeks.").font(.caption)
-                }
-            } footer: { Text("\(load.label). Paler bars include activities without a load. Not Strava Relative Effort.") }
-            } else {
-                TrainingHistory(sport: sport, mode: .load)
-                if let band = load.band {
-                    Text("Recent weekly range \(Int(band.low.rounded()))–\(Int(band.high.rounded())) · middle half of \(band.weeksUsed) recent complete weeks.").font(.caption)
-                }
+            TrainingHistory(sport: sport, mode: .load)
+            if let band = load.band {
+                Text("Recent weekly range \(Int(band.low.rounded()))–\(Int(band.high.rounded())) · middle half of \(band.weeksUsed) recent complete weeks.").font(.caption)
             }
             Section("This week") {
                 ForEach(load.activities) { activity in

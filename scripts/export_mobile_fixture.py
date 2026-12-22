@@ -4,13 +4,14 @@ import json
 import tempfile
 from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
-from uuid import UUID, uuid5
+from uuid import NAMESPACE_URL, uuid5
 
+from demo_library import AS_OF, FETCHED_AT, TIMEZONE, seed_demo_library
 from fastapi.testclient import TestClient
 
 from skrita.api import create_app
 from skrita.config import Settings
-from skrita.demo import seed, seed_home
+from skrita.demo import seed
 from skrita.home import RANGES
 from skrita.worker import Worker
 
@@ -115,134 +116,233 @@ def photos_contract(client: TestClient, activity_id: str) -> dict:
     return listing
 
 
-def main():
-    with tempfile.TemporaryDirectory(prefix="skrita-mobile-fixture-") as temporary:
+# Decimal places kept in the app bundle, by unit. Rounding only shortens the files.
+DECIMALS = {"latitude": 5, "longitude": 5, "load": 2, "known_load": 2}
+RECENT = 8  # newest activities keep finer charts
+
+
+def compact(value, key=""):
+    """Round floats and drop what the app never reads, so the bundled demo stays small."""
+    if isinstance(value, float):
+        return round(value, DECIMALS.get(key, 3 if abs(value) < 10 else 1))
+    if isinstance(value, dict):
+        if key == "metrics":  # an absent metric and one without a value look the same
+            value = {k: v for k, v in value.items() if v.get("value", v) is not None}
+        # An effort's `details` record how it was measured; elsewhere the key can be a count.
+        return {
+            k: compact(v, k)
+            for k, v in value.items()
+            if k != "details" or not isinstance(v, dict | list)
+        }
+    if isinstance(value, list):
+        if key in {"points", "km", "mi"}:
+            value = [{k: v for k, v in row.items() if v is not None} for row in value]
+        return [compact(v, key) for v in value]
+    return value
+
+
+def write_rows(path: Path, rows: dict):
+    """One top-level entry per line: small, and a change shows which entry moved."""
+    lines = (
+        f"{json.dumps(k)}:{json.dumps(v, sort_keys=True, separators=(',', ':'), ensure_ascii=False)}"
+        for k, v in sorted(rows.items())
+    )
+    path.write_text("{\n" + ",\n".join(lines) + "\n}\n")
+
+
+def contracts() -> dict[str, dict]:
+    """Typed API contracts for the Swift tests, from the three-ride web demo."""
+    with tempfile.TemporaryDirectory(prefix="skrita-contract-fixture-") as temporary:
         app = create_app(Settings(Path(temporary)))
         seed(app.state.library)
         with TestClient(app) as client:
-            wire = {
-                key: client.get(f"/api/{key}").json()
-                for key in ("capabilities", "activities", "records", "segments", "status")
-            }
-            details = {
-                activity["id"]: {
-                    "detail": client.get(f"/api/activities/{activity['id']}").json(),
-                    "charts": client.get(
-                        f"/api/activities/{activity['id']}/charts?max_points=120"
-                    ).json(),
-                    "training": client.get(f"/api/activities/{activity['id']}/training").json(),
-                    "context": client.get(f"/api/activities/{activity['id']}/context").json(),
-                    "lap_stats": client.get(f"/api/activities/{activity['id']}/lap-stats").json(),
-                    "power": client.get(f"/api/activities/{activity['id']}/power").json(),
-                }
-                for activity in wire["activities"]
-            }
-            # Keyset search contract: two of the three demo rides plus a cursor.
-            search_contract = client.get("/api/activities/search?limit=2").json()
-            wire["training"] = client.get(
-                "/api/training/series?start=2026-01-01&end=2026-02-15"
-            ).json()
-            power_contract = {
+            ride = client.get("/api/activities").json()[0]["id"]
+            # Keyset search contract: two of the three rides plus a cursor.
+            search = client.get("/api/activities/search?limit=2").json()
+            power = {
                 "curve": client.get("/api/power/curve").json(),
                 "ftp": client.get("/api/power/ftp").json(),
             }
-            # Keep the three-activity app demo stable; this additional contract
-            # recording is used only for typed lap tests, not the demo library.
+            known = {a["id"] for a in app.state.library.list_activities()}
             app.state.library.submit(lap_recording(), "fictional-lap-contract.fit")
             Worker(app.state.library).drain()
             lap_id = next(
-                a["id"] for a in app.state.library.list_activities() if a["id"] not in details
+                a["id"] for a in app.state.library.list_activities() if a["id"] not in known
             )
-            lap_contract = client.get(f"/api/activities/{lap_id}/lap-stats").json()
+            laps = client.get(f"/api/activities/{lap_id}/lap-stats").json()
+            laps["stream_hash"] = "synthetic-demo"
             app.state.library.submit(steady_run(), "fictional-steady-run.tcx")
             Worker(app.state.library).drain()
             predictions = client.get("/api/pace/predictions?as_of=2026-01-31").json()
             run_id = predictions["predictions"][0]["source"]["activity_id"]
-            pace_contract = {
+            pace = {
                 "predictions": predictions,
                 "activity": client.get(f"/api/activities/{run_id}/pace").json(),
             }
-            photo_contract = photos_contract(client, wire["activities"][0]["id"])
-        wire["capabilities"]["library_id"] = "synthetic-demo"
-        segment_id = "8d7348de-23f6-5689-a5a1-300b87be7178"
-        wire["segments"][0]["id"] = segment_id
-        wire["segments"][0]["created_at"] = "2026-01-01T12:00:00+00:00"
-        # Segment definitions have generated IDs/timestamps. Normalize both
-        # sides of the demo relationship, including effort IDs, reproducibly.
-        for activity_id, bundle in details.items():
-            for effort in bundle["context"]["segment_efforts"]:
-                effort["segment_id"] = segment_id
-                effort["id"] = str(
-                    uuid5(UUID(segment_id), f"{activity_id}:{effort['start']}:{effort['end']}")
-                )
-        path = (
-            Path(__file__).resolve().parents[1]
-            / "mobile/ios/Sources/SkritaCore/Resources/demo-library.json"
-        )
-        path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text(json.dumps(wire, indent=2, sort_keys=True) + "\n")
-        # Only fields consumed by the native contract. Drop nondeterministic
-        # library/stream provenance and unused detail metadata from this demo.
-        for bundle in details.values():
-            bundle["detail"] = {
-                k: bundle["detail"][k]
-                for k in ("id", "analysis", "laps", "source_format", "source_summary")
-            }
-            bundle["charts"] = {
-                k: v
-                for k, v in bundle["charts"].items()
-                if k not in {"stream_hash", "metadata_revision"}
-            }
-            bundle["training"].pop("input", None)
-            bundle["lap_stats"]["stream_hash"] = "synthetic-demo"
-        path.with_name("demo-details.json").write_text(
-            json.dumps(details, indent=2, sort_keys=True) + "\n"
-        )
-        lap_contract["stream_hash"] = "synthetic-demo"
-        lap_path = path.parents[3] / "Tests/SkritaCoreTests/Resources/lap-contract.json"
-        lap_path.parent.mkdir(parents=True, exist_ok=True)
-        lap_path.write_text(json.dumps(lap_contract, indent=2, sort_keys=True) + "\n")
-        lap_path.with_name("search-contract.json").write_text(
-            json.dumps(search_contract, indent=2, sort_keys=True) + "\n"
-        )
-        lap_path.with_name("power-contract.json").write_text(
-            json.dumps(power_contract, indent=2, sort_keys=True) + "\n"
-        )
-        lap_path.with_name("pace-contract.json").write_text(
-            json.dumps(pace_contract, indent=2, sort_keys=True) + "\n"
-        )
-        lap_path.with_name("photos-contract.json").write_text(
-            json.dumps(photo_contract, indent=2, sort_keys=True) + "\n"
-        )
-        path.with_name("demo-home.json").write_text(
-            json.dumps(home_fixture(), indent=1, sort_keys=True) + "\n"
-        )
-        print(f"Wrote synthetic mobile fixtures: {path.parent}")
+            photos = photos_contract(client, ride)
+    return {
+        "lap-contract": laps,
+        "search-contract": search,
+        "power-contract": power,
+        "pace-contract": pace,
+        "photos-contract": photos,
+    }
 
 
-HOME_AS_OF = "2026-04-15"
-HOME_TIMEZONE = "America/Denver"
+def months_back(day: date, count: int) -> date:
+    """The phone's calendar arithmetic for a window of whole months ending on ``day``."""
+    index = day.year * 12 + day.month - 1 - count
+    return date(index // 12, index % 12 + 1, day.day) + timedelta(days=1)
 
 
-def home_fixture() -> dict:
-    """Home cards from a separate fictional multi-sport library at a fixed date."""
-    with tempfile.TemporaryDirectory(prefix="skrita-home-fixture-") as temporary:
+def demo_files() -> dict[str, dict]:
+    """Everything the app's demo shows, answered by a server over one fictional library.
+
+    ``demo-responses`` maps a request to its response. ``DemoTransport`` (DemoServer.swift)
+    looks requests up by the same keys, so keep both in step.
+    """
+    today = AS_OF.isoformat()
+    with tempfile.TemporaryDirectory(prefix="skrita-demo-fixture-") as temporary:
         app = create_app(Settings(Path(temporary)))
-        seed_home(app.state.library, date.fromisoformat(HOME_AS_OF))
-        params = {"tz": HOME_TIMEZONE, "as_of": HOME_AS_OF}
+        seed_demo_library(app.state.library)
         with TestClient(app) as client:
-            overall = client.get("/api/home", params=params).json()
-            sports = [None, *(s["sport"] for s in overall["sports"])]
-            result = {"as_of": HOME_AS_OF, "timezone": HOME_TIMEZONE, "home": {}, "progress": {}}
-            for sport in sports:
-                key = sport or "all"
-                query = params | ({"sport": sport} if sport else {})
-                result["home"][key] = client.get("/api/home", params=query).json()
-                result["progress"][key] = {
-                    range_: client.get("/api/progress", params=query | {"range": range_}).json()
-                    for range_ in RANGES
+
+            def get(path: str, **query):
+                answer = client.get(path, params=query)
+                answer.raise_for_status()
+                return answer.json()
+
+            wire = {
+                "capabilities": get("/api/capabilities"),
+                "activities": get("/api/activities/search", limit=200)["items"],
+                "records": get("/api/records"),
+                "segments": get("/api/segments"),
+                "status": get("/api/status"),
+                "training": get(
+                    "/api/training/series", start=str(AS_OF - timedelta(days=119)), end=today
+                ),
+            }
+            wire["capabilities"]["library_id"] = "synthetic-demo"
+            details = {}
+            for position, activity in enumerate(wire["activities"]):
+                path = f"/api/activities/{activity['id']}"
+                points = 140 if position < RECENT else 40
+                bundle = {
+                    "detail": get(path),
+                    "charts": get(f"{path}/charts", max_points=points),
+                    "training": get(f"{path}/training"),
+                    "context": get(f"{path}/context"),
+                    "lap_stats": get(f"{path}/lap-stats"),
+                    "power": get(f"{path}/power"),
+                    "pace": get(f"{path}/pace"),
                 }
-    return result
+                # Only fields the app reads.
+                kept = "id analysis laps source_format source_summary display_sport"
+                kept += " automatic_title name_overridden garmin terrain"
+                bundle["detail"] = {k: bundle["detail"][k] for k in kept.split()}
+                bundle["charts"].pop("metadata_revision")
+                bundle["training"].pop("input", None)
+                if bundle["power"]["result"] and not bundle["power"]["result"]["curve"]:
+                    bundle["power"]["result"] = {
+                        "curve": [],
+                        "zones": [],
+                        "warnings": bundle["power"]["result"]["warnings"],
+                    }
+                for other in (bundle["context"]["route"] or {}).get("activities", []):
+                    other["analysis"]["efforts"] = []
+                    metrics = other["analysis"]["metrics"]
+                    other["analysis"]["metrics"] = {
+                        k: metrics[k] for k in ("distance_m", "moving_time_s")
+                    }
+                details[activity["id"]] = bundle
+
+            overall = get("/api/home", tz=TIMEZONE, as_of=today)
+            sports = [s["sport"] for s in overall["sports"]]
+            home = {"as_of": today, "timezone": TIMEZONE, "home": {}, "progress": {}}
+            for sport in [None, *sports]:
+                query = {"tz": TIMEZONE, "as_of": today} | ({"sport": sport} if sport else {})
+                home["home"][sport or "all"] = get("/api/home", **query)
+                home["progress"][sport or "all"] = {
+                    span: get("/api/progress", range=span, **query) for span in RANGES
+                }
+
+            answers = {
+                "/api/discovery": get("/api/discovery"),
+                "/api/garmin/coverage": get("/api/garmin/coverage") | {"last_attempt": None},
+                "/api/pace/predictions": get("/api/pace/predictions", as_of=today, tz=TIMEZONE),
+                "/api/power/ftp": get("/api/power/ftp", tz=TIMEZONE),
+            }
+            for span in ("28d", "1mo", "3mo", "1yr", "3yr", "all"):
+                answers[f"/api/garmin/trends?span={span}"] = get(
+                    "/api/garmin/trends", end=today, span=span
+                )
+            for sport in [None, *sports]:
+                # The whole history; the transport hands out the requested days.
+                query = {"sport": sport} if sport else {}
+                suffix = f"?sport={sport}" if sport else ""
+                answers[f"/api/training/series{suffix}"] = get(
+                    "/api/training/series", end=today, **query
+                )
+            starts = [AS_OF - timedelta(days=27), *(months_back(AS_OF, n) for n in (1, 3, 12, 36))]
+            for start in [None, *starts]:
+                query = {"start": str(start)} if start else {}
+                suffix = f"?start={start}" if start else ""
+                answers[f"/api/power/curve{suffix}"] = get(
+                    "/api/power/curve", end=today, tz=TIMEZONE, **query
+                )
+            for year in sorted({int(a["start"][:4]) for a in wire["activities"]}):
+                calendar = get("/api/training/calendar", year=year, tz=TIMEZONE)
+                answers[f"/api/training/calendar?year={year}"] = calendar | {"sports": []}
+                for month in range(1, 13):
+                    log = get("/api/training/log", year=year, month=month, tz=TIMEZONE)
+                    # No per-sport copies of every month are bundled, so offer no sport filter.
+                    answers[f"/api/training/log?month={month}&year={year}"] = log | {"sports": []}
+            shown = [(s["id"], False) for s in wire["segments"]]
+            shown += [(s["id"], True) for s in answers["/api/discovery"]["suggestions"]]
+            for segment, suggested in shown:
+                path = f"/api/segment-results/{segment}"
+                answers[path] = get(path, suggested=suggested)
+                for effort in answers[path]["efforts"]:
+                    profile = get(f"{path}/efforts/{effort['id']}", suggested=suggested)
+                    profile["points"] = thin(profile["points"], 24)
+                    answers[f"{path}/efforts/{effort['id']}"] = profile
+                answers[path]["points"] = thin(answers[path]["points"], 80)
+            found = answers["/api/discovery"]
+            for item in found["routes"] + found["suggestions"]:
+                item["points"] = thin(item["points"], 80)
+            found["routes"].sort(key=lambda r: (-len(r["activity_ids"]), r["id"]))
+
+    files = {
+        "demo-library": wire,
+        "demo-details": details,
+        "demo-home": home,
+        "demo-responses": answers,
+    }
+    # Segment IDs and creation times are the only random or clock-based values left.
+    text = json.dumps(files)
+    for segment in wire["segments"]:
+        text = text.replace(
+            segment["id"], str(uuid5(NAMESPACE_URL, "skrita-demo:" + segment["name"]))
+        )
+        text = text.replace(segment["created_at"], FETCHED_AT)
+    return compact(json.loads(text))
+
+
+def thin(points: list, limit: int) -> list:
+    if len(points) <= limit:
+        return points
+    return [points[round(i * (len(points) - 1) / (limit - 1))] for i in range(limit)]
+
+
+def main():
+    ios = Path(__file__).resolve().parents[1] / "mobile/ios"
+    for name, body in contracts().items():
+        path = ios / "Tests/SkritaCoreTests/Resources" / f"{name}.json"
+        path.write_text(json.dumps(body, indent=2, sort_keys=True) + "\n")
+    for name, rows in demo_files().items():
+        path = ios / "Sources/SkritaCore/Resources" / f"{name}.json"
+        write_rows(path, rows)
+        print(f"{path.name}: {path.stat().st_size / 1000:.0f} kB")
 
 
 if __name__ == "__main__":

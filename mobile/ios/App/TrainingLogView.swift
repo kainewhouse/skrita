@@ -5,8 +5,8 @@ import SkritaCore
 struct TrainingLogView: View {
     @EnvironmentObject var model: LibraryModel
     @Environment(\.dynamicTypeSize) private var dynamicType
-    @State private var year = Calendar.current.component(.year, from: Date())
-    @State private var month = Calendar.current.component(.month, from: Date())
+    @State private var year = Calendar.current.component(.year, from: HistoryWindow.today)
+    @State private var month = Calendar.current.component(.month, from: HistoryWindow.today)
     @State private var yearInput = ""
     @State private var sport: String?
     @State private var showYear = false
@@ -19,15 +19,16 @@ struct TrainingLogView: View {
     @State private var openActivityId: String?
     @FocusState private var yearFieldFocused: Bool
 
+    /// The demo bundles only the years its fictional activities cover.
+    private var years: ClosedRange<Int> { model.isDemo ? 2025...2026 : 2...9998 }
+
     private var reloadKey: String {
         "\(model.nameEditEpoch)|\(model.connectionGeneration)|\(year)|\(month)|\(sport ?? "all")|\(showYear)"
     }
 
     var body: some View {
         List {
-            if model.isDemo {
-                Section { Text("The training calendar is available when connected to a compatible server. The demo has no calendar data.").foregroundStyle(.secondary) }
-            } else if !model.supportsTrainingLog {
+            if !model.supportsTrainingLog {
                 Section { ContentUnavailableView("Training log needs a newer server", systemImage: "calendar", description: Text("Connect to an updated Skrita server to browse the calendar.")) }
             } else {
                 Section {
@@ -35,12 +36,12 @@ struct TrainingLogView: View {
                         Text("Weeks").tag(false); Text("Year").tag(true)
                     }.pickerStyle(.segmented).accessibilityIdentifier("trainingViewPicker")
                     HStack {
-                        Button { year = max(2, year - 1) } label: { Image(systemName: "chevron.left") }
+                        Button { year = max(years.lowerBound, year - 1) } label: { Image(systemName: "chevron.left") }
                             .accessibilityLabel("Previous year")
                         Spacer()
                         Text(String(year)).font(.headline).monospacedDigit().accessibilityIdentifier("trainingYear")
                         Spacer()
-                        Button { year = min(9998, year + 1) } label: { Image(systemName: "chevron.right") }
+                        Button { year = min(years.upperBound, year + 1) } label: { Image(systemName: "chevron.right") }
                             .accessibilityLabel("Next year")
                     }
                     HStack {
@@ -48,8 +49,8 @@ struct TrainingLogView: View {
                             .accessibilityIdentifier("trainingYearField")
                         Button("Go") {
                             yearFieldFocused = false
-                            if let target = Int(yearInput), (2...9998).contains(target) { year = target; yearInput = "" }
-                        }.disabled(Int(yearInput).map { !(2...9998).contains($0) } ?? true)
+                            if let target = Int(yearInput), years.contains(target) { year = target; yearInput = "" }
+                        }.disabled(Int(yearInput).map { !years.contains($0) } ?? true)
                             .accessibilityIdentifier("trainingYearGo")
                     }
                     if !showYear {
@@ -230,7 +231,7 @@ struct TrainingLogView: View {
 
     private func load() async {
         let token = UUID(); request = token
-        guard !model.isDemo, model.supportsTrainingLog else { log = nil; calendar = nil; loading = false; return }
+        guard model.supportsTrainingLog else { log = nil; calendar = nil; loading = false; return }
         loading = true; error = nil
         // Clear old values so a previous filter or connection cannot be mistaken for this request.
         log = nil; calendar = nil

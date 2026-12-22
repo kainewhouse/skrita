@@ -11,13 +11,15 @@ struct RootView: View {
     var body: some View {
         // Units are read when text is built, so a change rebuilds the tabs that show them.
         // UI_SPEC navigation: Home · Activities · Training · Settings; Records and Segments open from Home.
+        // Leaving the demo also rebuilds them, because its date ranges end on a fixed day.
         // Explicit tags: a shared `.id` alone would also become every tab's selection value.
+        let content = "\(units)|\(model.isDemo)"
         TabView(selection: $tab) {
-            NavigationStack { HomeView() }.id(units)
+            NavigationStack { HomeView() }.id(content)
                 .tabItem { Label("Home", systemImage: "house") }.tag("home")
-            NavigationStack { ActivitiesView() }.id(units)
+            NavigationStack { ActivitiesView() }.id(content)
                 .tabItem { Label("Activities", systemImage: "figure.run") }.tag("activities")
-            NavigationStack { TrainingView() }.id(units)
+            NavigationStack { TrainingView() }.id(content)
                 .tabItem { Label("Training", systemImage: "chart.xyaxis.line") }.tag("training")
             NavigationStack { ConnectionView() }
                 .tabItem { Label("Settings", systemImage: "gearshape") }.tag("settings")
@@ -309,7 +311,8 @@ struct SegmentsView: View {
             Section { ConnectionBanner() }
             if model.supportsDiscovery {
                 NavigationLink { DiscoveryView() } label: { Label("Explore routes", systemImage: "map") }
-                Text("To create a segment, open an activity and choose Create segment in its ••• menu.")
+                Text(model.isDemo ? "Creating a segment needs a connected library."
+                     : "To create a segment, open an activity and choose Create segment in its ••• menu.")
                     .font(.footnote).foregroundStyle(.secondary)
             }
             ForEach(model.snapshot?.library.segments ?? []) { segment in
@@ -347,7 +350,6 @@ struct SegmentView: View {
                 }
             }
         }.navigationTitle(segment.name).task {
-            if model.isDemo { message = "Connect to a library to load effort history."; return }
             do { efforts = try await model.efforts(segment) }
             catch { message = "Effort history requires a working connection. Pull to refresh the library and try again." }
         }

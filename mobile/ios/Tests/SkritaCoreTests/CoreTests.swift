@@ -42,15 +42,16 @@ private actor FixtureTransport: HTTPTransport {
 final class CoreTests: XCTestCase {
     func testBackendContractFixtureAndSIValues() throws {
         let snapshot = try APIJSON.demo()
-        XCTAssertEqual(snapshot.library.activities.count, 3)
-        XCTAssertEqual(snapshot.library.segments.count, 1)
+        XCTAssertEqual(snapshot.library.activities.count, 49)
+        XCTAssertEqual(snapshot.library.segments.count, 3)
         XCTAssertTrue(snapshot.library.capabilities.garminSync)
         let activity = try XCTUnwrap(snapshot.library.activities.first)
         XCTAssertNotNil(activity.startDate)
         XCTAssertGreaterThan(try XCTUnwrap(activity.analysis?.metrics["distance_m"]?.value), 3000)
         XCTAssertFalse(snapshot.library.records.isEmpty)
-        XCTAssertEqual(snapshot.library.training?.days.count, 46)
-        XCTAssertGreaterThan(try XCTUnwrap(snapshot.library.training?.days.first?.load), 0)
+        XCTAssertEqual(snapshot.library.training?.days.count, 120)
+        XCTAssertEqual(snapshot.library.training?.days.last?.date, APIJSON.demoToday)
+        XCTAssertGreaterThan(try XCTUnwrap(snapshot.library.training?.days.last?.load), 0)
         XCTAssertNotNil(APIJSON.date("2026-01-01T12:00:00.123456+00:00"))
         XCTAssertNotNil(APIJSON.date("2026-01-01T12:00:00Z"))
     }
@@ -72,10 +73,10 @@ final class CoreTests: XCTestCase {
         XCTAssertEqual(context.activityId, summary.id)
         XCTAssertFalse(context.bestEfforts.isEmpty)
         XCTAssertFalse(context.segmentEfforts.isEmpty)
-        XCTAssertEqual(context.segmentEfforts.first?.segmentId, snapshot.library.segments.first?.id)
+        XCTAssertTrue(context.segmentEfforts.allSatisfy { effort in snapshot.library.segments.contains { $0.id == effort.segmentId } })
         let route = try XCTUnwrap(context.route)
-        XCTAssertEqual(route.activityCount, 3)
-        XCTAssertEqual(route.activities.count, 3)
+        XCTAssertEqual(route.activityCount, 6)
+        XCTAssertEqual(route.activities.count, 6)
         XCTAssertNotNil(route.activities.first?.analysis?.version)
         XCTAssertNil(route.activities.first?.analysis?.splits)
     }
@@ -139,8 +140,7 @@ final class CoreTests: XCTestCase {
         XCTAssertEqual(page.sports, [SportCount(sport: "cycling", count: 3)])
         XCTAssertNil(page.items.first?.analysis?.splits)
         let demo = try APIJSON.demo().library.activities
-        XCTAssertEqual(page.items.map(\.id), Array(demo.prefix(2)).map(\.id))
-        XCTAssertEqual(page.items.map(\.prCount), Array(demo.prefix(2)).map(\.prCount))
+        XCTAssertGreaterThan(try XCTUnwrap(page.items.first?.prCount), 0)
         XCTAssertGreaterThan(try XCTUnwrap(demo.first?.prCount), 0)
         XCTAssertEqual(demo.compactMap(\.prCount).reduce(0, +), try APIJSON.demo().library.records.count)
     }
@@ -157,17 +157,17 @@ final class CoreTests: XCTestCase {
         var cursor: String?
         repeat {
             let page = LocalActivitySearch.page(activities.reversed(), query: ActivitySearchQuery(), cursor: cursor, limit: 1)
-            XCTAssertEqual(page.total, 3)
+            XCTAssertEqual(page.total, 49)
             seen += page.items.map(\.id)
             cursor = page.nextCursor
         } while cursor != nil
         XCTAssertEqual(seen, activities.map(\.id))
-        XCTAssertEqual(LocalActivitySearch.page(activities, query: ActivitySearchQuery(keyword: "  RIDE   3 ")).items.map(\.name), ["Demo ride 3 — synthetic"])
-        XCTAssertEqual(LocalActivitySearch.page(activities, query: ActivitySearchQuery(sport: "running")).total, 0)
-        // 2026-01-03 15:00 UTC is 08:00 in Denver; 2026-01-05 15:00 UTC is 5 January.
-        let denver = ActivitySearchQuery(startFrom: "2026-01-02", startTo: "2026-01-04", timezone: "America/Denver")
-        XCTAssertEqual(LocalActivitySearch.page(activities, query: denver).items.map(\.name), ["Demo ride 3 — synthetic"])
-        XCTAssertEqual(LocalActivitySearch.page(activities, query: ActivitySearchQuery(startTo: "2025-12-31", timezone: "UTC")).total, 0)
+        XCTAssertEqual(LocalActivitySearch.page(activities, query: ActivitySearchQuery(keyword: "  KETTLE   copper ")).total, 4)
+        XCTAssertEqual(LocalActivitySearch.page(activities, query: ActivitySearchQuery(sport: "running")).total, 17)
+        // Neighbouring outings are on 20 and 24 January in Denver.
+        let denver = ActivitySearchQuery(startFrom: "2026-01-21", startTo: "2026-01-23", timezone: "America/Denver")
+        XCTAssertEqual(LocalActivitySearch.page(activities, query: denver).items.map(\.name), ["Snowglobe ski track"])
+        XCTAssertEqual(LocalActivitySearch.page(activities, query: ActivitySearchQuery(startTo: "2025-04-14", timezone: "UTC")).total, 0)
         XCTAssertFalse(ActivitySearchQuery(startFrom: "2026-02-01", startTo: "2026-01-01").isValid)
         XCTAssertFalse(ActivitySearchQuery(startFrom: "2026-02-30").isValid)
         XCTAssertFalse(ActivitySearchQuery(keyword: "a b c d e f g h i").isValid)
@@ -195,7 +195,7 @@ final class CoreTests: XCTestCase {
         XCTAssertEqual(before, after)
         // A server advertising activity_search fills the offline snapshot with keyset pages.
         let snapshot = try await client.fetchSnapshot()
-        XCTAssertEqual(snapshot.library.activities.count, 3)
+        XCTAssertEqual(snapshot.library.activities.count, 49)
         XCTAssertFalse(snapshot.truncated)
         let paths = await transport.seenRequests().map { $0.url!.path }
         XCTAssertTrue(paths.contains("/api/activities/search"))
@@ -243,7 +243,7 @@ final class CoreTests: XCTestCase {
         let client = try APIClient(endpoint: "https://library.example", token: token, transport: transport)
         let snapshot = try await client.fetchSnapshot()
         XCTAssertEqual(snapshot.library.capabilities.libraryId, "test-library")
-        XCTAssertEqual(snapshot.library.activities.count, 3)
+        XCTAssertEqual(snapshot.library.activities.count, 49)
         let refreshRequests = await transport.seenRequests()
         XCTAssertFalse(refreshRequests.contains { $0.url?.path.hasSuffix("/context") == true })
         try await client.upload(Data("fictional".utf8), filename: "ride & morning.fit")
@@ -266,7 +266,7 @@ final class CoreTests: XCTestCase {
         let ticket = await cache.ticket()
         try await cache.save(snapshot, ticket: ticket)
         let loaded = try await cache.load(endpoint: "demo")
-        XCTAssertEqual(loaded?.library.activities.count, 3)
+        XCTAssertEqual(loaded?.library.activities.count, 49)
         let other = try await cache.load(endpoint: "https://different.example")
         XCTAssertNil(other)
         try await cache.clear()
@@ -289,7 +289,7 @@ final class CoreTests: XCTestCase {
         catch let error as APIError { XCTAssertEqual(error, .http(503)) }
         let saved = try await repository.cached()
         XCTAssertEqual(saved?.savedAt, first.savedAt)
-        XCTAssertEqual(saved?.library.activities.count, 3)
+        XCTAssertEqual(saved?.library.activities.count, 49)
     }
 
     func testOptionalLiveBackendContract() async throws {

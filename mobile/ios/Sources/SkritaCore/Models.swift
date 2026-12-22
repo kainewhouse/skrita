@@ -183,10 +183,13 @@ public enum APIJSON {
         return formatter.date(from: text)
     }
 
-    public static func demoActivity(_ id: String) throws -> ActivityBundle {
+    private static let demoActivities = Result {
         guard let url = Bundle.module.url(forResource: "demo-details", withExtension: "json") else { throw APIError.invalidResponse }
-        let details = try decoder().decode([String: ActivityBundle].self, from: Data(contentsOf: url))
-        guard let detail = details[id] else { throw APIError.invalidResponse }
+        return try decoder().decode([String: ActivityBundle].self, from: Data(contentsOf: url))
+    }
+
+    public static func demoActivity(_ id: String) throws -> ActivityBundle {
+        guard let detail = try demoActivities.get()[id] else { throw APIError.invalidResponse }
         return detail
     }
 

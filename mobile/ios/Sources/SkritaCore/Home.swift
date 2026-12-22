@@ -283,7 +283,7 @@ public struct HomeProgress: Codable, Sendable {
     public let buckets: [HomePeriod]
 }
 
-/// The fictional multi-sport Home sample bundled for demo mode (separate from the three demo rides).
+/// Home and progress values of the fictional library bundled for demo mode.
 public struct DemoHome: Codable, Sendable {
     public let asOf: String
     public let timezone: String
@@ -295,10 +295,12 @@ public struct DemoHome: Codable, Sendable {
 }
 
 extension APIJSON {
-    public static func demoHome() throws -> DemoHome {
+    private static let demoHomeValues = Result {
         guard let url = Bundle.module.url(forResource: "demo-home", withExtension: "json") else { throw APIError.invalidResponse }
         return try decoder().decode(DemoHome.self, from: Data(contentsOf: url))
     }
+
+    public static func demoHome() throws -> DemoHome { try demoHomeValues.get() }
 
     /// A local calendar date (`YYYY-MM-DD`) at noon in the given zone, for chart axes.
     public static func day(_ text: String, timeZone: TimeZone = .current) -> Date? {

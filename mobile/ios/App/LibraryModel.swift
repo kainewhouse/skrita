@@ -8,7 +8,7 @@ final class LibraryModel: ObservableObject {
     @Published var message = "Starting"
     @Published var error: String?
     @Published var isRefreshing = false
-    @Published var isDemo = true
+    @Published var isDemo = true { didSet { HistoryWindow.isDemo = isDemo } }
     @Published var endpoint = ""
     private var repository: LibraryRepository?
     private var client: APIClient?
@@ -31,9 +31,11 @@ final class LibraryModel: ObservableObject {
     /// (roadmap item 10; the rest lives in ActivityPhotos.swift).
     @Published var photoOverrides: [String: PhotoCardInfo] = [:]
     var photoClient: APIClient? { client }
-    var segmentClient: APIClient? { isDemo ? nil : client }
+    /// Bundled answers for the demo's read-only screens. Writes go through `client`, which the demo lacks.
+    private let demoClient = try? APIClient.demo()
+    var segmentClient: APIClient? { isDemo ? demoClient : client }
     var supportsSegmentEditor: Bool {
-        segmentClient != nil && snapshot?.library.capabilities.features.contains("segment_editor") == true
+        !isDemo && segmentClient != nil && snapshot?.library.capabilities.features.contains("segment_editor") == true
     }
     var supportsSegmentResults: Bool {
         segmentClient != nil && snapshot?.library.capabilities.features.contains("segment_results") == true
@@ -467,11 +469,11 @@ final class LibraryModel: ObservableObject {
     // MARK: Training calendar (stored server results, foreground only)
 
     var connectionGeneration: UUID { generation }
-    var supportsTrainingLog: Bool { !isDemo && snapshot?.library.capabilities.features.contains("training_log") == true }
+    var supportsTrainingLog: Bool { snapshot?.library.capabilities.features.contains("training_log") == true }
 
     func trainingLog(year: Int, month: Int, sport: String?) async throws -> TrainingLogResponse {
         let current = generation
-        guard let client, supportsTrainingLog else { throw APIError.unauthorized }
+        guard let client = segmentClient, supportsTrainingLog else { throw APIError.unauthorized }
         let result = try await client.trainingLog(year: year, month: month, timezone: TimeZone.current.identifier, sport: sport)
         try Task.checkCancellation()
         guard generation == current else { throw APIError.cancelled }
@@ -480,7 +482,7 @@ final class LibraryModel: ObservableObject {
 
     func trainingCalendar(year: Int, sport: String?) async throws -> TrainingCalendarResponse {
         let current = generation
-        guard let client, supportsTrainingLog else { throw APIError.unauthorized }
+        guard let client = segmentClient, supportsTrainingLog else { throw APIError.unauthorized }
         let result = try await client.trainingCalendar(year: year, timezone: TimeZone.current.identifier, sport: sport)
         try Task.checkCancellation()
         guard generation == current else { throw APIError.cancelled }
@@ -489,7 +491,7 @@ final class LibraryModel: ObservableObject {
 
     // MARK: Home cards (foreground reads; not cached offline)
 
-    /// Demo mode uses a bundled fictional multi-sport sample; servers must advertise `home_cards`.
+    /// Demo mode uses bundled fictional values; servers must advertise `home_cards`.
     var supportsHome: Bool { isDemo || snapshot?.library.capabilities.features.contains("home_cards") == true }
 
     func homeCards(sport: String?) async throws -> HomeCards {

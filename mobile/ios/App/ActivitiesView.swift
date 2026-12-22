@@ -14,8 +14,8 @@ struct ActivitiesView: View {
     @State private var keyword = ""
     @State private var sport = ""
     @State private var datesOn = false
-    @State private var from = Calendar.current.date(byAdding: .month, value: -1, to: Date()) ?? Date()
-    @State private var to = Date()
+    @State private var from = Calendar.current.date(byAdding: .month, value: -1, to: HistoryWindow.today) ?? Date()
+    @State private var to = HistoryWindow.today
 
     private var query: ActivitySearchQuery {
         let zone = TimeZone.current
@@ -150,14 +150,14 @@ struct ActivitiesView: View {
         if ProcessInfo.processInfo.arguments.contains("--uitest-anniversary"),
            let january = APIJSON.date("2027-01-03T15:00:00Z") { return january }
         #endif
-        return today
+        return model.isDemo ? HistoryWindow.today : today
     }
     private var memoryKey: String {
         "\(model.nameEditEpoch)|\(memoryScope)|\(model.snapshot?.savedAt.timeIntervalSince1970 ?? 0)|\(ActivitySearchQuery.day(today, in: .current))|\(TimeZone.current.identifier)"
     }
 
     private func findAnniversary() async {
-        guard let snapshot = model.snapshot, !model.isDemo else { anniversary = nil; return }
+        guard let snapshot = model.snapshot else { anniversary = nil; return }
         let last = UserDefaults.standard.object(forKey: memoryScope + ".shown") as? Date
         let dismissed = UserDefaults.standard.object(forKey: memoryScope + ".dismissed") as? Date
         let now = memoryDate, zone = TimeZone.current
@@ -169,6 +169,11 @@ struct ActivitiesView: View {
         anniversary = result
     }
 
+    /// The demo's date never moves on, so it keeps nothing and shows its memory at every launch.
+    private func remember(_ event: String) {
+        if !model.isDemo { UserDefaults.standard.set(memoryDate, forKey: memoryScope + "." + event) }
+    }
+
     private func reminder(_ memory: OnThisDay) -> some View {
         Section {
             HStack {
@@ -176,7 +181,7 @@ struct ActivitiesView: View {
                     .font(.headline).foregroundStyle(Color.trailMint)
                 Spacer()
                 Button {
-                    UserDefaults.standard.set(memoryDate, forKey: memoryScope + ".dismissed")
+                    remember("dismissed")
                     anniversary = nil
                 } label: { Image(systemName: "xmark").frame(width: 44, height: 44) }
                     .buttonStyle(.plain).accessibilityLabel("Dismiss memory")
@@ -193,7 +198,7 @@ struct ActivitiesView: View {
                 }.padding(.bottom, 10)
             }.accessibilityIdentifier("anniversaryActivity")
                 .listRowBackground(ContourBackground())
-                .onAppear { UserDefaults.standard.set(memoryDate, forKey: memoryScope + ".shown") }
+                .onAppear { remember("shown") }
         }.foregroundStyle(.white)
     }
 
