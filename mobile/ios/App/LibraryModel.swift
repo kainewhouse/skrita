@@ -43,6 +43,16 @@ final class LibraryModel: ObservableObject {
     var supportsGarminInsights: Bool {
         segmentClient != nil && snapshot?.library.capabilities.features.contains("garmin_trends") == true
     }
+    var supportsInsights: Bool {
+        segmentClient != nil && snapshot?.library.capabilities.features.contains("insights") == true
+    }
+    /// Written notes; the server's owner turns them on.
+    var supportsCoach: Bool {
+        supportsInsights && snapshot?.library.capabilities.features.contains("coach") == true
+    }
+    var supportsSessionLog: Bool {
+        supportsInsights && snapshot?.library.capabilities.features.contains("session_log") == true
+    }
     var supportsDiscovery: Bool {
         segmentClient != nil && snapshot?.library.capabilities.features.contains("route_discovery") == true
     }
@@ -485,6 +495,51 @@ final class LibraryModel: ObservableObject {
         guard let client = segmentClient, supportsTrainingLog else { throw APIError.unauthorized }
         let result = try await client.trainingCalendar(year: year, timezone: TimeZone.current.identifier, sport: sport)
         try Task.checkCancellation()
+        guard generation == current else { throw APIError.cancelled }
+        return result
+    }
+
+    // MARK: Insights (foreground reads; not cached offline)
+
+    /// `asOf` is the day shown; the timezone is the one Home uses.
+    func insights(asOf: String) async throws -> Insights {
+        let current = generation
+        guard let client = segmentClient, supportsInsights else { throw APIError.unauthorized }
+        let result = try await client.insights(asOf: asOf, timezone: TimeZone.current.identifier)
+        try Task.checkCancellation()
+        guard generation == current else { throw APIError.cancelled }
+        return result
+    }
+
+    func coach() async throws -> CoachState {
+        let current = generation
+        guard let client = segmentClient, supportsCoach else { throw APIError.unauthorized }
+        let result = try await client.coach()
+        guard generation == current else { throw APIError.cancelled }
+        return result
+    }
+
+    func sessionLog(today: String) async throws -> SessionLog {
+        let current = generation
+        guard let client = segmentClient, supportsSessionLog else { throw APIError.unauthorized }
+        let result = try await client.sessionLog(today: today)
+        guard generation == current else { throw APIError.cancelled }
+        return result
+    }
+
+    func addToLog(_ draft: SessionLogDraft) async throws { try await logWriter().addToLog(draft) }
+    func deleteFromLog(_ id: String) async throws { try await logWriter().deleteFromLog(id) }
+    func setAbout(_ text: String) async throws { try await logWriter().setAbout(text) }
+    private func logWriter() throws -> APIClient {
+        guard !isDemo, let client, supportsSessionLog else { throw APIError.unauthorized }
+        return client
+    }
+
+    /// Starts a new note on the server, which writes it in the background.
+    func askCoach(asOf: String) async throws -> CoachState {
+        let current = generation
+        guard !isDemo, let client, supportsCoach else { throw APIError.unauthorized }
+        let result = try await client.askCoach(asOf: asOf, timezone: TimeZone.current.identifier, units: .saved())
         guard generation == current else { throw APIError.cancelled }
         return result
     }

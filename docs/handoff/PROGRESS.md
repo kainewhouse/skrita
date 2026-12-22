@@ -1,6 +1,6 @@
 # Implementation progress and agent handoff
 
-Updated: **2026-12-19**. Read this file, then [docs/ROADMAP.md](../ROADMAP.md), [docs/OPERATIONS.md](../OPERATIONS.md), and the relevant architecture/algorithm document. ROADMAP is the only ordered to-do list; PARITY tracks comparable statistics. The newest checkpoints at the end of this file supersede older sections where they disagree.
+Updated: **2026-12-21**. Read this file, then [docs/ROADMAP.md](../ROADMAP.md), [docs/OPERATIONS.md](../OPERATIONS.md), and the relevant architecture/algorithm document. ROADMAP is the only ordered to-do list; PARITY tracks comparable statistics. The newest checkpoints at the end of this file supersede older sections where they disagree.
 
 ## Current state
 
@@ -382,3 +382,34 @@ Use docs/ROADMAP.md for priority. Real-history import/accuracy, Garmin live sync
 * Observed, not changed: a matched route keeps the name its first activity had when it was matched, so an unnamed or later renamed FIT activity shows as "cycling activity" under Matched route. The demo generator renames its own routes.
 * Observed, not changed: the Previous year and Next year arrows in the training log leave the year unchanged, in the demo and on a connected server. The likely cause is that both default-style buttons share one form row, so a tap triggers both. "Jump to year" works.
 * Remaining: fix the year arrows and matched route names. Nothing was installed on a phone.
+
+### Insights — December 21, 2026 (live and installed with the coach below, uncommitted)
+
+* Owner request: turn the reported data into day-to-day guidance. New `src/skrita/insights.py` (method 1.0.0), `GET /api/insights` (capability `insights`), `skrita insights`, and iPhone **Home → Insights**. No migration, stored result or existing method changed. Rules, evidence and limits: ALGORITHMS § Insights.
+* Decisions: judge HRV against what the last two days of load normally do to it, rather than against the baseline alone. Ignore Garmin's resting heart rate on days without recorded sleep, because it is measured awake. Show a pattern only when it is large, has enough nights and holds in both halves of the history, and say so when there is none. Do not use the acute:chronic workload ratio.
+* The personal library was only read. Private findings are in ignored `data/reports/insights-2026-12-21.md`. The verdict has not been validated against performance or illness.
+* The demo generator now also writes bedtimes and running VO₂ max. The export is reproducible.
+* Verification: Python 386 passed with the known warning, Ruff clean. Swift package 65 run, 7 skipped (they need a live server), no failures. UI tests on the simulator: `testDemoServerScreens` passed. `testDemoNavigation` failed once at the full-screen activity map while other suites ran alongside, then passed twice alone. The Home card once ignored a tap while loading; its label no longer changes structure, and eight launches in a row opened it. Not checked: other UI tests, the web UI (no Insights there), error states on screen, a connected server or a physical phone.
+* Next: owner approval to restart the service and install the build, then ROADMAP 24–26. The simulator is shut down and no test server is running. The personal service was not restarted.
+
+### Coach — December 21, 2026 (live and installed, uncommitted)
+
+* Owner decisions: health summaries may go to AI services through command-line programs. Order: Claude Opus 5.6 (Claude Code), GPT-6.3 Astra (Codex), Claude Fable 5.2 (OpenCode with OpenRouter credit), once each morning.
+* New `src/skrita/coach.py` (1.0.0), `GET`/`POST /api/coach` (capability `coach`), `skrita coach [--preview] [--provider]`, `--coach` on `serve` and `service install`, iPhone section on Insights. No migration. Details and checks: ALGORITHMS § Coach. The latest note is `data/personal/coach/latest.json` (ignored, not in backups).
+* The command-line programs' options were checked against Claude Code 2.1.332, Codex 0.179.0 (found inside the ChatGPT app) and OpenCode 2.2.5. An update that changes them would show up as a skipped model in the note's `skipped` list or the server log.
+* Real runs: each model wrote an accepted note from the personal library at the first try (11, 17 and 30 s). With the first two made unavailable, the fallback wrote a note from the demo library with Fable for $0.17. The live service wrote one with Opus. Not tested: a real usage limit, and the automatic morning run, which has only been tested with a simulated clock.
+* Live: verified backup `backups/before-coach-2026-12-21` (5,274 files). Service reinstalled with its previous arguments plus `--coach`; `insights` and `coach` advertised, 401 without a token, reachable over the tailnet, no failed jobs. Signed Debug build 1.1 (5) installed on the iPhone 18 Pro and confirmed in its inventory. Launching failed because the phone was locked, so the screens have not been seen on the phone.
+* Verification: Python 426 passed with the known warning, Ruff clean. Swift package 69 run, 7 skipped (need a live server), no failures. UI tests `testDemoServerScreens` and `testDemoNavigation` passed. In the simulator, against a synthetic server with `--coach`, the button wrote and showed a real note. Error states were not seen on screen. No test server or simulator is running.
+
+### Session log — December 21, 2026 (live and installed, uncommitted)
+
+* Reason: the owner strength trains at least twice a week without recording it, so Insights and the coach wrongly asked for strength work. New `src/skrita/session_log.py`, migration `016_session_log.sql` (additive), `/api/log` (capability `session_log`), iPhone **Insights → Your log** and **About you**. Insights is now 1.1.0 and Coach 1.1.0. Method: ALGORITHMS § Session log.
+* Verification: Python 440 passed with the known warning, Ruff clean. Swift package 71 run, 7 skipped, no failures. `testDemoServerScreens` passed. `testDemoNavigation` failed once at the full-screen map; the simulator's log shows the lost touch described in mobile/ios/README.md at that second, and the rerun passed. An earlier single failure of `testDemoServerScreens` at the Home → Insights tap was not examined. After the last code change it failed once more at Training log, again with a lost touch in the simulator log at that second; then both UI tests passed.
+* By hand in the simulator against a synthetic server: log, edit "About you" and delete. This found and fixed a sheet that closed at once because it was attached to a list section.
+* Live: migration 016 applied to the personal library. Before it, only the database was copied (`backups/before-session-log-2026-12-21`, not a full Skrita backup; originals are in `before-coach-2026-12-21`). Service restarted with the same arguments; no failed jobs. Signed Debug build 1.1 (6) installed on the iPhone 18 Pro and confirmed in its inventory, not opened there. The owner's dictated log entries were added through the API, and the next coach note used them.
+
+### Demo screenshots with the coach — December 22, 2026
+
+* Retook `docs/images/home.jpg` and added `docs/images/coach.jpg` to the README, from the bundled fictional demo (`--uitest-demo`, iPhone 17 Pro simulator, iOS 26.5). The other README images are unchanged. No app code changed.
+* The same images, plus Insights and new ride charts, are prepared for the Projects page of the owner's website, in its own repository. The owner approved publishing both, including the Insights, coach and session log code above.
+* Verification: simulator build succeeded and each new screenshot was inspected. Before the push: Python 440 passed with the known warning, Ruff clean, Swift package passed. UI tests were not rerun. The simulator is shut down.

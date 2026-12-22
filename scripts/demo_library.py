@@ -442,6 +442,8 @@ def seed_garmin(library: Library, imports: list[tuple[str, dict, int]]):
         tired = 1 if day - timedelta(days=1) in active else 0
         noise = wobble(back * 97, 1.3)
         weekend = day.weekday() >= 5
+        midnight = datetime(day.year, day.month, day.day, tzinfo=UTC)
+        asleep = midnight - timedelta(minutes=80 + 45 * wobble(back * 53, 0.9) - 25 * weekend)
         sleep = 25900 + 1900 * wobble(back * 61, 2.2) + (2100 if weekend else 0) + 900 * tired
         windows.setdefault(window_start(day).isoformat(), []).append(
             (
@@ -468,6 +470,7 @@ def seed_garmin(library: Library, imports: list[tuple[str, dict, int]]):
                 {
                     "calendarDate": day.isoformat(),
                     "sleepTimeSeconds": round(sleep),
+                    "sleepStartTimestampLocal": round(asleep.timestamp()) * 1000,
                     "sleepScores": {
                         "overall": {"value": round(min(96, 78 + (sleep - 26500) / 260))}
                     },
@@ -476,14 +479,21 @@ def seed_garmin(library: Library, imports: list[tuple[str, dict, int]]):
                     "calendarDate": day.isoformat(),
                     "lastNightAvg": round(61 + 5 * season - 5 * noise - 4 * tired),
                 },
+                {
+                    "generic": {
+                        "calendarDate": day.isoformat(),
+                        "vo2MaxPreciseValue": round(49 + 1.4 * season + 0.4 * noise, 1),
+                    }
+                },
             )
         )
     for start, rows in windows.items():
-        daily, sleep, hrv = (list(column) for column in zip(*rows, strict=True))
+        daily, sleep, hrv, fitness = (list(column) for column in zip(*rows, strict=True))
         for name, body in (
             ("daily-summaries", {"data": daily}),
             ("sleep-summaries", sleep),
             ("hrv-summaries", {"hrvSummaries": hrv}),
+            ("vo2-max", fitness),
         ):
             archive._store(BY_NAME[name], start, 200, json.dumps(body).encode())
     with library.db.transaction() as c:

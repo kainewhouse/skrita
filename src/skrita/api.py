@@ -17,6 +17,7 @@ from skrita.activity_context import activity_context
 from skrita.activity_preview import activity_preview
 from skrita.activity_search import MAX_QUERY_LENGTH, SearchFilters, automatic_title
 from skrita.activity_stats import chart_stream
+from skrita.coach import CoachService
 from skrita.config import Settings
 from skrita.discovery import DiscoveryScan
 from skrita.discovery import results as discovery_results
@@ -24,6 +25,7 @@ from skrita.garmin_changes import KINDS, ChangeStore
 from skrita.garmin_context import activity_source
 from skrita.garmin_trends import garmin_trends
 from skrita.home import RANGES, HomeService
+from skrita.insights import InsightsService
 from skrita.jobs import Queue
 from skrita.lap_stats import lap_stats
 from skrita.library import Library
@@ -34,6 +36,7 @@ from skrita.photos import DERIVATIVE_LIMITS, MAX_ORIGINAL_BYTES
 from skrita.power import PowerSettingsInput
 from skrita.segment_editor import segment_geometry
 from skrita.segment_results import segment_results
+from skrita.session_log import AboutInput, EntryInput, SessionLog
 from skrita.terrain import terrain_legs
 from skrita.training import TrainingSettingsInput
 from skrita.training_log import TrainingLogService
@@ -69,8 +72,11 @@ async def read_body(request: Request, limit: int, message: str) -> bytes:
     return bytes(data)
 
 
-def create_app(settings: Settings | None = None, garmin_sync=None) -> FastAPI:
-    """``garmin_sync`` is the server's running GarminSync, if any; it enables Sync now."""
+def create_app(
+    settings: Settings | None = None, garmin_sync=None, coach: CoachService | None = None
+) -> FastAPI:
+    """``garmin_sync`` is the server's running GarminSync, if any; it enables Sync now.
+    ``coach`` turns on written notes, which send a health summary to an AI service."""
     library = Library(settings or Settings.from_env())
     app = FastAPI(
         title="Skrita",
@@ -214,7 +220,10 @@ def create_app(settings: Settings | None = None, garmin_sync=None) -> FastAPI:
                 "garmin_changes",
                 "garmin_context",
                 "garmin_trends",
+                "insights",
+                "session_log",
                 *(["garmin_sync_now"] if garmin_sync is not None else []),
+                *(["coach"] if coach is not None else []),
             ],
             "supported_formats": ["fit", "gpx", "tcx"],
             "export_formats": [*track_export.FORMATS, "original"],
@@ -608,6 +617,53 @@ def create_app(settings: Settings | None = None, garmin_sync=None) -> FastAPI:
             return home_service.home(tz or None, sport or None, as_of)
         except ZoneInfoNotFoundError:
             raise HTTPException(422, "Unknown reporting timezone") from None
+
+    @app.get("/api/insights")
+    def insights(tz: str | None = Query(None, max_length=64), as_of: date | None = None):
+        try:
+            return InsightsService(library).insights(tz or None, as_of)
+        except ZoneInfoNotFoundError:
+            raise HTTPException(422, "Unknown reporting timezone") from None
+
+    # Written by the owner; separate from recorded activities.
+    log = SessionLog(library.db)
+
+    @app.get("/api/log")
+    def session_log(today: date):
+        return log.state(today)
+
+    @app.post("/api/log", status_code=201)
+    def add_to_log(entry: EntryInput):
+        return {"id": log.add(entry)}
+
+    @app.put("/api/log/about")
+    def write_about(body: AboutInput):
+        log.set_about(body.text)
+        return {"about": log.about()}
+
+    @app.delete("/api/log/{id_}")
+    def delete_from_log(id_: str):
+        if not log.delete(id_):
+            raise HTTPException(404)
+        return {"deleted": True}
+
+    if coach is not None:
+
+        @app.get("/api/coach")
+        def coach_note():
+            return coach.state()
+
+        @app.post("/api/coach", status_code=202)
+        def write_coach_note(
+            tz: str | None = Query(None, max_length=64),
+            as_of: date | None = None,
+            units: Literal["metric", "imperial"] | None = None,
+        ):
+            try:
+                coach.start(tz or None, as_of, units)
+            except ZoneInfoNotFoundError:
+                raise HTTPException(422, "Unknown reporting timezone") from None
+            return coach.state()
 
     @app.get("/api/progress")
     def progress(

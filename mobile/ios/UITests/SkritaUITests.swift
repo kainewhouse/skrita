@@ -331,6 +331,35 @@ final class SkritaUITests: XCTestCase {
             XCTAssertTrue(app.navigationBars[screen].waitForExistence(timeout: 10), screen)
         }
         func back() { app.navigationBars.buttons.element(boundBy: 0).tap() }
+        func shot(_ name: String) {
+            let attachment = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+            attachment.name = name
+            attachment.lifetime = .keepAlways
+            add(attachment)
+        }
+        func reveal(_ element: XCUIElement, _ name: String) {
+            for _ in 0..<8 where !(element.exists && element.isHittable) { app.swipeUp() }
+            XCTAssertTrue(element.exists, name)
+            shot(name)
+        }
+        shot("insights-home")
+        open("homeInsights", "Insights")
+        XCTAssertTrue(app.descendants(matching: .any)["insightsState"].firstMatch.waitForExistence(timeout: 10))
+        shot("insights-top")
+        reveal(app.descendants(matching: .any)["coachHeadline"].firstMatch, "insights-coach")
+        XCTAssertFalse(app.buttons["askCoach"].exists)  // the demo never contacts a model
+        reveal(app.descendants(matching: .any)["coachWatch"].firstMatch, "insights-coach-end")
+        reveal(app.descendants(matching: .any)["logEntry"].firstMatch, "insights-log")
+        XCTAssertFalse(app.buttons["logSession"].exists)  // the demo cannot be edited
+        reveal(app.staticTexts.matching(NSPredicate(format: "label ==[c] 'Focus on'")).firstMatch, "insights-focus")
+        reveal(app.descendants(matching: .any)["insightsRunCap"].firstMatch, "insights-week")
+        reveal(app.descendants(matching: .any)["insightsMeasure_hrv"].firstMatch, "insights-block")
+        reveal(app.descendants(matching: .any)["insightsPattern_late_night_hrv"].firstMatch, "insights-recovery")
+        reveal(app.descendants(matching: .any)["insightsAbout"].firstMatch, "insights-about")
+        app.swipeUp()
+        shot("insights-bottom")
+        back()
+        for _ in 0..<3 { app.swipeDown() }
         open("exploreRoutes", "Explore routes")
         XCTAssertTrue(app.buttons["segmentSuggestion"].firstMatch.waitForExistence(timeout: 10))
         back()

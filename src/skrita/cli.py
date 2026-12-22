@@ -8,13 +8,20 @@ from datetime import date
 from pathlib import Path
 
 from skrita.backup import backup_library, restore_library, verify_backup
+from skrita.coach import PROVIDERS, CoachError, CoachService
 from skrita.config import Settings
+from skrita.insights import InsightsService
 from skrita.library import Library
 from skrita.metadata import SPORTS, MetadataPatch
 from skrita.pace import WINDOW_DAYS, PaceSettingsInput, ThresholdPace
 from skrita.power import FtpProfile, PowerSettingsInput
 from skrita.training import TrainingSettingsInput
 from skrita.worker import Worker
+
+COACH_HELP = (
+    "Write a coaching note each morning. Sends a summary of your training, sleep and heart "
+    "readings to an AI service through Claude Code, Codex or OpenCode"
+)
 
 
 def parser() -> argparse.ArgumentParser:
@@ -42,6 +49,7 @@ def parser() -> argparse.ArgumentParser:
     serve.add_argument("--port", type=int, default=8765)
     serve.add_argument("--no-worker", action="store_true")
     serve.add_argument("--no-garmin", action="store_true", help="Do not poll Garmin")
+    serve.add_argument("--coach", action="store_true", help=COACH_HELP)
     serve.add_argument("--access-token-file", type=Path)
     serve.add_argument(
         "--allow-host",
@@ -103,6 +111,7 @@ def parser() -> argparse.ArgumentParser:
     )
     service.add_argument("action", choices=["install", "uninstall", "status"])
     service.add_argument("--port", type=int, default=8766)
+    service.add_argument("--coach", action="store_true", help=COACH_HELP)
     service.add_argument("--access-token-file", type=Path)
     service.add_argument(
         "--allow-host",
@@ -188,6 +197,21 @@ def parser() -> argparse.ArgumentParser:
     series.add_argument("--start", required=True, type=date.fromisoformat)
     series.add_argument("--end", required=True, type=date.fromisoformat)
     series.add_argument("--sport")
+    insights = commands.add_parser(
+        "insights", help="Print today's guidance and the numbers behind it as JSON"
+    )
+    insights.add_argument("--as-of", type=date.fromisoformat)
+    coach = commands.add_parser(
+        "coach", help="Send a health summary to an AI model and print its note (see --preview)"
+    )
+    coach.add_argument("--as-of", type=date.fromisoformat)
+    coach.add_argument("--units", choices=["metric", "imperial"])
+    coach.add_argument(
+        "--provider", choices=[p.id for p in PROVIDERS], help="Use only this one, without fallback"
+    )
+    coach.add_argument(
+        "--preview", action="store_true", help="Print what would be sent, and send nothing"
+    )
     backup = commands.add_parser("backup", help="Create a consistent portable snapshot")
     backup.add_argument("destination", type=Path)
     restore = commands.add_parser("restore", help="Restore into a new --data-dir")
@@ -235,7 +259,11 @@ def execute(args) -> dict | None:
 
         if args.action == "install":
             return service.install(
-                settings.data_dir, args.port, args.access_token_file, tuple(args.allow_host)
+                settings.data_dir,
+                args.port,
+                args.access_token_file,
+                tuple(args.allow_host),
+                args.coach,
             )
         if args.action == "uninstall":
             return service.uninstall()
@@ -354,7 +382,10 @@ def execute(args) -> dict | None:
 
         stop = threading.Event()
         background = None
-        garmin_thread = garmin_sync = None
+        garmin_thread = garmin_sync = coach = None
+        if args.coach:
+            coach = CoachService(library)
+            threading.Thread(target=coach.run_forever, args=(stop,), daemon=True).start()
         if not args.no_worker:
             background = threading.Thread(target=worker.run, args=(stop,), daemon=True)
             background.start()
@@ -365,7 +396,7 @@ def execute(args) -> dict | None:
                 garmin_thread = _start_garmin(library, stop, garmin_sync)
         try:
             uvicorn.run(
-                create_app(settings, garmin_sync),
+                create_app(settings, garmin_sync, coach),
                 host=args.host,
                 port=args.port,
                 access_log=False,
@@ -475,6 +506,19 @@ def execute(args) -> dict | None:
         return library.power.curve(args.sport, args.start, args.end)
     elif args.command == "training-series":
         return library.training.series(args.start, args.end, args.sport)
+    elif args.command == "insights":
+        return InsightsService(library).insights(as_of=args.as_of)
+    elif args.command == "coach":
+        chosen = tuple(p for p in PROVIDERS if args.provider in {None, p.id})
+        coach = CoachService(library, chosen)
+        prepared = coach.prepare(None, args.as_of, args.units)
+        if args.preview:
+            print(prepared[0])
+            return None
+        try:
+            return coach.generate(prepared)
+        except CoachError as error:
+            raise ValueError(f"No model could write a note: {error}") from None
     elif args.command == "backup":
         return backup_library(library, args.destination)
     elif args.command == "export":

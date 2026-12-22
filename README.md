@@ -3,7 +3,8 @@
 A private training log that runs on your own Mac. Skrita collects your recorded activities, calculates statistics you can check, and shows them in an iPhone app.
 
 <p>
-  <img src="docs/images/home.jpg" width="200" alt="Home screen with this week's totals and a weekly distance chart">
+  <img src="docs/images/home.jpg" width="200" alt="Home screen with today's training advice, this week's totals and a weekly distance chart">
+  <img src="docs/images/coach.jpg" width="200" alt="Coach's note with a short summary and a plan for the next three days">
   <img src="docs/images/activities.jpg" width="200" alt="Activities list with a mountain bike ride, a map of its route and a memory from a year ago">
   <img src="docs/images/activity.jpg" width="200" alt="One ride with its route map and photos">
   <img src="docs/images/training.jpg" width="200" alt="Training screen with a chart of fitness and fatigue over 28 days">
@@ -16,6 +17,8 @@ A private training log that runs on your own Mac. Skrita collects your recorded 
 - **Imports by itself.** New activities arrive from Garmin Connect about every 15 minutes, with your full history on the first run. You can also add FIT, GPX and TCX files by hand.
 - **Shows each activity in detail.** Map, splits, laps, heart-rate zones, linked charts and photos.
 - **Tracks training over time.** Weekly totals, a training calendar, and fitness, fatigue and form from your own heart-rate zones. With a power meter: power curve, zones and FTP history.
+- **Says what to do with it.** A daily readiness call, a load range for the week, and what affects your own recovery, with the reasons and sources shown.
+- **Can write you a daily note.** Optional and off by default: an AI model puts the numbers into words and suggests three days of training. This is the only feature that sends health data to an AI service.
 - **Compares you with yourself.** Best efforts, repeated routes, and segments you define.
 - **Keeps your data yours.** Original files are stored unchanged, you can export any track, and backups can be verified. There is no Skrita account, cloud or tracking.
 - **Explains its numbers.** Every method is [written down](docs/ALGORITHMS.md), and missing data is shown as missing instead of being guessed.

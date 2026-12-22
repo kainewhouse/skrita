@@ -39,6 +39,7 @@ struct HomeView: View {
                 }
                 if let cards {
                     sportFilter(cards)
+                    if model.supportsInsights { InsightsCard() }
                     thisWeek(cards)
                     if model.supportsDiscovery {
                         Section {

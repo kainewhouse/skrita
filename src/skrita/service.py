@@ -27,6 +27,7 @@ def definition(
     port: int,
     access_token_file: Path | None = None,
     allow_hosts: tuple[str, ...] = (),
+    coach: bool = False,
 ) -> dict:
     executable = Path(sys.executable).with_name("skrita")
     if not executable.exists():
@@ -48,6 +49,7 @@ def definition(
                 else []
             ),
             *[arg for host in allow_hosts for arg in ("--allow-host", host)],
+            *(["--coach"] if coach else []),
         ],
         "RunAtLoad": True,
         "KeepAlive": True,
@@ -70,12 +72,13 @@ def install(
     port: int,
     access_token_file: Path | None = None,
     allow_hosts: tuple[str, ...] = (),
+    coach: bool = False,
 ) -> dict:
     if sys.platform != "darwin":
         raise ValueError("Login service installation is only supported on macOS")
     if allow_hosts and not access_token_file:
         raise ValueError("Extra hosts (for example Tailscale) require --access-token-file")
-    spec = definition(data_dir, port, access_token_file, allow_hosts)
+    spec = definition(data_dir, port, access_token_file, allow_hosts, coach)
     (data_dir / "logs").mkdir(parents=True, exist_ok=True, mode=0o700)
     path = plist_path()
     path.parent.mkdir(parents=True, exist_ok=True)

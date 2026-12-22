@@ -174,6 +174,14 @@ An activity lists its matched segments above the charts. Tap one to open the mat
 
 For an unnamed FIT recording, the main title uses the display sport. The feed and detail show **Backcountry Skiing** when Garmin identifies a backcountry ski within the alpine family. The feed shows **Climbed**. A custom name takes priority, with the sport on the subtitle line. Source names, speed charts, underlying classifications, route groups and records are unchanged. Settings shows the installed version and build. Returning to the foreground with a snapshot over five minutes old requests a refresh. A direct file import without a Garmin summary can lack that display label.
 
+## Insights
+
+**Home → Insights** opens the daily summary: how hard to train today and why, up to three things to focus on, a load range for the week, the last four weeks against your usual and last year, intensity, and what affects your recovery. The server calculates all of it ([method](ALGORITHMS.md#insights-110)); the phone only presents it. It needs a server with the `insights` capability. The demo shows a bundled example.
+
+**Your log**, further down on Insights, records sessions the watch missed, such as strength work, with optional duration and pain. Pick a later day to log a plan. **About you** holds goals, injuries and your usual week. Swipe an entry to delete it. The coach reads both.
+
+With a server started with `--coach`, Insights also shows a written note with a plan for three days, and a button to write a new one. The server writes one by itself each morning. The phone only talks to your server; [what is sent on to an AI service](ALGORITHMS.md#coach-110) is decided there. The demo's note is an example, and the demo never contacts a model.
+
 ## Garmin insights
 
 **Activities → Feed layout** switches between Full and Compact. Compact keeps the summary, record and photo counts and skips preview requests. The choice persists on the phone. Search accepts broad sport families and their supported Garmin subtypes. A trail run appears in both Running and Trail Running. A direct FIT file can also supply a subtype on detail, even when its feed row lacks a provider summary.

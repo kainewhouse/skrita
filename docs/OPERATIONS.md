@@ -48,6 +48,13 @@ The `--data-dir` option precedes the command. Its default is `$SKRITA_DATA_DIR` 
 .venv/bin/skrita --data-dir data/personal garmin compare      # Skrita vs Garmin summaries
 .venv/bin/skrita --data-dir data/personal service install    # run server + sync at login
 
+# Today's guidance and the numbers behind it, as JSON.
+.venv/bin/skrita --data-dir data/personal insights
+
+# Optional AI coach. --preview prints what would be sent; without it, a note is written now.
+.venv/bin/skrita --data-dir data/personal coach --preview
+.venv/bin/skrita --data-dir data/personal coach
+
 # Batch import; directories are scanned recursively. Decodes and analyzes by default.
 .venv/bin/skrita --data-dir data/personal import /path/to/exports
 
@@ -84,6 +91,10 @@ The `--data-dir` option precedes the command. Its default is `$SKRITA_DATA_DIR` 
 Originals, current and historically referenced canonical streams, and library metadata are included in snapshots, including soft-deleted activities and failed imports. The inbox, unreferenced temporary/orphan files, and credentials are not included. Export produces one source canonical activity plus effective metadata, overrides, current analysis and input provenance per NDJSON line; it is an interchange format, not a complete backup.
 
 `rebuild` recalculates from the current canonical streams. `reparse` explicitly decodes archived originals with the installed parser and records successful decode history. Changed session counts or multi-session boundaries require explicit mapping and fail safely, retaining prior results. Metadata edits require the revision returned by `metadata`; null/clear restores the decoded source value. Sport edits invalidate old results immediately and queue recalculation. Display names change labels and search only. Both preserve originals.
+
+## Coach
+
+Add `--coach` to `serve` or `service install` to get a written note each morning. This sends a health summary to Anthropic, OpenAI or OpenRouter through whichever of Claude Code, Codex and OpenCode is installed and signed in, in that order ([details](ALGORITHMS.md#coach-110)). Codex is also found inside the ChatGPT app. Reinstall the service without the flag to turn it off. `skrita coach --provider claude|codex|opencode` tests one of them. In one test on demo data, a note from the paid fallback, Fable through OpenRouter, cost $0.17.
 
 ## What is implemented
 

@@ -10,9 +10,12 @@ from demo_library import AS_OF, FETCHED_AT, TIMEZONE, seed_demo_library
 from fastapi.testclient import TestClient
 
 from skrita.api import create_app
+from skrita.coach import CoachService
 from skrita.config import Settings
 from skrita.demo import seed
 from skrita.home import RANGES
+from skrita.library import Library
+from skrita.session_log import EntryInput, SessionLog
 from skrita.worker import Worker
 
 
@@ -195,6 +198,67 @@ def months_back(day: date, count: int) -> date:
     return date(index // 12, index % 12 + 1, day.day) + timedelta(days=1)
 
 
+def coach_note() -> dict:
+    """A note written by hand for the fictional library, in the shape a model returns."""
+    plan = [
+        (
+            "easy",
+            30,
+            "Your ride is done. If you have energy left, do 30 minutes of basic strength work: "
+            "squats, hinges, a push and a pull.",
+            "No strength work was recorded in four weeks.",
+        ),
+        (
+            "easy",
+            45,
+            "Run at a pace where you could hold a conversation the whole way.",
+            "Too much of your recent time was hard, so this one stays gentle.",
+        ),
+        (
+            "moderate",
+            60,
+            "Ride steadily, with the climbs at an effort you could keep up for an hour.",
+            "It keeps the week inside its range after an easy day.",
+        ),
+    ]
+    return {
+        "headline": "Recovery looks good. Keep the rest of the week mostly easy.",
+        "summary": "Your overnight HRV, a recovery sign, is at its usual level, so the training is "
+        "going in well. You have built up quickly, with load up 66% on the previous twelve weeks. "
+        "Holding steady now lets your body catch up. The simplest change is to make your easy "
+        "days easier.",
+        "days": [
+            {
+                "date": (AS_OF + timedelta(days=n)).isoformat(),
+                "effort": effort,
+                "minutes": minutes,
+                "run_distance": None,
+                "session": session,
+                "why": why,
+            }
+            for n, (effort, minutes, session, why) in enumerate(plan)
+        ],
+        "watch": "If your HRV drops for two mornings without a big day before it, take a rest day "
+        "and check your sleep.",
+        "version": "1.0.0",
+        "as_of": AS_OF.isoformat(),
+        "created_at": f"{AS_OF}T12:40:00+00:00",
+        "model": "Example note",
+        "skipped": [],
+        "units": "imperial",
+    }
+
+
+def demo_log() -> list[EntryInput]:
+    """Two fictional entries: a session without the watch and a plan."""
+    return [
+        EntryInput(day=AS_OF - timedelta(days=2), text="Mobility and easy rowing", minutes=25),
+        EntryInput(
+            day=AS_OF + timedelta(days=1), text="Squats, rows and calf raises", strength=True
+        ),
+    ]
+
+
 def demo_files() -> dict[str, dict]:
     """Everything the app's demo shows, answered by a server over one fictional library.
 
@@ -203,8 +267,17 @@ def demo_files() -> dict[str, dict]:
     """
     today = AS_OF.isoformat()
     with tempfile.TemporaryDirectory(prefix="skrita-demo-fixture-") as temporary:
-        app = create_app(Settings(Path(temporary)))
+        library = Library(Settings(Path(temporary)))
+        coach = CoachService(library, providers=())
+        coach._store(note=coach_note())
+        app = create_app(library.settings, coach=coach)
         seed_demo_library(app.state.library)
+        log = SessionLog(library.db)
+        log.set_about(
+            "Training for a long gravel ride in June. Lift twice a week, usually without the watch."
+        )
+        for entry in demo_log():
+            log.add(entry)
         with TestClient(app) as client:
 
             def get(path: str, **query):
@@ -267,7 +340,10 @@ def demo_files() -> dict[str, dict]:
                 }
 
             answers = {
+                "/api/coach": get("/api/coach"),
+                "/api/log": get("/api/log", today=today),
                 "/api/discovery": get("/api/discovery"),
+                "/api/insights": get("/api/insights", tz=TIMEZONE, as_of=today),
                 "/api/garmin/coverage": get("/api/garmin/coverage") | {"last_attempt": None},
                 "/api/pace/predictions": get("/api/pace/predictions", as_of=today, tz=TIMEZONE),
                 "/api/power/ftp": get("/api/power/ftp", tz=TIMEZONE),
@@ -318,6 +394,8 @@ def demo_files() -> dict[str, dict]:
         "demo-home": home,
         "demo-responses": answers,
     }
+    for position, entry in enumerate(answers["/api/log"]["entries"]):
+        entry["id"] = f"demo-log-{position}"
     # Segment IDs and creation times are the only random or clock-based values left.
     text = json.dumps(files)
     for segment in wire["segments"]:
