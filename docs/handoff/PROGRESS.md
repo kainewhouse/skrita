@@ -413,3 +413,10 @@ Use docs/ROADMAP.md for priority. Real-history import/accuracy, Garmin live sync
 * Retook `docs/images/home.jpg` and added `docs/images/coach.jpg` to the README, from the bundled fictional demo (`--uitest-demo`, iPhone 17 Pro simulator, iOS 26.5). The other README images are unchanged. No app code changed.
 * The same images, plus Insights and new ride charts, are prepared for the Projects page of the owner's website, in its own repository. The owner approved publishing both, including the Insights, coach and session log code above.
 * Verification: simulator build succeeded and each new screenshot was inspected. Before the push: Python 440 passed with the known warning, Ruff clean, Swift package passed. UI tests were not rerun. The simulator is shut down.
+
+### Hold and slide on Garmin trends — December 22, 2026
+
+* Owner report: on the phone, dragging across a Garmin trends chart went back to Home; only taps worked. The charts had only a tap gesture, so a sideways drag became the system's swipe back.
+* Fix in `GarminTrendsView.swift`: the system's `chartXSelection`, as on the Fitness chart, plus the existing tap. The last day stays selected across cards. A quick sideways swipe without holding first still goes back.
+* Tried and rejected: a long press followed by a drag inside `chartGesture` stopped the page from scrolling when the touch began on a chart, and a tap layer in `chartOverlay` blocked the hold.
+* Verification: new UI test `testDemoGarminTrendsHoldAndSlide` (tap, clear, hold, slide both ways, page scroll) passed on iOS 26.5. `testDemoServerScreens` failed once opening Pace, with no lost touch found in the log, then passed alone; the first failure is unexplained. On iOS 27.2 the UI test runner hung while a macOS dialog was open, so slide and scroll were checked there by hand. Not tried on a phone. Build number raised to 7.

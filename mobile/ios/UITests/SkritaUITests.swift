@@ -384,6 +384,55 @@ final class SkritaUITests: XCTestCase {
         XCTAssertTrue(memory.waitForExistence(timeout: 10))
     }
 
+    /// Hold and slide reads each day and must not become the system's swipe back.
+    @MainActor
+    func testDemoGarminTrendsHoldAndSlide() throws {
+        continueAfterFailure = false
+        let app = XCUIApplication()
+        app.launchArguments = ["--uitest-demo"]
+        app.launch()
+        let link = app.descendants(matching: .any)["homeGarminTrends"].firstMatch
+        XCTAssertTrue(app.descendants(matching: .any)["homeThisWeekCard"].firstMatch.waitForExistence(timeout: 20))
+        for _ in 0..<6 where !(link.exists && link.isHittable) { app.swipeUp() }
+        link.tap()
+        let title = app.navigationBars["Garmin trends"]
+        XCTAssertTrue(title.waitForExistence(timeout: 10))
+        let chart = app.descendants(matching: .any)["garminTrendsChart"].firstMatch
+        XCTAssertTrue(chart.waitForExistence(timeout: 10))
+        let reading = app.descendants(matching: .any)["garminTrendsReading_resting_heart_rate"].firstMatch
+        // The identifier belongs to groups of bars, so x is a share of the screen width.
+        func at(_ x: CGFloat) -> XCUICoordinate {
+            app.coordinate(withNormalizedOffset: .zero)
+                .withOffset(CGVector(dx: app.frame.width * x, dy: chart.frame.midY))
+        }
+
+        at(0.3).tap()
+        XCTAssertTrue(reading.waitForExistence(timeout: 5), "tap")
+        at(0.3).tap()
+        XCTAssertTrue(reading.waitForNonExistence(timeout: 5), "a second tap clears")
+        at(0.3).press(forDuration: 0.6)
+        XCTAssertTrue(reading.waitForExistence(timeout: 5), "a hold without sliding stays selected")
+        at(0.3).tap()
+        XCTAssertTrue(reading.waitForNonExistence(timeout: 5), "a tap clears after a hold")
+        at(0.3).tap()
+        XCTAssertTrue(reading.waitForExistence(timeout: 5), "tap")
+        let tapped = reading.label
+        at(0.3).press(forDuration: 0.5, thenDragTo: at(0.75), withVelocity: .slow, thenHoldForDuration: 0.2)
+        XCTAssertTrue(title.exists, "sliding right must not go back")
+        XCTAssertTrue(reading.exists, "the last day stays selected")
+        let right = reading.label
+        XCTAssertNotEqual(right, tapped)
+        at(0.75).press(forDuration: 0.5, thenDragTo: at(0.15), withVelocity: .slow, thenHoldForDuration: 0.2)
+        XCTAssertTrue(title.exists)
+        XCTAssertNotEqual(reading.label, right)
+        let shot = XCTAttachment(screenshot: app.screenshot()); shot.name = "garmin-slide"; shot.lifetime = .keepAlways; add(shot)
+
+        // A plain vertical swipe on a chart still scrolls the page.
+        let top = chart.frame.minY
+        at(0.5).press(forDuration: 0, thenDragTo: at(0.5).withOffset(CGVector(dx: 0, dy: -250)), withVelocity: .fast, thenHoldForDuration: 0)
+        XCTAssertTrue(!chart.exists || chart.frame.minY < top - 60, "the page scrolls")
+    }
+
     /// Photos sit in a strip below the map; the map stays on screen and interactive.
     @MainActor
     private func firstPhoto(_ app: XCUIApplication) -> XCUIElement {

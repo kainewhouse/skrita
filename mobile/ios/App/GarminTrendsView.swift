@@ -62,7 +62,7 @@ struct GarminTrendsView: View {
                 HistoryWindowControl(window: $window, identifier: "garminRange")
             } footer: {
                 if let trends {
-                    Text("\(interval) · Tap to compare across charts.")
+                    Text("\(interval) · Tap, or touch and hold then slide, to compare across charts.")
                     if window.span == "all", let first = APIJSON.day(trends.start) {
                         Text("From \(first.formatted(date: .abbreviated, time: .omitted))")
                     }
@@ -115,6 +115,8 @@ struct GarminTrendsView: View {
                     LabeledContent(stamp(selected, full: true),
                                    value: data.values[selected - 1].map { item.reading($0) } ?? "No reading")
                         .font(.subheadline.bold())
+                        .accessibilityElement(children: .combine)
+                        .accessibilityIdentifier("garminTrendsReading_\(item.id)")
                     if let counts = data.bucketCounts, counts.indices.contains(selected - 1), trends?.granularity != "day" {
                         Text("\(counts[selected - 1]) recorded days").font(.caption).foregroundStyle(.secondary)
                     }
@@ -145,6 +147,8 @@ private struct TrendPlot: View {
     let daily: Bool
     let label: (Int) -> String
     @Binding var selected: Int?
+    @State private var held = false
+    @State private var plot = CGRect.zero
 
     private var domain: ClosedRange<Double> {
         let numbers = values.compactMap { $0 }
@@ -182,11 +186,31 @@ private struct TrendPlot: View {
                 if let n = mark.as(Int.self) { AxisValueLabel { Text(label(n)) } }
             }
         }
-        .chartGesture { proxy in
-            SpatialTapGesture().onEnded { tap in
-                guard let n: Int = proxy.value(atX: tap.location.x), values.indices.contains(n - 1) else { return }
-                selected = selected == n ? nil : n
+        // The system's hold gesture, unlike a custom drag, still lets a page scroll start on a chart.
+        // Lifting the finger reports nil; keeping the last day lets it be compared across cards.
+        .chartXSelection(value: Binding<Int?>(get: { selected }, set: {
+            guard let n = $0 else { Task { held = false }; return }
+            held = true
+            if values.indices.contains(n - 1) { selected = n }
+        }))
+        .chartBackground { proxy in
+            GeometryReader { area in
+                let frame = proxy.plotFrame.map { area[$0] } ?? .zero
+                Color.clear.onAppear { plot = frame }.onChange(of: frame) { _, new in plot = new }
             }
-        }.frame(height: 145)
+        }
+        // An overlay would take the touches that the hold needs, so the tap sits on the chart itself.
+        .simultaneousGesture(SpatialTapGesture().onEnded { tap in
+            guard let n = period(at: tap.location.x) else { return }
+            // Lifting the finger after a hold can also count as a tap; only a real tap clears.
+            selected = !held && selected == n ? nil : n
+        })
+        .frame(height: 145)
+    }
+
+    private func period(at x: CGFloat) -> Int? {
+        guard plot.width > 0, x >= plot.minX, x <= plot.maxX else { return nil }
+        let n = Int(((x - plot.minX) / plot.width * CGFloat(values.count + 1)).rounded())
+        return values.indices.contains(n - 1) ? n : nil
     }
 }
